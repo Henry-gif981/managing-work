@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Quán Mây – Ghép & Nấu</title>
+  <meta name="description" content="Game ghép đồ, nấu ăn và xây nhà hàng – năng lượng vô hạn.">
+  <meta name="theme-color" content="#FFE9D2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Quán Mây">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="hud">
+      <button id="hud-level" class="lvl" aria-label="Cấp"></button>
+      <div id="hud-coins" class="pill">🪙 <span>0</span></div>
+      <button id="hud-stars" class="pill">⭐ <span>0</span></button>
+      <button id="hud-loc" class="loc"></button>
+      <button id="hud-gear" class="gear" aria-label="Cài đặt">⚙️</button>
+    </header>
+
+    <main id="screens">
+      <section class="screen on" id="scr-board">
+        <div id="orders"></div>
+        <div id="main-board"></div>
+      </section>
+      <section class="screen scroll" id="scr-restaurant"></section>
+      <section class="screen scroll" id="scr-pet"></section>
+      <section class="screen" id="scr-event"></section>
+      <section class="screen scroll" id="scr-map"></section>
+      <section class="screen scroll" id="scr-codex"></section>
+    </main>
+
+    <nav id="nav">
+      <button data-go="board" class="on"><span>🧩</span>Bảng</button>
+      <button data-go="restaurant"><span>🏠</span>Nhà hàng</button>
+      <button data-go="pet"><span>🐶</span>Thú cưng</button>
+      <button data-go="event"><span>🏮</span>Sự kiện</button>
+      <button data-go="map"><span>🗺️</span>Bản đồ</button>
+      <button data-go="codex"><span>📖</span>Bách khoa</button>
+    </nav>
+  </div>
+  <div id="fx"></div>
+  <div id="modals"></div>
+  <div id="toasts"></div>
+  <noscript>Hãy bật JavaScript để chơi.</noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
