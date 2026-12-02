@@ -4,7 +4,9 @@ import { LOC, EVENTS } from './registry.js';
 const KEY = 'quanmay_save_v1';
 export const VERSION = 1;
 
-export let S = null;
+// S là 1 object cố định; khi tải/đặt lại thì thay nội dung bên trong (giữ nguyên tham chiếu)
+export const S = {};
+function setS(obj) { for (const k of Object.keys(S)) delete S[k]; Object.assign(S, obj); return S; }
 
 export function newBoard(cols, rows) {
   return { cols, rows, cells: new Array(cols * rows).fill(null) };
@@ -60,10 +62,9 @@ export function defaultState() {
 export function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { S = migrate(JSON.parse(raw)); return S; }
+    if (raw) return setS(migrate(JSON.parse(raw)));
   } catch (e) { console.warn('Không đọc được save', e); }
-  S = defaultState();
-  return S;
+  return setS(defaultState());
 }
 
 function migrate(s) {
@@ -88,11 +89,11 @@ export function save() {
 }
 export function saveNow() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
-export function resetAll() { localStorage.removeItem(KEY); S = defaultState(); saveNow(); return S; }
+export function resetAll() { try { localStorage.removeItem(KEY); } catch (e) {} setS(defaultState()); saveNow(); return S; }
 
 export function exportSave() { return JSON.stringify(S, null, 0); }
 export function importSave(text) {
   const obj = JSON.parse(text);
   if (!obj || !obj.player || !obj.locs) throw new Error('File save không hợp lệ');
-  S = migrate(obj); saveNow(); return S;
+  setS(migrate(obj)); saveNow(); return S;
 }

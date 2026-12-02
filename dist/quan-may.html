@@ -1,0 +1,3073 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Quán Mây">
+<title>Quán Mây</title>
+<style>
+/* ================= Quán Mây – giao diện ================= */
+:root {
+  --bg: #FFF3E4;
+  --bg2: #FFE7CF;
+  --card: #FFFDF8;
+  --ink: #5A3E32;
+  --ink2: #8C6E5F;
+  --accent: #FF8A5B;
+  --accent2: #FFB347;
+  --good: #5CC08A;
+  --pink: #FF8FB1;
+  --line: #EED9C4;
+  --shadow: 0 3px 0 #E8CDB4, 0 6px 14px rgba(120, 70, 40, .12);
+  --r: 18px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); overscroll-behavior: none; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+small { font-size: .78em; }
+.muted { color: var(--ink2); font-size: .86rem; }
+.center { text-align: center; }
+.row { display: flex; align-items: center; }
+.gap { gap: 10px; justify-content: center; }
+
+#app { position: fixed; inset: 0; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto;
+  background: radial-gradient(120% 60% at 50% 0%, #FFF8EE 0, var(--bg) 60%); }
+
+/* ---------- HUD ---------- */
+#hud { display: flex; align-items: center; gap: 6px; padding: calc(var(--safe-t) + 6px) 10px 6px; }
+.lvl { position: relative; width: 40px; height: 40px; flex: none; display: grid; place-items: center; }
+.lvl b { position: relative; z-index: 1; font-size: 1rem; background: var(--accent); color: #fff; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 -2px 0 rgba(0,0,0,.15); }
+.lvl svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.lvl .trk { fill: none; stroke: #F3DCC7; stroke-width: 4; }
+.lvl .val { fill: none; stroke: var(--good); stroke-width: 4; stroke-linecap: round; transition: stroke-dasharray .4s; }
+.pill { display: flex; align-items: center; gap: 4px; background: var(--card); border-radius: 999px; padding: 6px 10px; font-weight: 800; box-shadow: var(--shadow); font-size: .95rem; min-width: 64px; }
+.pill.bump, .bump { animation: bump .35s; }
+.loc { margin-left: auto; background: var(--card); border-radius: 999px; padding: 6px 10px; font-weight: 700; font-size: .85rem; box-shadow: var(--shadow); white-space: nowrap; max-width: 34vw; overflow: hidden; text-overflow: ellipsis; }
+.gear { font-size: 1.3rem; width: 38px; height: 38px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); flex: none; }
+@keyframes bump { 40% { transform: scale(1.18); } }
+
+/* ---------- Màn hình ---------- */
+#screens { position: relative; flex: 1; min-height: 0; }
+.screen { position: absolute; inset: 0; display: none; flex-direction: column; padding: 0 10px; }
+.screen.on { display: flex; animation: fadeIn .2s; }
+.screen.scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 20px; display: none; }
+.screen.scroll.on { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } }
+h2 { margin: 8px 0 10px; font-size: 1.25rem; }
+h2 small { color: var(--ink2); font-weight: 600; }
+h3 { margin: 4px 0 10px; }
+
+/* ---------- Nav ---------- */
+#nav { display: flex; justify-content: space-around; background: var(--card); padding: 6px 4px calc(var(--safe-b) + 6px); border-radius: 22px 22px 0 0; box-shadow: 0 -4px 16px rgba(120,70,40,.1); }
+#nav button { display: flex; flex-direction: column; align-items: center; font-size: .68rem; font-weight: 700; color: var(--ink2); padding: 2px 4px; border-radius: 12px; position: relative; min-width: 50px; }
+#nav button span { font-size: 1.45rem; line-height: 1.2; transition: transform .15s; }
+#nav button.on { color: var(--accent); }
+#nav button.on span { transform: translateY(-3px) scale(1.12); }
+#nav button.locked { opacity: .45; }
+#nav button.dot::after { content: ''; position: absolute; top: 2px; right: 10px; width: 10px; height: 10px; border-radius: 50%; background: #FF5A5A; border: 2px solid #fff; animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { transform: scale(1.25); } }
+
+/* ---------- Nút ---------- */
+.btn { background: linear-gradient(#FFA06E, #FF8150); color: #fff; font-weight: 800; padding: 10px 18px; border-radius: 14px; box-shadow: 0 3px 0 #D9643A; font-size: 1rem; }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #D9643A; }
+.btn.sm { padding: 6px 12px; font-size: .88rem; border-radius: 11px; }
+.btn.ghost { background: var(--card); color: var(--ink); box-shadow: 0 3px 0 var(--line); border: 2px solid var(--line); }
+.btn.danger { background: linear-gradient(#FF7B7B, #E85656); box-shadow: 0 3px 0 #B83C3C; }
+.btn[disabled], .btn.poor { filter: grayscale(.7); opacity: .6; }
+.mini { background: var(--card); border: 2px solid var(--line); border-radius: 12px; font-size: .72rem; font-weight: 800; padding: 4px 8px; line-height: 1.15; }
+.mini:active { transform: scale(.95); }
+
+/* ---------- Ô vật phẩm ---------- */
+.tile { position: relative; width: 100%; height: 100%; border-radius: 24%; background: radial-gradient(circle at 35% 30%, #fff 0, var(--c) 70%); box-shadow: inset 0 -3px 0 rgba(0,0,0,.08), 0 2px 3px rgba(90,50,30,.15); display: grid; place-items: center; }
+.tile .emo { font-size: calc(var(--cell, 48px) * .64); line-height: 1; filter: drop-shadow(0 2px 1px rgba(0,0,0,.15)); }
+.tile .lv { position: absolute; right: 3px; bottom: 2px; font-size: calc(var(--cell, 48px) * .2); font-weight: 900; color: #fff; background: rgba(90,62,50,.55); border-radius: 8px; padding: 0 4px; line-height: 1.3; }
+.tile.dark { background: radial-gradient(circle at 35% 30%, #8a8fd0 0, var(--c) 75%); }
+.tile.k-gen { box-shadow: inset 0 0 0 3px #FFC94A, inset 0 -3px 0 rgba(0,0,0,.08), 0 0 10px rgba(255,190,60,.7); animation: genGlow 2.4s infinite; }
+.tile.k-gen::after { content: '✨'; position: absolute; top: -3px; right: -2px; font-size: calc(var(--cell, 48px) * .26); }
+.tile.k-chest { animation: chestHop 2s infinite; }
+.tile.k-station { box-shadow: inset 0 0 0 3px #FF9C6E, 0 2px 3px rgba(90,50,30,.15); }
+.tile.k-dish { box-shadow: inset 0 0 0 3px #FFD86E, 0 2px 3px rgba(90,50,30,.15); }
+.tile.maxed { box-shadow: inset 0 0 0 3px #FFD700, 0 0 12px rgba(255,215,0,.8); }
+.tile.unknown .emo { filter: brightness(0) opacity(.22); }
+.tile.unknown { background: #EFE3D6; }
+.tile .need { position: absolute; left: 2px; top: 2px; width: calc(var(--cell, 48px) * .3); height: calc(var(--cell, 48px) * .3); border-radius: 50%; background: var(--good); color: #fff; font-size: calc(var(--cell, 48px) * .2); display: grid; place-items: center; font-weight: 900; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.tile .inside { position: absolute; left: 2px; top: 2px; background: #FF7A4A; color: #fff; border-radius: 9px; padding: 0 5px; font-size: calc(var(--cell, 48px) * .2); font-weight: 900; }
+.tile .fav { position: absolute; left: 0; top: -4px; font-size: 14px; }
+.tile.sm { --cell: 34px; width: 34px; height: 34px; }
+.tile.big { --cell: 96px; width: 96px; height: 96px; margin: 0 auto; }
+@keyframes genGlow { 50% { box-shadow: inset 0 0 0 3px #FFD86E, 0 0 16px rgba(255,190,60,.95); } }
+@keyframes chestHop { 0%, 80%, 100% { transform: none; } 85% { transform: translateY(-4px) rotate(-4deg); } 90% { transform: translateY(0) rotate(4deg); } }
+
+/* ---------- Bảng ghép ---------- */
+#scr-board { padding: 0 6px; }
+.board-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#main-board { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.board-area { flex: 1; min-height: 0; display: grid; place-items: center; }
+.board { display: grid; grid-template-columns: repeat(var(--cols, 7), var(--cell, 48px)); grid-auto-rows: var(--cell, 48px); padding: 5px; border-radius: 20px; background: #E9C9A8; box-shadow: inset 0 3px 0 rgba(0,0,0,.06), 0 4px 0 #D4AE89; touch-action: none; }
+.cell { position: relative; padding: 3px; background: #FBEBD8; }
+.cell.alt { background: #F6E0C8; }
+.cell:nth-child(1) { border-top-left-radius: 15px; }
+.cell.sel .tile { outline: 3px solid #fff; box-shadow: 0 0 0 5px var(--accent), 0 4px 8px rgba(0,0,0,.2); transform: scale(1.04); }
+.cell.dragging .tile { opacity: .25; }
+.cell.match .tile { animation: matchGlow .8s infinite alternate; }
+.cell.hover { background: #FFE0A3; }
+@keyframes matchGlow { to { box-shadow: 0 0 0 3px #7ED6A0, 0 0 14px #7ED6A0; transform: scale(1.06); } }
+.tile.spawn { animation: spawnIn .38s cubic-bezier(.3,1.4,.6,1); }
+@keyframes spawnIn { from { transform: translate(calc(var(--fx) * var(--cell, 48px)), calc(var(--fy) * var(--cell, 48px))) scale(.3); opacity: .5; } }
+.tile.slide { animation: slideIn .2s ease-out; }
+@keyframes slideIn { from { transform: translate(calc(var(--fx) * var(--cell, 48px)), calc(var(--fy) * var(--cell, 48px))); } }
+.tile.merged { animation: merged .45s cubic-bezier(.3,1.6,.5,1); }
+@keyframes merged { 0% { transform: scale(.4); } 60% { transform: scale(1.25); } }
+.tile.gulp { animation: gulp .35s; }
+@keyframes gulp { 40% { transform: scale(1.2, .85); } }
+.tile.wiggle { animation: wiggle .35s; }
+@keyframes wiggle { 25% { transform: rotate(-8deg) scale(1.05); } 75% { transform: rotate(8deg) scale(1.05); } }
+.tile.press { animation: press .22s; }
+@keyframes press { 50% { transform: scale(.86); } }
+.drag-ghost { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; filter: drop-shadow(0 10px 10px rgba(0,0,0,.25)); }
+
+.board-tools { display: flex; gap: 8px; align-items: stretch; padding: 6px 2px 8px; }
+.infobar { flex: 1; min-height: 58px; background: var(--card); border-radius: 16px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 8px; padding: 6px 8px; overflow: hidden; }
+.infobar .hint { color: var(--ink2); font-size: .85rem; padding: 0 6px; }
+.info-tile { width: 44px; height: 44px; flex: none; --cell: 44px; }
+.info-text { flex: 1; min-width: 0; line-height: 1.2; }
+.info-text b { font-size: .95rem; }
+.info-text small { color: var(--ink2); }
+.info-text .desc { font-size: .75rem; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.info-acts { display: flex; gap: 5px; }
+.tool-btns { display: flex; flex-direction: column; gap: 4px; }
+.tbtn { position: relative; width: 50px; flex: 1; min-height: 27px; border-radius: 13px; background: var(--card); box-shadow: var(--shadow); font-size: 1.25rem; }
+.tbtn .badge { position: absolute; right: -3px; top: -5px; background: #FF5A5A; color: #fff; font-size: .62rem; font-weight: 900; border-radius: 8px; padding: 0 4px; }
+.tbtn .badge:empty { display: none; }
+.inv-btn .badge { background: #8C6E5F; }
+.gift-btn.has { animation: chestHop 1.6s infinite; background: #FFF1C9; }
+.tbtn.hover { background: #FFE0A3; transform: scale(1.12); }
+
+/* ---------- Đơn hàng ---------- */
+.orders { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; min-height: 100px; flex: none; }
+.orders::-webkit-scrollbar { display: none; }
+.order { flex: none; width: 128px; background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 5px 6px; display: flex; flex-direction: column; gap: 3px; transition: transform .25s, opacity .25s; }
+.order.ready { background: #F0FFF4; box-shadow: 0 3px 0 #A8E2BE, 0 0 0 2px #7ED6A0; }
+.order.leaving { transform: translateY(-30px) scale(.8); opacity: 0; }
+.o-who { display: flex; align-items: center; gap: 4px; }
+.o-ava { font-size: 1.1rem; width: 24px; height: 24px; border-radius: 50%; background: var(--bg2); display: grid; place-items: center; flex: none; }
+.o-who small { font-weight: 700; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.o-needs { display: flex; gap: 4px; justify-content: center; flex: 1; }
+.o-need { position: relative; }
+.o-need i { position: absolute; right: -3px; bottom: -3px; background: var(--good); color: #fff; font-style: normal; font-size: 10px; width: 15px; height: 15px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; }
+.o-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+.order .btn.sm { padding: 5px 10px; }
+.o-rew { font-size: .72rem; font-weight: 800; color: var(--ink2); }
+.order .go { animation: pulse 1s infinite; }
+.skip { font-size: .9rem; color: var(--ink2); width: 24px; height: 24px; border-radius: 50%; background: var(--bg2); }
+
+/* ---------- Modal ---------- */
+#modals { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+#modals > * { pointer-events: auto; }
+.modal-wrap { position: absolute; inset: 0; background: rgba(70, 40, 25, .38); display: grid; place-items: center; padding: 16px; animation: fadeIn .18s; }
+.modal-wrap.out { opacity: 0; transition: opacity .2s; }
+.modal { position: relative; background: var(--card); border-radius: 24px; padding: 18px 16px 16px; width: min(92vw, 380px); max-height: 82vh; overflow-y: auto; box-shadow: 0 12px 40px rgba(0,0,0,.25); animation: pop .25s cubic-bezier(.3,1.5,.6,1); }
+.modal.wide { width: min(94vw, 480px); }
+.modal .x { position: absolute; right: 10px; top: 10px; width: 32px; height: 32px; border-radius: 50%; background: var(--bg2); font-weight: 900; }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } }
+.lvup .big-num { font-size: 3.4rem; font-weight: 900; color: #fff; background: linear-gradient(#FFB36B, #FF7B4A); width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; margin: 4px auto; box-shadow: 0 5px 0 #D9643A; }
+.news { background: #F0FFF4; border-radius: 12px; padding: 8px; margin: 8px 0; font-weight: 700; display: grid; gap: 4px; }
+
+/* ---------- Toast ---------- */
+#toasts { position: fixed; left: 50%; top: calc(var(--safe-t) + 54px); transform: translateX(-50%); z-index: 80; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; width: min(92vw, 420px); }
+.toast { pointer-events: auto; background: rgba(90, 62, 50, .92); color: #fff; padding: 8px 14px; border-radius: 14px; font-size: .86rem; font-weight: 700; box-shadow: 0 6px 16px rgba(0,0,0,.2); animation: toastIn .3s cubic-bezier(.3,1.5,.6,1); display: flex; gap: 10px; align-items: center; }
+.toast.good { background: rgba(60, 150, 100, .95); }
+.toast.warn { background: rgba(214, 96, 64, .95); }
+.toast.disc { background: rgba(150, 100, 220, .93); }
+.toast button { background: #fff; color: var(--ink); border-radius: 9px; padding: 3px 8px; font-weight: 800; font-size: .8rem; }
+.toast.out { opacity: 0; transform: translateY(-10px); transition: .4s; }
+@keyframes toastIn { from { transform: translateY(-14px) scale(.9); opacity: 0; } }
+
+/* ---------- Hiệu ứng ---------- */
+#fx { position: fixed; inset: 0; pointer-events: none; z-index: 70; overflow: hidden; }
+.particle { position: absolute; font-size: 18px; transform: translate(-50%, -50%); animation: particle .8s ease-out forwards; }
+@keyframes particle { to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.4); opacity: 0; } }
+.flyer { position: absolute; font-size: 22px; transform: translate(-50%, -50%); animation: fly .8s cubic-bezier(.5,-0.3,.7,1) forwards; }
+@keyframes fly { 20% { transform: translate(-50%, calc(-50% - 20px)) scale(1.2); } to { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(.6); opacity: .6; } }
+.float-text { position: absolute; transform: translate(-50%, -50%); font-weight: 900; color: #fff; text-shadow: 0 2px 0 var(--accent); animation: floatUp 1.2s forwards; }
+@keyframes floatUp { to { transform: translate(-50%, -140%); opacity: 0; } }
+.confetti { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 3px; animation: confetti linear forwards; }
+@keyframes confetti { to { transform: translateY(105vh) rotate(var(--r)); } }
+.food-drop { position: absolute; font-size: 40px; transform: translate(-50%, -100%); animation: foodDrop .7s ease-in forwards; }
+@keyframes foodDrop { to { transform: translate(-50%, 60px) scale(.4); opacity: 0; } }
+
+/* ---------- Hội thoại ---------- */
+.dlg-wrap { position: absolute; inset: 0; z-index: 5; background: linear-gradient(transparent 30%, rgba(60,35,20,.55)); display: flex; flex-direction: column; justify-content: flex-end; padding: 0 12px calc(var(--safe-b) + 90px); animation: fadeIn .25s; }
+.dlg-title { align-self: center; background: var(--accent); color: #fff; font-weight: 800; padding: 5px 14px; border-radius: 999px; margin-bottom: 10px; box-shadow: 0 3px 0 #D9643A; font-size: .9rem; text-align: center; }
+.dlg { display: flex; gap: 10px; align-items: flex-end; }
+.dlg.right { flex-direction: row-reverse; }
+.dlg-ava .ava { width: 66px; height: 66px; border-radius: 50%; background: var(--c); display: grid; place-items: center; font-size: 2.4rem; border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,.2); animation: pop .3s; }
+.dlg-ava .ava.pet { background: #FFF6EE; }
+.dlg-body { flex: 1; background: var(--card); border-radius: 20px; padding: 10px 14px 8px; box-shadow: 0 6px 20px rgba(0,0,0,.2); min-height: 92px; }
+.dlg-name { font-weight: 900; color: var(--accent); font-size: .95rem; }
+.dlg-name:empty { display: none; }
+.dlg-text { font-size: 1rem; line-height: 1.4; margin: 3px 0 4px; min-height: 2.8em; }
+.dlg.narr .dlg-body { background: #FFF6E2; font-style: italic; }
+.dlg-next { text-align: right; font-size: .72rem; color: var(--ink2); animation: pulse 1.2s infinite; }
+.dlg-skip { position: absolute; right: 12px; top: calc(var(--safe-t) + 12px); background: rgba(255,255,255,.85); border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: .8rem; }
+
+/* ---------- Bếp nấu ---------- */
+.inside-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: var(--bg2); border-radius: 14px; padding: 8px; margin-bottom: 10px; min-height: 52px; }
+.recipes { display: grid; gap: 8px; }
+.recipe { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; background: #FFF9F1; border: 2px solid var(--line); border-radius: 14px; padding: 8px; overflow: hidden; }
+.recipe.ok { border-color: #7ED6A0; background: #F0FFF4; }
+.r-out { display: flex; align-items: center; gap: 8px; grid-column: 1 / -1; }
+.r-out .tile { --cell: 40px; width: 40px; height: 40px; }
+.r-needs { display: flex; gap: 6px; }
+.need-it { opacity: .55; }
+.need-it.have { opacity: 1; filter: drop-shadow(0 0 3px #7ED6A0); }
+.cookbar { position: absolute; left: 0; bottom: 0; height: 5px; width: 100%; }
+.cookbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #FFB347, #FF7B4A); }
+.recipe.cooking .cookbar i { width: 100%; transition: width 1.35s linear; }
+.recipe.cooking .r-out .tile { animation: wiggle .3s infinite; }
+
+/* ---------- Kho ---------- */
+.inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; margin: 10px 0; }
+.slot { aspect-ratio: 1; border-radius: 14px; background: var(--bg2); border: 2px dashed var(--line); padding: 3px; --cell: 46px; }
+.slot .tile .emo { font-size: 28px; }
+.slot:active { transform: scale(.94); }
+.modal .buy { width: 100%; }
+
+/* ---------- Chuỗi ---------- */
+.chain-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center; }
+.chain-it { display: flex; flex-direction: column; align-items: center; width: 62px; text-align: center; }
+.chain-it .tile { --cell: 50px; width: 50px; height: 50px; }
+.chain-it small { font-size: .62rem; line-height: 1.1; margin-top: 2px; color: var(--ink2); }
+.arrow { color: var(--ink2); font-weight: 900; }
+
+/* ---------- Nhà hàng ---------- */
+.r-head h2 { margin-bottom: 6px; }
+.zone-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+.ztab { flex: none; background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 5px 11px; font-weight: 800; font-size: .8rem; }
+.ztab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ztab[disabled] { opacity: .5; }
+.scene-box { border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); border: 4px solid #fff; }
+.scene { position: relative; width: 100%; aspect-ratio: 1 / .78; container-type: inline-size; overflow: hidden; }
+.scene .wall { position: absolute; left: 0; right: 0; top: 0; height: 58%; }
+.scene .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; box-shadow: inset 0 6px 8px rgba(0,0,0,.12); }
+.obj { position: absolute; transform: translate(-50%, -100%); line-height: 1; filter: drop-shadow(0 4px 3px rgba(0,0,0,.18)); transition: transform .2s; }
+.obj.clutter { filter: drop-shadow(0 3px 2px rgba(0,0,0,.2)) saturate(.7); }
+.obj.styled { cursor: pointer; }
+.obj.styled::after { content: '🎨'; position: absolute; right: -6px; top: -6px; font-size: 3cqw; opacity: .9; }
+.obj.appear { animation: appear .6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes appear { 0% { transform: translate(-50%, -100%) scale(0); } }
+.obj .label { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-size: 2.6cqw; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #6B3A1E; white-space: nowrap; }
+.shape i, .shape b { position: absolute; display: block; }
+.shape.table .top { left: 0; right: 0; top: 0; height: 40%; border-radius: 50%; background: var(--c); box-shadow: inset 0 -4px 0 rgba(0,0,0,.15); }
+.shape.table .leg { left: 44%; width: 12%; top: 30%; bottom: 0; background: color-mix(in srgb, var(--c) 75%, #000); border-radius: 0 0 4px 4px; }
+.shape.counter .top { left: -3%; right: -3%; top: 0; height: 22%; background: color-mix(in srgb, var(--c) 85%, #fff); border-radius: 6px; }
+.shape.counter .body { left: 0; right: 0; top: 18%; bottom: 0; background: var(--c); border-radius: 0 0 6px 6px; box-shadow: inset 0 -6px 0 rgba(0,0,0,.12); }
+.shape.window { background: #fff; border-radius: 10px 10px 4px 4px; box-shadow: inset 0 0 0 1.2cqw #fff, 0 3px 6px rgba(0,0,0,.15); }
+.shape.window .glass { inset: 1.2cqw; background: linear-gradient(#9FD8FF, #E3F5FF); border-radius: 6px 6px 2px 2px; }
+.shape.window .cur { top: -4%; bottom: 10%; width: 30%; background: var(--c); border-radius: 0 0 40% 40%; }
+.shape.window .cur.l { left: -6%; } .shape.window .cur.r { right: -6%; }
+.shape.shelf .pl { left: 0; right: 0; height: 12%; background: var(--c); border-radius: 3px; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+.shape.shelf .a { top: 30%; } .shape.shelf .b { bottom: 0; }
+.shape.stove .box { left: 0; right: 0; top: 18%; bottom: 0; background: var(--c); border-radius: 30% 30% 6px 6px; box-shadow: inset 0 -6px 0 rgba(0,0,0,.15); }
+.shape.stove .door { left: 30%; right: 30%; bottom: 8%; height: 34%; background: #3A2620; border-radius: 50% 50% 4px 4px; box-shadow: inset 0 -6px 10px #FF7A3A; }
+.shape.stove .chim { left: 70%; width: 14%; top: -20%; height: 40%; background: color-mix(in srgb, var(--c) 80%, #000); border-radius: 3px; }
+.shape.pond { background: var(--c); border-radius: 50%; box-shadow: inset 0 4px 8px rgba(0,0,0,.2); transform: translate(-50%, -100%) scaleY(.7); }
+.shape.pond .in { inset: 18%; border-radius: 50%; background: rgba(255,255,255,.3); }
+.shape.lights .wire { left: 0; right: 0; top: 0; height: 60%; border-bottom: 2px solid #6B5045; border-radius: 0 0 50% 50%; }
+.shape.lights b { top: 40%; width: 2.2cqw; height: 2.6cqw; border-radius: 50%; box-shadow: 0 0 8px currentColor, 0 0 6px #fff; animation: twinkle 1.6s infinite alternate; }
+.shape.lights b:nth-child(odd) { animation-delay: .8s; top: 55%; }
+@keyframes twinkle { to { opacity: .55; } }
+.shape.awning .stripes { inset: 0; background: repeating-linear-gradient(90deg, var(--c) 0 10%, #fff 10% 20%); border-radius: 0 0 14px 14px; -webkit-mask: radial-gradient(circle at 5% 100%, transparent 18%, #000 19%) 0 0/10% 100%; mask: radial-gradient(circle at 50% 100%, transparent 30%, #000 31%) 0 0/10% 100%; box-shadow: 0 4px 6px rgba(0,0,0,.15); }
+.shape.fence .pickets { inset: 0; background: repeating-linear-gradient(90deg, var(--c) 0 3%, transparent 3% 5%); }
+.shape.fence .rail { left: 0; right: 0; top: 40%; height: 18%; background: var(--c); }
+.shape.bench .seat { left: 0; right: 0; top: 10%; height: 35%; background: var(--c); border-radius: 6px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.15); }
+.shape.bench .legs { left: 8%; right: 8%; top: 40%; bottom: 0; border-left: 1.4cqw solid color-mix(in srgb, var(--c) 70%, #000); border-right: 1.4cqw solid color-mix(in srgb, var(--c) 70%, #000); }
+.shape.lantern .str { left: 48%; width: 4%; top: -50%; height: 50%; background: #6B5045; }
+.shape.lantern .ball { left: 0; right: 0; top: 12%; bottom: 12%; border-radius: 45%; background: radial-gradient(circle at 40% 35%, #fff8 0, var(--c) 55%); box-shadow: 0 0 14px var(--c); }
+.shape.lantern .cap { left: 25%; right: 25%; height: 14%; background: #C9962E; border-radius: 3px; }
+.shape.lantern .cap.t { top: 0; } .shape.lantern .cap.b { bottom: 0; }
+.r-progress { display: flex; align-items: center; gap: 8px; margin: 10px 2px; font-weight: 800; font-size: .85rem; }
+.bar { flex: 1; height: 12px; background: #F1DECB; border-radius: 999px; overflow: hidden; box-shadow: inset 0 2px 0 rgba(0,0,0,.06); }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, #7ED6A0, #5CC08A); border-radius: 999px; transition: width .5s; }
+.bar.pink i { background: linear-gradient(90deg, #FFB3C9, #FF7FA8); }
+.banner { background: #FFF1C9; border-radius: 16px; padding: 10px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.tasks { display: grid; gap: 7px; }
+.task { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 15px; padding: 8px 10px; box-shadow: var(--shadow); }
+.task.locked { opacity: .6; box-shadow: none; border: 2px dashed var(--line); }
+.t-ico { font-size: 1.6rem; width: 38px; text-align: center; }
+.t-name { flex: 1; font-weight: 700; font-size: .92rem; }
+.t-name small { color: var(--accent); }
+.styles { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; }
+.style-opt { background: var(--bg2); border: 3px solid transparent; border-radius: 16px; padding: 8px 6px; font-weight: 800; font-size: .82rem; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.style-opt.on { border-color: var(--accent); background: #FFF1E6; }
+.style-opt[disabled] { opacity: .45; }
+.style-opt .sw { width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center; font-size: 2rem; background: #fff; box-shadow: inset 0 0 0 2px rgba(0,0,0,.06); }
+
+/* ---------- Thú cưng ---------- */
+.pet-head { background: var(--card); border-radius: 18px; padding: 10px 12px; box-shadow: var(--shadow); margin-top: 6px; }
+.pet-head h2 { margin: 0 0 2px; }
+.pet-lv { font-weight: 800; color: var(--pink); margin-bottom: 4px; }
+.pet-stage { position: relative; margin: 14px 0 6px; height: min(64vw, 300px); border-radius: 26px; background: radial-gradient(circle at 50% 110%, #FFD9C2 0 40%, transparent 41%), linear-gradient(#FFF1F4, #FFE3D3); display: grid; place-items: center; touch-action: none; box-shadow: var(--shadow); overflow: hidden; }
+.pet-holder { position: relative; z-index: 1; transition: transform .2s; }
+.pet-holder.jump { animation: petJump .5s; }
+@keyframes petJump { 40% { transform: translateY(-40px) scale(1.05, .95); } 70% { transform: translateY(0) scale(1.1, .9); } }
+.pet-svg .pet-body { transform-origin: 60px 105px; animation: breathe 2.6s ease-in-out infinite; }
+.pet-svg.mood-happy .pet-body { animation: wobble .5s ease-in-out infinite; }
+.pet-svg.mood-eat .pet-body { animation: chew .25s infinite; }
+.pet-svg .pet-tail { transform-origin: 92px 86px; animation: wag .6s ease-in-out infinite alternate; }
+.pet-svg.mood-happy .pet-tail { animation-duration: .18s; }
+.pet-svg .blink { transform-origin: 60px 52px; animation: blink 4s infinite; }
+.pet-svg .pe { fill: none; stroke: #3B2A2A; stroke-width: 3; stroke-linecap: round; }
+@keyframes breathe { 50% { transform: scale(1.03, .97); } }
+@keyframes wobble { 25% { transform: rotate(-4deg) scale(1.03); } 75% { transform: rotate(4deg) scale(1.03); } }
+@keyframes chew { 50% { transform: scale(1.05, .94); } }
+@keyframes wag { from { transform: rotate(-14deg); } to { transform: rotate(16deg); } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.pet-bed { position: absolute; bottom: 8%; width: 60%; height: 14%; border-radius: 50%; background: #F7B8A0; box-shadow: inset 0 -6px 0 #E99F86; }
+.bubble { position: absolute; top: 10%; left: 50%; transform: translate(-50%, 0) scale(0); background: #fff; padding: 7px 13px; border-radius: 16px; font-weight: 800; z-index: 2; box-shadow: 0 4px 10px rgba(0,0,0,.12); transition: transform .2s cubic-bezier(.3,1.6,.5,1); white-space: nowrap; }
+.bubble.on { transform: translate(-50%, 0) scale(1); }
+.pet-stats { margin-top: 10px; }
+
+/* ---------- Sự kiện ---------- */
+.event-screen { background: linear-gradient(#2B3566, #4B3A6B 40%, transparent 41%); border-radius: 0; color: #fff; padding: 0 6px; }
+.ev-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 6px 0; }
+.ev-title { font-weight: 900; font-size: 1.05rem; flex: 1; }
+.ev-pts b { font-size: 1.2rem; color: #FFD36E; }
+.ev-track { position: relative; padding: 6px 2px 4px; flex: none; }
+.track-line { position: absolute; left: 12px; right: 12px; top: 26px; height: 6px; background: rgba(255,255,255,.2); border-radius: 9px; }
+.track-line i { display: block; height: 100%; background: #FFD36E; border-radius: 9px; transition: width .4s; }
+.ms-row { position: relative; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 0 4px; }
+.ms { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 44px; color: #fff; }
+.ms .ms-r { background: #3E4A85; border: 2px solid rgba(255,255,255,.4); border-radius: 12px; padding: 3px 5px; font-size: .78rem; white-space: nowrap; font-weight: 800; }
+.ms.reached:not(.claimed) .ms-r { background: #FFB347; border-color: #fff; animation: pulse 1s infinite; }
+.ms.claimed .ms-r { background: #5CC08A; }
+.ms small { opacity: .85; font-weight: 700; }
+.ev-board { flex: 1; min-height: 0; display: flex; flex-direction: column; color: var(--ink); }
+.ev-board .board { background: #3E3A66; box-shadow: 0 4px 0 #2A2650; }
+.ev-board .cell { background: #4C4880; }
+.ev-board .cell.alt { background: #55508D; }
+.ev-board .cell.hover { background: #8F84D6; }
+
+/* ---------- Bản đồ ---------- */
+.world { position: relative; height: 210px; border-radius: 22px; overflow: hidden; background: radial-gradient(circle at 30% 20%, #BFE8FF, #8FD0F2); box-shadow: var(--shadow); border: 4px solid #fff; }
+.world .land { position: absolute; inset: 0; width: 100%; height: 100%; }
+.world .land path { fill: #CDEBB0; stroke: #fff; stroke-width: .6; }
+.world .route { position: absolute; inset: 0; width: 100%; height: 100%; }
+.world .route polyline { fill: none; stroke: #fff; stroke-width: .8; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
+.pin { position: absolute; transform: translate(-50%, -50%); width: 42px; height: 42px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 1.5rem; box-shadow: 0 4px 0 #D9C3AE; }
+.pin.locked, .pin.soon { filter: grayscale(1); opacity: .6; }
+.pin.here { box-shadow: 0 0 0 4px var(--accent), 0 4px 0 #D9643A; animation: pulse 1.4s infinite; }
+.pin i { position: absolute; top: -20px; font-style: normal; font-size: 1.2rem; }
+.loc-list { display: grid; gap: 8px; margin-top: 12px; }
+.loc-card { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 16px; padding: 10px; box-shadow: var(--shadow); }
+.loc-card.locked, .loc-card.soon { opacity: .6; }
+.loc-card.here { box-shadow: 0 0 0 3px var(--accent); }
+.loc-card .flag { font-size: 2rem; }
+.lc-text { flex: 1; line-height: 1.25; }
+
+/* ---------- Bách khoa ---------- */
+.progress-line { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 700; }
+.tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+.tab { flex: 1; padding: 7px; border-radius: 12px; background: var(--card); border: 2px solid var(--line); font-weight: 800; font-size: .86rem; }
+.tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+.chip { flex: none; padding: 5px 10px; border-radius: 999px; background: var(--card); border: 2px solid var(--line); font-weight: 700; font-size: .8rem; }
+.chip.on { background: #FFF1E6; border-color: var(--accent); }
+.cx-chain { background: var(--card); border-radius: 15px; padding: 8px; margin-bottom: 7px; box-shadow: var(--shadow); }
+.cx-name { font-weight: 800; font-size: .9rem; margin-bottom: 5px; }
+.cx-name small { color: var(--ink2); }
+.cx-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.cx-it .tile { --cell: 36px; width: 36px; height: 36px; }
+.story-row { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: var(--card); border-radius: 14px; padding: 10px; margin-bottom: 6px; box-shadow: var(--shadow); }
+.story-row b { flex: 1; font-size: .9rem; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stats div { background: var(--card); border-radius: 15px; padding: 10px; text-align: center; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.stats b { font-size: 1.4rem; color: var(--accent); }
+
+/* ---------- Cài đặt ---------- */
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 2px; border-bottom: 1px dashed var(--line); }
+.set-row span { display: flex; flex-direction: column; }
+.set-row small { color: var(--ink2); }
+.set-row input { display: none; }
+.set-row .sw { flex: none; width: 50px; height: 30px; border-radius: 99px; background: #E2CDB9; position: relative; transition: .2s; }
+.set-row .sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: .2s; box-shadow: 0 2px 3px rgba(0,0,0,.2); }
+.set-row input:checked + .sw { background: var(--good); }
+.set-row input:checked + .sw::after { left: 23px; }
+.set-btns { display: grid; gap: 8px; margin: 14px 0 8px; }
+.set-btns .btn { text-align: center; }
+
+@media (max-height: 700px) {
+  .orders { min-height: 100px; }
+  .order { width: 112px; }
+  #nav button span { font-size: 1.25rem; }
+}
+.tile.unknown { box-shadow: none !important; animation: none !important; }
+.tile.unknown::after { display: none; }
+
+</style></head><body>
+
+  <div id="app">
+    <header id="hud">
+      <button id="hud-level" class="lvl" aria-label="Cấp"></button>
+      <div id="hud-coins" class="pill">🪙 <span>0</span></div>
+      <button id="hud-stars" class="pill">⭐ <span>0</span></button>
+      <button id="hud-loc" class="loc"></button>
+      <button id="hud-gear" class="gear" aria-label="Cài đặt">⚙️</button>
+    </header>
+
+    <main id="screens">
+      <section class="screen on" id="scr-board">
+        <div id="orders"></div>
+        <div id="main-board"></div>
+      </section>
+      <section class="screen scroll" id="scr-restaurant"></section>
+      <section class="screen scroll" id="scr-pet"></section>
+      <section class="screen" id="scr-event"></section>
+      <section class="screen scroll" id="scr-map"></section>
+      <section class="screen scroll" id="scr-codex"></section>
+    </main>
+
+    <nav id="nav">
+      <button data-go="board" class="on"><span>🧩</span>Bảng</button>
+      <button data-go="restaurant"><span>🏠</span>Nhà hàng</button>
+      <button data-go="pet"><span>🐶</span>Thú cưng</button>
+      <button data-go="event"><span>🏮</span>Sự kiện</button>
+      <button data-go="map"><span>🗺️</span>Bản đồ</button>
+      <button data-go="codex"><span>📖</span>Bách khoa</button>
+    </nav>
+  </div>
+  <div id="fx"></div>
+  <div id="modals"></div>
+  <div id="toasts"></div>
+  
+<script>
+(function () {
+const __defs = {}, __cache = {};
+function __def(n, f) { __defs[n] = f; }
+function __imp(n) {
+  if (__cache[n]) return __cache[n];
+  if (!__defs[n]) throw new Error('Thiếu module ' + n);
+  const e = __cache[n] = {}; __defs[n](e); return e;
+}
+__def("audio.js", function (__exp) {
+// Âm thanh tổng hợp bằng WebAudio (không cần file) + rung.
+const { S } = __imp("state.js");
+
+let ctx = null, master = null, musicGain = null, musicTimer = null;
+
+function ac() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 0.35; master.connect(ctx.destination);
+    musicGain = ctx.createGain(); musicGain.gain.value = 0.12; musicGain.connect(ctx.destination);
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+// iOS cần mở khóa audio bằng thao tác chạm đầu tiên
+function unlockAudio() { ac(); if (S.settings.music) startMusic(); }
+
+function tone(freq, dur = 0.12, type = 'sine', vol = 1, when = 0, dest) {
+  const c = ac(); if (!c) return;
+  const t = c.currentTime + when;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(dest || master);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function slide(f1, f2, dur, type = 'sine', vol = 1) {
+  const c = ac(); if (!c) return;
+  const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+
+const SFX = {
+  pop: () => slide(500, 900, 0.09, 'triangle', 0.6),
+  tap: () => tone(700, 0.05, 'triangle', 0.3),
+  merge: (lv = 1) => { const base = 440 * Math.pow(1.06, Math.min(lv, 12)); [0, 4, 7].forEach((s, i) => tone(base * Math.pow(2, s / 12), 0.16, 'triangle', 0.55, i * 0.05)); },
+  bigmerge: () => [0, 4, 7, 12, 16].forEach((s, i) => tone(523 * Math.pow(2, s / 12), 0.2, 'triangle', 0.5, i * 0.06)),
+  coin: () => { tone(988, 0.07, 'square', 0.18); tone(1319, 0.18, 'square', 0.18, 0.07); },
+  deliver: () => [0, 2, 4, 7, 12].forEach((s, i) => tone(659 * Math.pow(2, s / 12), 0.14, 'sine', 0.5, i * 0.07)),
+  levelup: () => [0, 4, 7, 12, 7, 12, 16].forEach((s, i) => tone(523 * Math.pow(2, s / 12), 0.22, 'triangle', 0.45, i * 0.09)),
+  error: () => { tone(220, 0.12, 'sawtooth', 0.15); tone(180, 0.15, 'sawtooth', 0.15, 0.1); },
+  chest: () => { slide(300, 1200, 0.3, 'triangle', 0.4); tone(1568, 0.3, 'sine', 0.3, 0.25); },
+  cook: () => { for (let i = 0; i < 6; i++) tone(200 + Math.random() * 200, 0.05, 'sawtooth', 0.06, i * 0.08); },
+  build: () => { tone(330, 0.08, 'square', 0.15); tone(330, 0.08, 'square', 0.15, 0.12); tone(660, 0.25, 'triangle', 0.4, 0.26); },
+  woof: () => { slide(600, 300, 0.12, 'sawtooth', 0.12); slide(650, 320, 0.12, 'sawtooth', 0.1); },
+  heart: () => tone(1046 + Math.random() * 300, 0.12, 'sine', 0.3),
+  page: () => slide(1200, 600, 0.06, 'triangle', 0.15),
+};
+
+function sfx(name, arg) { if (!S.settings.sound) return; try { SFX[name] && SFX[name](arg); } catch (e) {} }
+
+// ---------- Nhạc nền nhẹ nhàng (tự sinh) ----------
+const MELODY = [0, 4, 7, 9, 7, 4, 2, 4, 0, 2, 4, 7, 9, 12, 9, 7];
+const BASS = [0, 0, 5, 5, 7, 7, 5, 5];
+function startMusic() {
+  const c = ac(); if (!c || musicTimer) return;
+  let step = 0;
+  const tick = () => {
+    if (!S.settings.music) { stopMusic(); return; }
+    const root = 392; // G4, ngũ cung vui
+    const n = MELODY[step % MELODY.length];
+    if (step % 2 === 0 || Math.random() < 0.5) tone(root * Math.pow(2, n / 12), 0.35, 'sine', 0.5, 0, musicGain);
+    if (step % 2 === 0) tone(root / 2 * Math.pow(2, BASS[(step / 2) % BASS.length] / 12), 0.6, 'triangle', 0.5, 0, musicGain);
+    step++;
+  };
+  musicTimer = setInterval(tick, 330);
+}
+function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
+
+// ---------- Rung ----------
+// Android: navigator.vibrate. iPhone (Safari iOS 18+): mẹo bấm vào công tắc <input switch> ẩn tạo rung nhẹ.
+let hapticLabel = null;
+function iosHaptic() {
+  if (!hapticLabel) {
+    const id = 'haptic-switch';
+    const input = document.createElement('input');
+    input.type = 'checkbox'; input.id = id; input.setAttribute('switch', '');
+    input.style.cssText = 'position:fixed;left:-100px;top:-100px;opacity:0;pointer-events:none';
+    hapticLabel = document.createElement('label'); hapticLabel.htmlFor = id;
+    hapticLabel.style.cssText = 'position:fixed;left:-100px;top:-100px;opacity:0;pointer-events:none';
+    document.body.append(input, hapticLabel);
+  }
+  hapticLabel.click();
+}
+function buzz(ms = 15) {
+  if (!S.settings.vibrate) return;
+  try {
+    if (navigator.vibrate) navigator.vibrate(ms);
+    else iosHaptic();
+  } catch (e) {}
+}
+
+Object.defineProperties(__exp, { unlockAudio: { get: () => unlockAudio, enumerable: true }, sfx: { get: () => sfx, enumerable: true }, startMusic: { get: () => startMusic, enumerable: true }, stopMusic: { get: () => stopMusic, enumerable: true }, buzz: { get: () => buzz, enumerable: true } });
+});
+__def("data/chains.js", function (__exp) {
+// ============================================================
+//  CHUỖI GHÉP (merge chains)
+//  Mỗi chuỗi: id, tên, màu nền ô, địa điểm (loc), danh sách cấp [emoji, tên]
+//  Cấp 1 là phần tử đầu tiên. Muốn thêm chuỗi: copy 1 khối và đổi id.
+//  id vật phẩm trong game = "<idChuỗi>:<cấp>", ví dụ "veg:3".
+// ============================================================
+
+const CHAINS = [
+  // ---------------- LÀNG GIÓ (Việt Nam) ----------------
+  { id: 'veg', name: 'Vườn rau', color: '#D9F2C4', loc: 'home', items: [
+    ['🌰', 'Hạt giống'], ['🌱', 'Mầm xanh'], ['🌿', 'Cây non'], ['🪴', 'Chậu cà chua'],
+    ['🍅', 'Cà chua chín'], ['🧺', 'Giỏ cà chua'], ['🥗', 'Gỏi cà chua'], ['🍲', 'Canh chua'],
+    ['🥫', 'Sốt cà chua'], ['🏺', 'Hũ sốt bí truyền của bà'],
+  ]},
+  { id: 'grain', name: 'Lúa & bột', color: '#FBE7B5', loc: 'home', items: [
+    ['🌾', 'Bông lúa'], ['🛍️', 'Túi bột mì'], ['🫓', 'Bột nhào'], ['🥖', 'Bánh mì que'],
+    ['🍞', 'Ổ bánh mì'], ['🥐', 'Bánh sừng bò'], ['🧁', 'Bánh nướng nhỏ'], ['🍰', 'Bánh kem lát'],
+    ['🎂', 'Bánh sinh nhật'], ['🏰', 'Bánh kem lâu đài'],
+  ]},
+  { id: 'dairy', name: 'Sữa', color: '#E4F1FB', loc: 'home', items: [
+    ['💧', 'Giọt sữa'], ['🥛', 'Ly sữa'], ['🍼', 'Bình sữa'], ['🧈', 'Bơ'],
+    ['🧀', 'Phô mai'], ['🍦', 'Kem ốc quế'], ['🍨', 'Kem ly'], ['🍮', 'Bánh flan'],
+    ['🥧', 'Bánh phô mai'], ['🍧', 'Kem tuyết thần kỳ'],
+  ]},
+  { id: 'meat', name: 'Thịt & trứng', color: '#FFD9CF', loc: 'home', items: [
+    ['🥚', 'Trứng gà'], ['🍳', 'Trứng ốp la'], ['🥓', 'Thịt ba chỉ'], ['🍗', 'Đùi gà chiên'],
+    ['🍢', 'Xiên nướng'], ['🍖', 'Sườn nướng'], ['🥩', 'Bò bít tết'], ['🍔', 'Burger bò'],
+    ['🥘', 'Chảo thịt hầm'], ['🍱', 'Mâm cơm sum họp'],
+  ]},
+  { id: 'sea', name: 'Hải sản', color: '#CDEBF2', loc: 'home', items: [
+    ['🐚', 'Vỏ sò'], ['🦐', 'Tôm tép'], ['🐟', 'Cá nhỏ'], ['🦀', 'Cua đồng'],
+    ['🦑', 'Mực tươi'], ['🐙', 'Bạch tuộc'], ['🦞', 'Tôm hùm'], ['🍤', 'Tôm tẩm bột'],
+    ['🦪', 'Hàu nướng mỡ hành'], ['🫕', 'Lẩu hải sản'],
+  ]},
+  { id: 'fruit', name: 'Trái cây', color: '#FFE0EC', loc: 'home', items: [
+    ['🌸', 'Hoa trái'], ['🍒', 'Anh đào'], ['🍓', 'Dâu tây'], ['🍋', 'Chanh vàng'],
+    ['🍊', 'Cam sành'], ['🍎', 'Táo đỏ'], ['🍑', 'Đào tiên'], ['🥭', 'Xoài cát'],
+    ['🍍', 'Dứa mật'], ['🍉', 'Dưa hấu khổng lồ'],
+  ]},
+  { id: 'drink', name: 'Đồ uống', color: '#E9E1FA', loc: 'home', items: [
+    ['🍃', 'Lá trà'], ['🫘', 'Hạt cà phê'], ['🍵', 'Chén trà'], ['☕', 'Cà phê phin'],
+    ['🧃', 'Hộp nước ép'], ['🥤', 'Sinh tố'], ['🥥', 'Dừa tươi'], ['🧋', 'Trà sữa trân châu'],
+    ['🍹', 'Nước trái cây nhiệt đới'], ['🫖', 'Ấm trà thượng hạng'],
+  ]},
+  { id: 'spice', name: 'Gia vị', color: '#FFE6C2', loc: 'home', items: [
+    ['🧂', 'Hạt muối'], ['🧄', 'Tỏi'], ['🧅', 'Hành tím'], ['🫚', 'Gừng'],
+    ['🌶️', 'Ớt'], ['🫑', 'Ớt chuông'], ['🍯', 'Mật ong'], ['🫙', 'Hũ gia vị'],
+    ['📜', 'Công thức gia vị bí truyền'],
+  ]},
+  { id: 'tool', name: 'Dụng cụ bếp', color: '#E6E2DC', loc: 'home', items: [
+    ['🥄', 'Thìa gỗ'], ['🍴', 'Bộ dao nĩa'], ['🥢', 'Đũa tre'], ['🔪', 'Dao bếp'],
+    ['🍽️', 'Bộ bát đĩa'], ['⚖️', 'Cân nhà bếp'], ['🧑‍🍳', 'Mũ đầu bếp'], ['🏅', 'Huy chương bếp'],
+    ['🏆', 'Cúp vua đầu bếp'],
+  ]},
+
+  // ---------------- TOSCANA (Ý) ----------------
+  { id: 'it_pasta', name: 'Mì Ý', color: '#FCEBC4', loc: 'italy', items: [
+    ['🌾', 'Lúa mì cứng'], ['🥣', 'Bột semolina'], ['🥚', 'Bột trứng'], ['🫓', 'Lá mì'],
+    ['🎀', 'Mì nơ farfalle'], ['🐚', 'Mì vỏ sò'], ['🍝', 'Spaghetti'], ['🥟', 'Ravioli'],
+    ['🫕', 'Lasagna'], ['👑', 'Mì Ý hoàng gia'],
+  ]},
+  { id: 'it_tomato', name: 'Cà chua & pizza', color: '#FFD6CC', loc: 'italy', items: [
+    ['🌱', 'Mầm San Marzano'], ['🍅', 'Cà chua Ý'], ['🥫', 'Sốt marinara'], ['🫓', 'Đế bánh'],
+    ['🧀', 'Đế phô mai'], ['🍕', 'Lát pizza'], ['🔥', 'Pizza lò củi'], ['🎉', 'Pizza tiệc tùng'],
+    ['🌋', 'Pizza núi lửa'],
+  ]},
+  { id: 'it_olive', name: 'Ô liu', color: '#E3EEC8', loc: 'italy', items: [
+    ['🫒', 'Quả ô liu'], ['🌿', 'Cành ô liu'], ['🫙', 'Hũ ô liu'], ['🧴', 'Chai dầu ô liu'],
+    ['🥗', 'Salad Caprese'], ['🍞', 'Bánh bruschetta'], ['🧺', 'Giỏ dã ngoại Toscana'],
+    ['🏺', 'Vò dầu cổ'],
+  ]},
+  { id: 'it_sweet', name: 'Ngọt kiểu Ý', color: '#F3E1D3', loc: 'italy', items: [
+    ['🫘', 'Hạt cà phê rang'], ['☕', 'Espresso'], ['🥛', 'Cappuccino'], ['🍨', 'Gelato'],
+    ['🍪', 'Bánh quy amaretti'], ['🧁', 'Bánh cannoli'], ['🍰', 'Tiramisu'], ['🎂', 'Bánh panettone'],
+  ]},
+
+  // ---------------- KYOTO (Nhật) ----------------
+  { id: 'jp_rice', name: 'Cơm Nhật', color: '#F5F1E6', loc: 'japan', items: [
+    ['🌾', 'Mạ lúa'], ['🍚', 'Bát cơm dẻo'], ['🍙', 'Cơm nắm'], ['🍘', 'Bánh gạo nướng'],
+    ['🍥', 'Chả cá naruto'], ['🍣', 'Sushi'], ['🍱', 'Hộp bento'], ['🎎', 'Mâm cơm lễ hội'],
+    ['🗻', 'Tiệc sushi núi Phú'],
+  ]},
+  { id: 'jp_tea', name: 'Trà xanh', color: '#DCEFCF', loc: 'japan', items: [
+    ['🍃', 'Lá trà non'], ['🌿', 'Bó trà'], ['🍵', 'Chén matcha'], ['🍡', 'Bánh dango'],
+    ['🍧', 'Đá bào matcha'], ['🍦', 'Kem matcha'], ['🧁', 'Bánh bông lan trà'], ['🏯', 'Lâu đài trà đạo'],
+  ]},
+  { id: 'jp_fish', name: 'Cá & biển', color: '#D3E7F5', loc: 'japan', items: [
+    ['🫧', 'Bọt biển'], ['🐟', 'Cá thu'], ['🐠', 'Cá hồng'], ['🍤', 'Tempura'],
+    ['🍢', 'Oden'], ['🍜', 'Ramen'], ['🐡', 'Lẩu cá nóc (an toàn!)'], ['🐋', 'Tiệc biển cả'],
+  ]},
+  { id: 'jp_sakura', name: 'Anh đào', color: '#FFE3EE', loc: 'japan', items: [
+    ['🌸', 'Cánh hoa anh đào'], ['💮', 'Đóa anh đào'], ['🍶', 'Siro anh đào'], ['🥮', 'Bánh mochi'],
+    ['🍬', 'Kẹo anh đào'], ['🎏', 'Hộp quà cá chép'], ['🎐', 'Chuông gió mùa xuân'], ['⛩️', 'Cổng đền hoa'],
+  ]},
+
+  // ---------------- SỰ KIỆN: Lễ hội Trăng Rằm ----------------
+  { id: 'ev_moon', name: 'Ánh trăng', color: '#2E3A66', dark: true, loc: 'event', items: [
+    ['🌑', 'Trăng non'], ['🌒', 'Trăng lưỡi liềm'], ['🌓', 'Trăng thượng huyền'], ['🌔', 'Trăng khuyết'],
+    ['🌕', 'Trăng rằm'], ['🥮', 'Bánh trung thu'], ['🎑', 'Mâm cỗ trông trăng'], ['🌌', 'Dải ngân hà'],
+  ]},
+  { id: 'ev_lantern', name: 'Lồng đèn', color: '#5A2E4E', dark: true, loc: 'event', items: [
+    ['🕯️', 'Ngọn nến'], ['🪔', 'Đèn dầu'], ['🏮', 'Lồng đèn đỏ'], ['⭐', 'Đèn ông sao'],
+    ['🎆', 'Pháo hoa'], ['🐉', 'Múa lân rồng'], ['🎇', 'Đêm hội hoa đăng'],
+  ]},
+];
+
+// Rương quà / hộp bí ẩn (mở ra ra vật phẩm ngẫu nhiên). Ghép 2 rương cùng cấp được rương xịn hơn.
+const CHESTS = [
+  { id: 'chest', name: 'Rương quà', color: '#FFE7A8', items: [
+    ['🎁', 'Hộp quà nhỏ'], ['🧰', 'Rương gỗ'], ['💎', 'Rương kim cương'],
+  ]},
+  { id: 'mystery', name: 'Hộp bí ẩn', color: '#E8D5FF', items: [['🔮', 'Hộp bí ẩn']] },
+];
+
+// Bếp nấu (station): kéo nguyên liệu vào bếp, đủ công thức thì bấm "Nấu".
+// Cấp bếp càng cao, nấu được càng nhiều món.
+const STATIONS = [
+  { id: 'station', name: 'Bếp nấu', color: '#FFCDB2', items: [
+    ['🔥', 'Bếp củi'], ['♨️', 'Nồi hầm'], ['🛖', 'Lò nướng đất'], ['🌟', 'Bếp vàng'],
+  ]},
+];
+
+Object.defineProperties(__exp, { CHAINS: { get: () => CHAINS, enumerable: true }, CHESTS: { get: () => CHESTS, enumerable: true }, STATIONS: { get: () => STATIONS, enumerable: true } });
+});
+__def("data/events.js", function (__exp) {
+// ============================================================
+//  SỰ KIỆN — bảng ghép riêng + thanh mốc phần thưởng.
+//  Điểm: mỗi lần ghép trên bảng sự kiện được điểm = cấp của món mới tạo ra.
+//  Phần thưởng: { coins, stars, gift: [idVậtPhẩm...], hat: idMũ }
+//  Năng lượng vô hạn → chắc chắn nhận được tất cả.
+// ============================================================
+
+const EVENTS = [
+  {
+    id: 'moon', name: 'Lễ hội Trăng Rằm', icon: '🏮', intro: 'eventIntro', unlockLevel: 4,
+    desc: 'Ghép ánh trăng & lồng đèn để thắp sáng đêm hội Trung thu!',
+    board: { cols: 7, rows: 9 },
+    startItems: ['gen_event:1', 'gen_event:1', 'ev_moon:1', 'ev_lantern:1'],
+    milestones: [
+      { pts: 10, reward: { coins: 30 } },
+      { pts: 25, reward: { gift: ['chest:1'] } },
+      { pts: 45, reward: { stars: 3 } },
+      { pts: 70, reward: { coins: 80, gift: ['gen_event:1'] } },
+      { pts: 100, reward: { hat: 'lantern' } },
+      { pts: 140, reward: { gift: ['chest:2'] } },
+      { pts: 190, reward: { stars: 6, coins: 120 } },
+      { pts: 250, reward: { gift: ['mystery:1', 'mystery:1'] } },
+      { pts: 320, reward: { coins: 200, gift: ['chest:2'] } },
+      { pts: 400, reward: { stars: 10, gift: ['chest:3'], hat: 'moon' } },
+    ],
+  },
+];
+
+// ============================================================
+//  THÚ CƯNG
+// ============================================================
+const PET = {
+  name: 'Bánh Bao',
+  species: 'Chó mây',
+  favorite: ['meat', 'dairy', 'jp_fish', 'it_pasta'], // chuỗi khoái khẩu (x2 thân thiết)
+  // thân thiết cần để lên cấp tiếp theo
+  levelNeed: (lv) => 20 + lv * 15,
+  // phần thưởng khi lên cấp thân thiết
+  levelReward: (lv) => ({ coins: 15 + lv * 10, gift: lv % 2 === 0 ? ['chest:1'] : [], hat: { 2: 'bow', 4: 'chef', 6: 'flower', 8: 'crown' }[lv] }),
+  hats: {
+    none:    { name: 'Không đội', e: '' },
+    bow:     { name: 'Nơ hồng', e: '🎀' },
+    chef:    { name: 'Mũ đầu bếp', e: '👨‍🍳' },
+    flower:  { name: 'Vòng hoa', e: '🌼' },
+    crown:   { name: 'Vương miện', e: '👑' },
+    lantern: { name: 'Lồng đèn Trung thu', e: '🏮' },
+    moon:    { name: 'Thỏ ngọc', e: '🐇' },
+  },
+  lines: {
+    pet: ['Gâu~ 💕', 'Hì hì, nhột quá!', '(lim dim mắt)', 'Thêm nữa đi chị!', '(lăn ra cho gãi bụng)'],
+    tap: ['Gâu!', 'Chơi với em đi!', '(nhảy tưng tưng)', 'Gâu gâu?'],
+    eat: ['Ngon quá trời!', 'Măm măm~', '(liếm mép)', 'Cho em thêm nha?'],
+    fav: ['MÓN KHOÁI KHẨU!!!', 'Ôi ngon tuyệt cú mèo… à cú chó!', '(vẫy đuôi như chong chóng)'],
+  },
+};
+
+Object.defineProperties(__exp, { EVENTS: { get: () => EVENTS, enumerable: true }, PET: { get: () => PET, enumerable: true } });
+});
+__def("data/generators.js", function (__exp) {
+// ============================================================
+//  MÁY TẠO (generators) — NĂNG LƯỢNG VÔ HẠN, không thời gian chờ.
+//  Bấm vào máy tạo → sinh nguyên liệu cấp 1 (máy cấp cao có xác suất ra cấp 2–3).
+//  produces: [[idChuỗi, trọng số], ...]
+//  items: các cấp của máy (ghép 2 máy cùng cấp → máy cấp cao hơn)
+// ============================================================
+
+const GENERATORS = [
+  // Làng Gió
+  { id: 'gen_garden', name: 'Luống rau', color: '#BFE5A0', loc: 'home', produces: [['veg', 1]], items: [
+    ['🪣', 'Xô tưới cây'], ['🧑‍🌾', 'Luống rau nhỏ'], ['🏡', 'Vườn nhà'], ['🌳', 'Vườn xanh mát'], ['🌈', 'Vườn cầu vồng'],
+  ]},
+  { id: 'gen_mill', name: 'Cối xay', color: '#F6D58E', loc: 'home', produces: [['grain', 1]], items: [
+    ['🧺', 'Giỏ lúa'], ['🪵', 'Cối giã gạo'], ['🛞', 'Cối xay đá'], ['🏭', 'Cối xay gió nhỏ'], ['🌬️', 'Cối xay gió lớn'],
+  ]},
+  { id: 'gen_dairy', name: 'Chuồng bò sữa', color: '#CFE4F7', loc: 'home', produces: [['dairy', 1]], items: [
+    ['🪣', 'Thùng sữa'], ['🐄', 'Bò sữa'], ['🐮', 'Chuồng bò'], ['🛖', 'Trại bò sữa'], ['🏞️', 'Đồng cỏ sữa'],
+  ]},
+  { id: 'gen_spice', name: 'Kệ gia vị', color: '#FFD49E', loc: 'home', produces: [['spice', 1]], items: [
+    ['🧺', 'Rổ gia vị'], ['🗄️', 'Tủ gia vị'], ['🏪', 'Sạp gia vị'], ['🕌', 'Kho gia vị'], ['🌏', 'Chợ gia vị'],
+  ]},
+  { id: 'gen_fruit', name: 'Vườn cây', color: '#FFC9DC', loc: 'home', produces: [['fruit', 1]], items: [
+    ['🌱', 'Gốc cây ăn trái'], ['🌳', 'Cây ăn trái'], ['🏕️', 'Vườn trái cây'], ['🎪', 'Nông trại trái cây'], ['🏝️', 'Đảo trái cây'],
+  ]},
+  { id: 'gen_meat', name: 'Trại gà', color: '#FFC7B8', loc: 'home', produces: [['meat', 1]], items: [
+    ['🐣', 'Gà con'], ['🐔', 'Gà mái'], ['🐓', 'Chuồng gà'], ['🏚️', 'Trại gà'], ['🏘️', 'Trang trại lớn'],
+  ]},
+  { id: 'gen_drink', name: 'Quầy nước', color: '#DCD0F7', loc: 'home', produces: [['drink', 1]], items: [
+    ['🫗', 'Bình rót'], ['🚰', 'Vòi nước'], ['🛒', 'Xe nước'], ['🏬', 'Quầy nước'], ['⛲', 'Đài phun nước'],
+  ]},
+  { id: 'gen_sea', name: 'Thuyền chài', color: '#B7DEEA', loc: 'home', produces: [['sea', 1]], items: [
+    ['🎣', 'Cần câu'], ['🛶', 'Thuyền nan'], ['⛵', 'Thuyền buồm'], ['🚤', 'Ca nô'], ['🚢', 'Tàu đánh cá'],
+  ]},
+  { id: 'gen_tool', name: 'Hộp đồ nghề', color: '#D9D4CC', loc: 'home', produces: [['tool', 1]], items: [
+    ['📦', 'Hộp đồ nghề'], ['🧳', 'Vali dụng cụ'], ['🗃️', 'Tủ dụng cụ'], ['🏪', 'Cửa hàng đồ bếp'], ['🏛️', 'Bảo tàng bếp'],
+  ]},
+
+  // Toscana
+  { id: 'gen_it_mill', name: 'Máy cán mì', color: '#F5DD9E', loc: 'italy', produces: [['it_pasta', 1]], items: [
+    ['🪵', 'Cây cán bột'], ['⚙️', 'Máy cán mì'], ['🏭', 'Xưởng mì nhỏ'], ['🏰', 'Xưởng mì cổ'], ['👨‍🍳', 'Xưởng mì của Nonna'],
+  ]},
+  { id: 'gen_it_garden', name: 'Vườn cà chua Ý', color: '#FFC2B3', loc: 'italy', produces: [['it_tomato', 1]], items: [
+    ['🪴', 'Chậu cà chua'], ['🧑‍🌾', 'Luống cà chua'], ['🏡', 'Vườn Toscana'], ['🌄', 'Đồi cà chua'], ['☀️', 'Thung lũng nắng'],
+  ]},
+  { id: 'gen_it_olive', name: 'Cây ô liu', color: '#D3E3AE', loc: 'italy', produces: [['it_olive', 1]], items: [
+    ['🌱', 'Mầm ô liu'], ['🌳', 'Cây ô liu'], ['🏞️', 'Rừng ô liu'], ['🏛️', 'Ép dầu cổ'],
+  ]},
+  { id: 'gen_it_cafe', name: 'Máy pha cà phê', color: '#E8CFBF', loc: 'italy', produces: [['it_sweet', 1]], items: [
+    ['🫖', 'Ấm moka'], ['☕', 'Máy espresso'], ['🏪', 'Quầy bar Ý'], ['🎠', 'Quán cà phê quảng trường'],
+  ]},
+
+  // Kyoto
+  { id: 'gen_jp_paddy', name: 'Ruộng lúa', color: '#EDE6CF', loc: 'japan', produces: [['jp_rice', 1]], items: [
+    ['🧺', 'Giỏ thóc'], ['🌾', 'Ruộng nhỏ'], ['🏘️', 'Ruộng bậc thang'], ['🏯', 'Kho lúa cổ'], ['🗾', 'Cánh đồng vàng'],
+  ]},
+  { id: 'gen_jp_tea', name: 'Đồi trà', color: '#C8E5B5', loc: 'japan', produces: [['jp_tea', 1]], items: [
+    ['🍂', 'Khay trà'], ['🌿', 'Luống trà'], ['⛰️', 'Đồi trà'], ['🏔️', 'Núi trà sương'],
+  ]},
+  { id: 'gen_jp_boat', name: 'Thuyền Kyoto', color: '#BCD7EC', loc: 'japan', produces: [['jp_fish', 1]], items: [
+    ['🎣', 'Cần câu tre'], ['🛶', 'Thuyền gỗ'], ['⛴️', 'Phà cá'], ['🚢', 'Tàu cá lớn'],
+  ]},
+  { id: 'gen_jp_sakura', name: 'Cây anh đào', color: '#FFCFE0', loc: 'japan', produces: [['jp_sakura', 1]], items: [
+    ['🌱', 'Mầm anh đào'], ['🌸', 'Cây anh đào'], ['🏞️', 'Công viên hoa'], ['🗼', 'Lễ hội hanami'],
+  ]},
+
+  // Sự kiện
+  { id: 'gen_event', name: 'Giỏ trăng', color: '#3D4A80', dark: true, loc: 'event', produces: [['ev_moon', 3], ['ev_lantern', 2]], items: [
+    ['🎐', 'Chuông gió trăng'], ['🧺', 'Giỏ trăng'], ['🐇', 'Thỏ ngọc'],
+  ]},
+];
+
+Object.defineProperties(__exp, { GENERATORS: { get: () => GENERATORS, enumerable: true } });
+});
+__def("data/locations.js", function (__exp) {
+// ============================================================
+//  ĐỊA ĐIỂM, KHU NHÀ HÀNG & NHIỆM VỤ TRANG TRÍ
+//
+//  Mỗi địa điểm:
+//   - unlocks: theo "cấp địa phương" (cấp người chơi - cấp lúc đến + 1)
+//       { lv, gens: [idMáyTạo], station: true, customers: [...], dialogue }
+//   - customers: [emoji, tên]
+//   - zones: các khu nhà hàng. Mỗi khu có tường (wall), sàn (floor), đồ bừa bộn (clutter)
+//       và tasks (nhiệm vụ). Mỗi task tốn ⭐, có thể:
+//         remove: [id đồ bừa bộn cần dọn]
+//         add:    [{ id, e (emoji) hoặc shape, x, y (% vị trí đáy-giữa), s (cỡ), label, c (màu) }]
+//         wall / floor: đổi tường / sàn
+//         styles: [{ name, e?, c?, wall?, floor? }]  → cho người chơi chọn 2–3 kiểu
+//         dialogue: id hội thoại khi hoàn thành
+//   - shape có sẵn: table, counter, window, rug, shelf, stove, pond, lights, awning, fence, bench, lantern
+//   - wall có sẵn: sky, night, hoặc mã màu (#xxxxxx)
+//   - floor có sẵn: dust, grass, wood, checker, tile, stone, terracotta, tatami, path, sand
+// ============================================================
+
+const LOCATIONS = [
+  {
+    id: 'home', name: 'Làng Gió', country: 'Việt Nam', flag: '🇻🇳', restaurant: 'Quán Mây',
+    desc: 'Quê nhà của An, nơi có Quán Mây của bà Năm.',
+    mapPos: [72, 52], board: { cols: 7, rows: 9 },
+    startGens: ['gen_garden', 'gen_mill'],
+    startItems: ['veg:1', 'veg:1', 'grain:1', 'veg:2'],
+    arriveDialogue: 'intro',
+    customers: [['👨‍🦳', 'Bác Tư'], ['👩‍🌾', 'Thảo']],
+    unlocks: [
+      { lv: 1, gens: ['gen_garden', 'gen_mill'] },
+      { lv: 2, gens: ['gen_dairy'], customers: [['👧', 'Bé Na']], text: 'Chuồng bò sữa' },
+      { lv: 3, station: true, gens: ['gen_spice'], customers: [['🧑‍🔧', 'Khang']], text: 'Bếp củi & Kệ gia vị – giờ có thể NẤU món!' },
+      { lv: 4, gens: ['gen_fruit'], customers: [['👵', 'Bà Sáu']], text: 'Vườn cây ăn trái' },
+      { lv: 5, gens: ['gen_meat'], customers: [['👮', 'Chú công an xã']], text: 'Trại gà' },
+      { lv: 7, gens: ['gen_drink'], customers: [['🧑‍🎓', 'Sinh viên về quê']], text: 'Quầy nước' },
+      { lv: 9, gens: ['gen_sea'], customers: [['🧔', 'Ông chài Sáu Bé']], text: 'Thuyền chài' },
+      { lv: 11, gens: ['gen_tool'], customers: [['👩‍🏫', 'Cô giáo Hạnh']], text: 'Hộp đồ nghề' },
+    ],
+    zones: [
+      {
+        id: 'h1', name: 'Sân trước', wall: 'sky', floor: 'dust', endDialogue: 'z_home1_end',
+        clutter: [
+          { id: 'leaf', e: '🍂', x: 22, y: 82, s: 3 }, { id: 'leaf2', e: '🍂', x: 78, y: 92, s: 2.5 },
+          { id: 'trash', e: '🗑️', x: 85, y: 75, s: 3.2 }, { id: 'rock', e: '🪨', x: 15, y: 96, s: 4 },
+          { id: 'box', e: '📦', x: 60, y: 88, s: 3.2 }, { id: 'web', e: '🕸️', x: 50, y: 30, s: 4 },
+          { id: 'oldsign', e: '🪧', x: 50, y: 56, s: 4, label: '???' },
+        ],
+        tasks: [
+          { id: 'h1_leaf', name: 'Quét lá khô', stars: 1, remove: ['leaf', 'leaf2'] },
+          { id: 'h1_trash', name: 'Dọn thùng rác cũ', stars: 1, remove: ['trash', 'box'] },
+          { id: 'h1_rock', name: 'Dời tảng đá', stars: 2, remove: ['rock'], req: ['h1_leaf'] },
+          { id: 'h1_ground', name: 'Trồng cỏ xanh', stars: 2, floor: 'grass', req: ['h1_leaf', 'h1_trash'] },
+          { id: 'h1_sign', name: 'Sửa biển hiệu', stars: 2, remove: ['oldsign', 'web'], req: ['h1_trash'],
+            add: [{ id: 'sign', e: '🪧', x: 50, y: 56, s: 4.5, label: 'Quán Mây' }],
+            styles: [{ name: 'Biển gỗ', e: '🪧' }, { name: 'Lồng đèn', e: '🏮' }, { name: 'Biển ngôi sao', e: '⭐' }] },
+          { id: 'h1_flower', name: 'Trồng chậu hoa', stars: 2, req: ['h1_ground'],
+            add: [{ id: 'fl1', e: '🌷', x: 30, y: 74, s: 3 }, { id: 'fl2', e: '🌷', x: 70, y: 74, s: 3 }],
+            styles: [{ name: 'Tulip', e: '🌷' }, { name: 'Hướng dương', e: '🌻' }, { name: 'Dâm bụt', e: '🌺' }] },
+          { id: 'h1_bench', name: 'Đặt ghế chờ', stars: 3, req: ['h1_ground'], add: [{ id: 'bench', shape: 'bench', x: 24, y: 90, w: 26, h: 9, c: '#B7804E' }],
+            styles: [{ name: 'Gỗ nâu', c: '#B7804E' }, { name: 'Sơn trắng', c: '#F4EDE2' }, { name: 'Xanh mint', c: '#8FD6BE' }] },
+          { id: 'h1_lantern', name: 'Treo đèn lồng', stars: 3, req: ['h1_sign'],
+            add: [{ id: 'lan1', shape: 'lantern', x: 30, y: 30, w: 7, h: 11, c: '#FF6B5B' }, { id: 'lan2', shape: 'lantern', x: 70, y: 30, w: 7, h: 11, c: '#FF6B5B' }],
+            styles: [{ name: 'Đỏ', c: '#FF6B5B' }, { name: 'Vàng', c: '#FFC64B' }, { name: 'Hồng', c: '#FF8FC2' }] },
+          { id: 'h1_tree', name: 'Trồng cây xanh', stars: 3, req: ['h1_rock'], add: [{ id: 'tree', e: '🌳', x: 12, y: 64, s: 7 }],
+            styles: [{ name: 'Cây bàng', e: '🌳' }, { name: 'Cây dừa', e: '🌴' }, { name: 'Cây thông', e: '🌲' }] },
+          { id: 'h1_door', name: 'Sơn lại cửa chính', stars: 4, req: ['h1_sign', 'h1_flower'], add: [{ id: 'door', e: '🚪', x: 50, y: 74, s: 5 }] },
+        ],
+      },
+      {
+        id: 'h2', name: 'Phòng ăn', wall: '#B9A99A', floor: 'dust', startDialogue: 'z_home2_start', endDialogue: 'z_home2_end',
+        clutter: [
+          { id: 'web1', e: '🕸️', x: 12, y: 22, s: 4 }, { id: 'web2', e: '🕸️', x: 88, y: 18, s: 3.5 },
+          { id: 'box1', e: '📦', x: 70, y: 86, s: 4 }, { id: 'box2', e: '📦', x: 78, y: 78, s: 3 },
+          { id: 'bucket', e: '🪣', x: 28, y: 90, s: 3 }, { id: 'broom', e: '🧹', x: 90, y: 92, s: 3.5 },
+        ],
+        tasks: [
+          { id: 'h2_web', name: 'Quét mạng nhện', stars: 1, remove: ['web1', 'web2'] },
+          { id: 'h2_box', name: 'Dọn thùng đồ cũ', stars: 2, remove: ['box1', 'box2', 'bucket', 'broom'] },
+          { id: 'h2_wall', name: 'Sơn tường', stars: 3, req: ['h2_web'], wall: '#FFE6C4',
+            styles: [{ name: 'Kem bơ', wall: '#FFE6C4' }, { name: 'Hồng đào', wall: '#FFD3C4' }, { name: 'Xanh bạc hà', wall: '#CDEFE0' }] },
+          { id: 'h2_floor', name: 'Lát sàn mới', stars: 3, req: ['h2_box'], floor: 'wood',
+            styles: [{ name: 'Sàn gỗ', floor: 'wood' }, { name: 'Gạch caro', floor: 'checker' }, { name: 'Gạch bông', floor: 'tile' }] },
+          { id: 'h2_window', name: 'Lắp cửa sổ', stars: 3, req: ['h2_wall'], add: [{ id: 'win', shape: 'window', x: 30, y: 46, w: 22, h: 26, c: '#FF9E9E' }],
+            styles: [{ name: 'Rèm hồng', c: '#FF9E9E' }, { name: 'Rèm xanh', c: '#8EC5FF' }, { name: 'Rèm vàng', c: '#FFD36E' }] },
+          { id: 'h2_paint', name: 'Treo tranh', stars: 2, req: ['h2_wall'], add: [{ id: 'paint', e: '🖼️', x: 72, y: 40, s: 4.5 }] },
+          { id: 'h2_table', name: 'Đặt bàn ăn', stars: 4, req: ['h2_floor'],
+            add: [{ id: 'tb1', shape: 'table', x: 30, y: 86, w: 22, h: 14, c: '#C68B59' }, { id: 'tb2', shape: 'table', x: 70, y: 86, w: 22, h: 14, c: '#C68B59' }],
+            styles: [{ name: 'Gỗ sồi', c: '#C68B59' }, { name: 'Gỗ trắng', c: '#EFE4D6' }, { name: 'Gỗ đỏ', c: '#A0523D' }] },
+          { id: 'h2_chair', name: 'Kê ghế', stars: 3, req: ['h2_table'],
+            add: [{ id: 'ch1', e: '🪑', x: 15, y: 90, s: 3.2 }, { id: 'ch2', e: '🪑', x: 45, y: 92, s: 3.2 }, { id: 'ch3', e: '🪑', x: 55, y: 92, s: 3.2 }, { id: 'ch4', e: '🪑', x: 85, y: 90, s: 3.2 }] },
+          { id: 'h2_light', name: 'Treo đèn trần', stars: 3, req: ['h2_wall'], add: [{ id: 'lamp', e: '💡', x: 50, y: 16, s: 3.5 }],
+            styles: [{ name: 'Bóng đèn', e: '💡' }, { name: 'Đèn dầu', e: '🪔' }, { name: 'Lồng đèn', e: '🏮' }] },
+          { id: 'h2_plant', name: 'Đặt chậu cây', stars: 2, req: ['h2_floor'], add: [{ id: 'plant', e: '🪴', x: 92, y: 76, s: 4 }] },
+          { id: 'h2_counter', name: 'Sửa quầy thu ngân', stars: 4, req: ['h2_chair', 'h2_light'],
+            add: [{ id: 'counter', shape: 'counter', x: 50, y: 68, w: 30, h: 10, c: '#E08E5B' }, { id: 'bell', e: '🛎️', x: 56, y: 60, s: 2.4 }] },
+        ],
+      },
+      {
+        id: 'h3', name: 'Gian bếp', wall: '#A89A8C', floor: 'dust', startDialogue: 'z_home3_start', endDialogue: 'z_home3_end',
+        clutter: [
+          { id: 'brick', e: '🧱', x: 20, y: 90, s: 4 }, { id: 'brick2', e: '🧱', x: 28, y: 84, s: 3 },
+          { id: 'barrel', e: '🛢️', x: 82, y: 86, s: 4 }, { id: 'web', e: '🕸️', x: 86, y: 20, s: 4 },
+          { id: 'oldshelf', e: '🗄️', x: 60, y: 62, s: 4 },
+        ],
+        tasks: [
+          { id: 'h3_brick', name: 'Dọn gạch vỡ', stars: 2, remove: ['brick', 'brick2'] },
+          { id: 'h3_barrel', name: 'Lăn thùng dầu cũ đi', stars: 2, remove: ['barrel', 'web'] },
+          { id: 'h3_notebook', name: 'Dọn kệ mục', stars: 2, remove: ['oldshelf'], req: ['h3_brick'], dialogue: 't_notebook',
+            add: [{ id: 'book', e: '📔', x: 60, y: 64, s: 2.6 }] },
+          { id: 'h3_wall', name: 'Ốp gạch tường bếp', stars: 3, req: ['h3_barrel'], wall: '#E9F2EC',
+            styles: [{ name: 'Trắng xanh', wall: '#E9F2EC' }, { name: 'Vàng chanh', wall: '#FFF1BF' }, { name: 'Cam đất', wall: '#F6CDAE' }] },
+          { id: 'h3_floor', name: 'Lát sàn bếp', stars: 3, req: ['h3_brick', 'h3_barrel'], floor: 'terracotta',
+            styles: [{ name: 'Gạch nung', floor: 'terracotta' }, { name: 'Đá xám', floor: 'stone' }, { name: 'Caro', floor: 'checker' }] },
+          { id: 'h3_stove', name: 'Xây lại bếp lò', stars: 4, req: ['h3_floor'], add: [{ id: 'stove', shape: 'stove', x: 30, y: 80, w: 26, h: 20, c: '#8C6E5D' }, { id: 'pot', e: '🍲', x: 30, y: 62, s: 3 }] },
+          { id: 'h3_shelf', name: 'Lắp kệ chén bát', stars: 3, req: ['h3_wall', 'h3_notebook'], add: [{ id: 'shelf', shape: 'shelf', x: 68, y: 40, w: 30, h: 16, c: '#C08A5B' }, { id: 'jar', e: '🫙', x: 60, y: 31, s: 2.2 }, { id: 'jar2', e: '🧂', x: 74, y: 31, s: 2.2 }] },
+          { id: 'h3_pan', name: 'Treo nồi chảo', stars: 3, req: ['h3_wall'], add: [{ id: 'pan', e: '🍳', x: 20, y: 36, s: 3 }, { id: 'pan2', e: '🥘', x: 34, y: 34, s: 3 }] },
+          { id: 'h3_sink', name: 'Lắp bồn rửa', stars: 3, req: ['h3_floor'], add: [{ id: 'sink', shape: 'counter', x: 74, y: 82, w: 28, h: 12, c: '#D6E4EA' }, { id: 'tap', e: '🚰', x: 74, y: 72, s: 2.6 }],
+            styles: [{ name: 'Inox', c: '#D6E4EA' }, { name: 'Gỗ', c: '#C08A5B' }, { name: 'Đá hồng', c: '#F2C2C8' }] },
+          { id: 'h3_herb', name: 'Trồng chậu rau thơm', stars: 2, req: ['h3_sink'], add: [{ id: 'herb', e: '🌿', x: 90, y: 64, s: 3 }] },
+          { id: 'h3_light', name: 'Lắp đèn bếp', stars: 3, req: ['h3_stove', 'h3_shelf'], add: [{ id: 'lamp', e: '💡', x: 50, y: 14, s: 3.2 }] },
+        ],
+      },
+      {
+        id: 'h4', name: 'Vườn sau', wall: 'sky', floor: 'dust', startDialogue: 'z_home4_start', endDialogue: 'z_home4_end',
+        clutter: [
+          { id: 'weed', e: '🌾', x: 20, y: 80, s: 4 }, { id: 'weed2', e: '🌾', x: 70, y: 86, s: 4 }, { id: 'weed3', e: '🌾', x: 45, y: 94, s: 3.5 },
+          { id: 'wood', e: '🪵', x: 85, y: 92, s: 4 }, { id: 'rock', e: '🪨', x: 10, y: 96, s: 3.5 },
+        ],
+        tasks: [
+          { id: 'h4_weed', name: 'Nhổ cỏ dại', stars: 2, remove: ['weed', 'weed2', 'weed3'] },
+          { id: 'h4_wood', name: 'Dọn củi mục', stars: 2, remove: ['wood', 'rock'] },
+          { id: 'h4_floor', name: 'Lát lối đi', stars: 3, req: ['h4_weed', 'h4_wood'], floor: 'path',
+            styles: [{ name: 'Sỏi & cỏ', floor: 'path' }, { name: 'Cỏ xanh', floor: 'grass' }, { name: 'Đá lát', floor: 'stone' }] },
+          { id: 'h4_fence', name: 'Dựng hàng rào', stars: 3, req: ['h4_floor'], add: [{ id: 'fence', shape: 'fence', x: 50, y: 60, w: 100, h: 8, c: '#F2E3CF' }],
+            styles: [{ name: 'Trắng kem', c: '#F2E3CF' }, { name: 'Tre', c: '#C9B26B' }, { name: 'Gỗ nâu', c: '#9A6A44' }] },
+          { id: 'h4_veg', name: 'Làm luống rau', stars: 3, req: ['h4_weed'], add: [{ id: 'v1', e: '🥬', x: 12, y: 74, s: 2.6 }, { id: 'v2', e: '🥕', x: 20, y: 76, s: 2.6 }, { id: 'v3', e: '🌽', x: 28, y: 74, s: 2.6 }] },
+          { id: 'h4_pond', name: 'Đào ao cá nhỏ', stars: 4, req: ['h4_floor'], add: [{ id: 'pond', shape: 'pond', x: 80, y: 80, w: 28, h: 12, c: '#7CC6E8' }, { id: 'koi', e: '🐟', x: 80, y: 77, s: 2 }] },
+          { id: 'h4_table', name: 'Bàn ngoài trời', stars: 4, req: ['h4_floor'], add: [{ id: 'otb', shape: 'table', x: 46, y: 88, w: 24, h: 14, c: '#FFFFFF' }, { id: 'um', e: '⛱️', x: 46, y: 76, s: 6 }],
+            styles: [{ name: 'Dù sọc', e: '⛱️' }, { name: 'Lồng đèn', e: '🏮' }, { name: 'Cây dù hoa', e: '💐' }] },
+          { id: 'h4_flower', name: 'Giàn hoa', stars: 3, req: ['h4_fence'], add: [{ id: 'arch', e: '💐', x: 60, y: 62, s: 4 }, { id: 'arch2', e: '🌸', x: 36, y: 60, s: 3.5 }] },
+          { id: 'h4_lights', name: 'Giăng dây đèn', stars: 3, req: ['h4_flower'], add: [{ id: 'lights', shape: 'lights', x: 50, y: 22, w: 96, h: 8, c: '#FFD36E' }] },
+          { id: 'h4_stage', name: 'Dựng sân khấu lễ hội', stars: 5, req: ['h4_lights', 'h4_table', 'h4_pond'], dialogue: 't_stage',
+            add: [{ id: 'stage', e: '🎪', x: 20, y: 58, s: 6 }, { id: 'flag', e: '🎏', x: 88, y: 40, s: 3.5 }] },
+        ],
+      },
+    ],
+  },
+
+  // ======================================================
+  {
+    id: 'italy', name: 'Toscana', country: 'Ý', flag: '🇮🇹', restaurant: 'Trattoria Giulia',
+    desc: 'Đồi vàng, ô liu và lò pizza củi của Nonna Giulia.',
+    mapPos: [50, 30], requires: 'home', board: { cols: 7, rows: 9 },
+    startGens: ['gen_it_mill', 'gen_it_garden'], startItems: ['it_pasta:1', 'it_tomato:1'],
+    arriveDialogue: 'arrive_italy',
+    customers: [['👩‍🦳', 'Nonna Giulia'], ['👨‍🍳', 'Marco']],
+    unlocks: [
+      { lv: 1, gens: ['gen_it_mill', 'gen_it_garden'] },
+      { lv: 2, gens: ['gen_it_olive'], customers: [['🧑‍🎨', 'Họa sĩ Luca']], text: 'Cây ô liu' },
+      { lv: 3, station: true, customers: [['🚴', 'Anh đưa thư']], text: 'Bếp nấu Ý' },
+      { lv: 4, gens: ['gen_it_cafe'], customers: [['👩‍💼', 'Cô du khách']], text: 'Máy pha cà phê' },
+    ],
+    zones: [
+      {
+        id: 'i1', name: 'Sân hiên quảng trường', wall: 'sky', floor: 'dust', endDialogue: 'z_italy1_end',
+        clutter: [
+          { id: 'crate', e: '📦', x: 20, y: 86, s: 4 }, { id: 'leaf', e: '🍂', x: 60, y: 92, s: 3 },
+          { id: 'poster', e: '📰', x: 75, y: 48, s: 3.5 }, { id: 'trash', e: '🗑️', x: 88, y: 80, s: 3.2 },
+        ],
+        tasks: [
+          { id: 'i1_clean', name: 'Dọn thùng gỗ', stars: 2, remove: ['crate', 'leaf'] },
+          { id: 'i1_poster', name: 'Gỡ tờ rơi MegaMâm', stars: 2, remove: ['poster', 'trash'] },
+          { id: 'i1_floor', name: 'Lát đá quảng trường', stars: 3, req: ['i1_clean'], floor: 'stone',
+            styles: [{ name: 'Đá cổ', floor: 'stone' }, { name: 'Gạch nung', floor: 'terracotta' }, { name: 'Caro', floor: 'checker' }] },
+          { id: 'i1_awning', name: 'Căng mái hiên', stars: 3, req: ['i1_poster'], add: [{ id: 'awn', shape: 'awning', x: 50, y: 36, w: 80, h: 12, c: '#E85D5D' }],
+            styles: [{ name: 'Đỏ trắng', c: '#E85D5D' }, { name: 'Xanh trắng', c: '#4F9FE0' }, { name: 'Xanh lá', c: '#5DBB73' }] },
+          { id: 'i1_table', name: 'Bàn ăn ngoài trời', stars: 4, req: ['i1_floor'],
+            add: [{ id: 't1', shape: 'table', x: 28, y: 88, w: 22, h: 13, c: '#FFFFFF' }, { id: 't2', shape: 'table', x: 72, y: 88, w: 22, h: 13, c: '#FFFFFF' }],
+            styles: [{ name: 'Khăn trắng', c: '#FFFFFF' }, { name: 'Khăn caro đỏ', c: '#F5A3A3' }, { name: 'Khăn vàng', c: '#FFE08A' }] },
+          { id: 'i1_plant', name: 'Chậu ô liu', stars: 2, req: ['i1_floor'], add: [{ id: 'olive', e: '🪴', x: 8, y: 72, s: 4.5 }, { id: 'olive2', e: '🪴', x: 92, y: 72, s: 4.5 }] },
+          { id: 'i1_sign', name: 'Biển hiệu Trattoria', stars: 3, req: ['i1_awning'], add: [{ id: 'sign', e: '🪧', x: 50, y: 56, s: 4, label: 'Trattoria' }] },
+          { id: 'i1_fountain', name: 'Sửa đài phun nước', stars: 4, req: ['i1_table', 'i1_sign'], add: [{ id: 'fount', e: '⛲', x: 50, y: 74, s: 5 }] },
+        ],
+      },
+      {
+        id: 'i2', name: 'Lò pizza củi', wall: '#C9A98C', floor: 'dust', endDialogue: 'z_italy2_end',
+        clutter: [
+          { id: 'ash', e: '🌫️', x: 50, y: 70, s: 5 }, { id: 'web', e: '🕸️', x: 15, y: 22, s: 4 }, { id: 'box', e: '📦', x: 80, y: 88, s: 4 },
+        ],
+        tasks: [
+          { id: 'i2_ash', name: 'Cào tro lò cũ', stars: 2, remove: ['ash'] },
+          { id: 'i2_web', name: 'Dọn mạng nhện', stars: 2, remove: ['web', 'box'] },
+          { id: 'i2_wall', name: 'Quét vôi tường', stars: 3, req: ['i2_web'], wall: '#F7E3C6',
+            styles: [{ name: 'Vàng Toscana', wall: '#F7E3C6' }, { name: 'Cam đất', wall: '#F2C29E' }, { name: 'Trắng sữa', wall: '#FBF4EA' }] },
+          { id: 'i2_floor', name: 'Lát gạch nung', stars: 3, req: ['i2_ash'], floor: 'terracotta' },
+          { id: 'i2_oven', name: 'Xây lò pizza', stars: 5, req: ['i2_floor', 'i2_wall'], add: [{ id: 'oven', shape: 'stove', x: 50, y: 74, w: 34, h: 26, c: '#B5694A' }, { id: 'fire', e: '🔥', x: 50, y: 66, s: 3 }] },
+          { id: 'i2_shelf', name: 'Kệ hũ cà chua', stars: 3, req: ['i2_wall'], add: [{ id: 'shelf', shape: 'shelf', x: 18, y: 42, w: 26, h: 14, c: '#9C6B45' }, { id: 'can', e: '🥫', x: 12, y: 33, s: 2.2 }, { id: 'can2', e: '🫙', x: 24, y: 33, s: 2.2 }] },
+          { id: 'i2_herb', name: 'Treo bó húng quế', stars: 2, req: ['i2_wall'], add: [{ id: 'basil', e: '🌿', x: 82, y: 32, s: 3 }, { id: 'garlic', e: '🧄', x: 90, y: 34, s: 2.4 }] },
+          { id: 'i2_counter', name: 'Bàn nhào bột', stars: 4, req: ['i2_oven'], add: [{ id: 'cnt', shape: 'counter', x: 80, y: 88, w: 30, h: 12, c: '#E7CFAE' }, { id: 'dough', e: '🫓', x: 80, y: 79, s: 2.6 }],
+            styles: [{ name: 'Gỗ sáng', c: '#E7CFAE' }, { name: 'Đá cẩm thạch', c: '#F1F1EE' }] },
+          { id: 'i2_pizza', name: 'Mẻ pizza đầu tiên', stars: 4, req: ['i2_counter', 'i2_shelf', 'i2_herb'], add: [{ id: 'pz', e: '🍕', x: 20, y: 86, s: 3.5 }] },
+        ],
+      },
+    ],
+  },
+
+  // ======================================================
+  {
+    id: 'japan', name: 'Kyoto', country: 'Nhật Bản', flag: '🇯🇵', restaurant: 'Quán trà Hiroshi',
+    desc: 'Quán trà gỗ cổ dưới tán hoa anh đào.',
+    mapPos: [88, 34], requires: 'italy', board: { cols: 7, rows: 9 },
+    startGens: ['gen_jp_paddy', 'gen_jp_boat'], startItems: ['jp_rice:1', 'jp_fish:1'],
+    arriveDialogue: 'arrive_japan',
+    customers: [['👴', 'Ông Hiroshi'], ['👩', 'Yumi']],
+    unlocks: [
+      { lv: 1, gens: ['gen_jp_paddy', 'gen_jp_boat'] },
+      { lv: 2, gens: ['gen_jp_tea'], customers: [['🧑‍🎤', 'Ca sĩ đường phố']], text: 'Đồi trà' },
+      { lv: 3, station: true, customers: [['👘', 'Cô Sakura']], text: 'Bếp nấu Nhật' },
+      { lv: 4, gens: ['gen_jp_sakura'], customers: [['🧒', 'Bé Kenta']], text: 'Cây anh đào' },
+    ],
+    zones: [
+      {
+        id: 'j1', name: 'Phòng trà', wall: '#B8A58C', floor: 'dust', endDialogue: 'z_japan1_end',
+        clutter: [
+          { id: 'dust', e: '🌫️', x: 50, y: 80, s: 5 }, { id: 'box', e: '📦', x: 18, y: 88, s: 4 }, { id: 'web', e: '🕸️', x: 86, y: 18, s: 4 },
+        ],
+        tasks: [
+          { id: 'j1_dust', name: 'Lau bụi', stars: 2, remove: ['dust'] },
+          { id: 'j1_box', name: 'Dọn thùng cũ', stars: 2, remove: ['box', 'web'] },
+          { id: 'j1_floor', name: 'Trải chiếu tatami', stars: 3, req: ['j1_dust'], floor: 'tatami' },
+          { id: 'j1_wall', name: 'Dán giấy cửa shoji', stars: 3, req: ['j1_box'], wall: '#F6EEDC',
+            styles: [{ name: 'Giấy kem', wall: '#F6EEDC' }, { name: 'Hồng anh đào', wall: '#FBE1E6' }, { name: 'Xanh trà', wall: '#E2EDD3' }] },
+          { id: 'j1_table', name: 'Bàn trà thấp', stars: 4, req: ['j1_floor'], add: [{ id: 'tb', shape: 'table', x: 50, y: 90, w: 30, h: 10, c: '#7A4E32' }, { id: 'tea', e: '🍵', x: 50, y: 80, s: 2.4 }] },
+          { id: 'j1_lantern', name: 'Đèn giấy', stars: 3, req: ['j1_wall'], add: [{ id: 'lan', shape: 'lantern', x: 22, y: 30, w: 8, h: 13, c: '#FFF3D6' }, { id: 'lan2', shape: 'lantern', x: 78, y: 30, w: 8, h: 13, c: '#FFF3D6' }],
+            styles: [{ name: 'Giấy trắng', c: '#FFF3D6' }, { name: 'Đỏ son', c: '#E05A4E' }] },
+          { id: 'j1_scroll', name: 'Treo tranh thư pháp', stars: 2, req: ['j1_wall'], add: [{ id: 'scroll', e: '🎴', x: 50, y: 42, s: 4 }] },
+          { id: 'j1_bonsai', name: 'Chậu bonsai', stars: 3, req: ['j1_table'], add: [{ id: 'bonsai', e: '🪴', x: 88, y: 80, s: 4 }],
+            styles: [{ name: 'Bonsai', e: '🪴' }, { name: 'Hoa ikebana', e: '💐' }, { name: 'Tre', e: '🎍' }] },
+        ],
+      },
+      {
+        id: 'j2', name: 'Vườn thiền & quầy sushi', wall: 'sky', floor: 'dust', endDialogue: 'z_japan2_end',
+        clutter: [
+          { id: 'leaf', e: '🍂', x: 30, y: 86, s: 3.5 }, { id: 'leaf2', e: '🍂', x: 74, y: 92, s: 3 }, { id: 'rock', e: '🪨', x: 85, y: 82, s: 4 },
+        ],
+        tasks: [
+          { id: 'j2_leaf', name: 'Quét lá', stars: 2, remove: ['leaf', 'leaf2'] },
+          { id: 'j2_sand', name: 'Cào sỏi vườn thiền', stars: 3, req: ['j2_leaf'], floor: 'sand' },
+          { id: 'j2_rock', name: 'Xếp đá thiền', stars: 2, req: ['j2_sand'], remove: ['rock'], add: [{ id: 'zr', e: '🪨', x: 80, y: 86, s: 3 }, { id: 'zr2', e: '🪨', x: 88, y: 90, s: 2 }] },
+          { id: 'j2_tree', name: 'Trồng anh đào', stars: 4, req: ['j2_leaf'], add: [{ id: 'sakura', e: '🌸', x: 15, y: 60, s: 7 }] },
+          { id: 'j2_gate', name: 'Dựng cổng torii nhỏ', stars: 4, req: ['j2_sand'], add: [{ id: 'gate', e: '⛩️', x: 50, y: 62, s: 6 }] },
+          { id: 'j2_pond', name: 'Ao cá koi', stars: 4, req: ['j2_rock'], add: [{ id: 'pond', shape: 'pond', x: 66, y: 94, w: 30, h: 10, c: '#7CC6E8' }, { id: 'koi', e: '🐠', x: 66, y: 92, s: 2 }] },
+          { id: 'j2_counter', name: 'Quầy sushi', stars: 4, req: ['j2_gate'], add: [{ id: 'cnt', shape: 'counter', x: 30, y: 90, w: 34, h: 11, c: '#D9B98F' }, { id: 'sushi', e: '🍣', x: 30, y: 81, s: 2.6 }],
+            styles: [{ name: 'Gỗ bách', c: '#D9B98F' }, { name: 'Sơn mài đen', c: '#3A2E2A' }] },
+          { id: 'j2_noren', name: 'Treo rèm noren', stars: 3, req: ['j2_counter', 'j2_tree', 'j2_pond'], add: [{ id: 'noren', e: '🎏', x: 84, y: 40, s: 3.5 }] },
+        ],
+      },
+    ],
+  },
+
+  // ======================================================
+  //  CÁC ĐỊA ĐIỂM SẮP RA MẮT — đã có khung dữ liệu, chỉ cần thêm zones/unlocks/chuỗi ghép.
+  //  Đổi comingSoon: false khi đã có nội dung.
+  // ======================================================
+  { id: 'france', name: 'Paris', country: 'Pháp', flag: '🇫🇷', restaurant: 'Bistro bên sông', desc: 'Bánh sừng bò, phô mai và tiệm bánh góc phố.',
+    mapPos: [40, 24], requires: 'japan', comingSoon: true, board: { cols: 7, rows: 9 }, startGens: [], startItems: [], customers: [], unlocks: [], zones: [] },
+  { id: 'mexico', name: 'Oaxaca', country: 'Mexico', flag: '🇲🇽', restaurant: 'Cantina sắc màu', desc: 'Bánh taco, ớt và sô-cô-la nóng.',
+    mapPos: [18, 50], requires: 'france', comingSoon: true, board: { cols: 7, rows: 9 }, startGens: [], startItems: [], customers: [], unlocks: [], zones: [] },
+  { id: 'usa', name: 'New Orleans', country: 'Mỹ', flag: '🇺🇸', restaurant: 'Quán jazz Bayou', desc: 'Gumbo, bánh beignet và nhạc jazz.',
+    mapPos: [14, 32], requires: 'mexico', comingSoon: true, board: { cols: 7, rows: 9 }, startGens: [], startItems: [], customers: [], unlocks: [], zones: [] },
+];
+
+Object.defineProperties(__exp, { LOCATIONS: { get: () => LOCATIONS, enumerable: true } });
+});
+__def("data/recipes.js", function (__exp) {
+// ============================================================
+//  CÔNG THỨC NẤU ĂN
+//  Kéo đủ nguyên liệu vào Bếp nấu (cấp >= station) rồi bấm "Nấu" (vài giây animation).
+//  needs: danh sách id vật phẩm, mỗi loại 1 cái.
+//  Món nấu xong là vật phẩm "dish_<id>:1", dùng để giao đơn hoặc cho thú cưng ăn.
+// ============================================================
+
+const RECIPES = [
+  // Làng Gió
+  { id: 'banhmi', e: '🥪', name: 'Bánh mì kẹp', loc: 'home', station: 1, needs: ['grain:4', 'meat:2', 'veg:3'] },
+  { id: 'che', e: '🍧', name: 'Chè trái cây', loc: 'home', station: 1, needs: ['fruit:3', 'dairy:2'] },
+  { id: 'trungchien', e: '🍳', name: 'Trứng chiên hành', loc: 'home', station: 1, needs: ['meat:2', 'spice:3'] },
+  { id: 'pho', e: '🍜', name: 'Phở bò', loc: 'home', station: 2, needs: ['meat:4', 'spice:4', 'veg:3'] },
+  { id: 'goicuon', e: '🌯', name: 'Gỏi cuốn', loc: 'home', station: 1, needs: ['sea:2', 'veg:3', 'grain:2'] },
+  { id: 'comtam', e: '🍛', name: 'Cơm tấm sườn', loc: 'home', station: 2, needs: ['meat:5', 'grain:3', 'spice:2'] },
+  { id: 'banhxeo', e: '🥞', name: 'Bánh xèo', loc: 'home', station: 2, needs: ['grain:3', 'sea:3', 'veg:2'] },
+  { id: 'cakho', e: '🐟', name: 'Cá kho tộ', loc: 'home', station: 2, needs: ['sea:3', 'spice:5'] },
+  { id: 'banhflan', e: '🍮', name: 'Bánh flan caramen', loc: 'home', station: 3, needs: ['dairy:4', 'meat:1', 'spice:7'] },
+  { id: 'canhchua', e: '🥣', name: 'Canh chua của bà', loc: 'home', station: 3, needs: ['veg:6', 'sea:4', 'fruit:4'] },
+
+  // Toscana
+  { id: 'margherita', e: '🍕', name: 'Pizza Margherita', loc: 'italy', station: 1, needs: ['it_tomato:3', 'it_olive:2', 'it_pasta:2'] },
+  { id: 'carbonara', e: '🍝', name: 'Mì carbonara', loc: 'italy', station: 1, needs: ['it_pasta:4', 'it_olive:3'] },
+  { id: 'minestrone', e: '🥣', name: 'Súp minestrone', loc: 'italy', station: 2, needs: ['it_tomato:4', 'it_pasta:3', 'it_olive:2'] },
+  { id: 'affogato', e: '🍨', name: 'Kem affogato', loc: 'italy', station: 1, needs: ['it_sweet:2', 'it_sweet:4'] },
+  { id: 'risotto', e: '🍚', name: 'Cơm risotto nấm', loc: 'italy', station: 2, needs: ['it_pasta:2', 'it_olive:4', 'it_sweet:3'] },
+
+  // Kyoto
+  { id: 'onigiri', e: '🍙', name: 'Cơm nắm cá hồi', loc: 'japan', station: 1, needs: ['jp_rice:3', 'jp_fish:2'] },
+  { id: 'misosoup', e: '🥣', name: 'Súp miso', loc: 'japan', station: 1, needs: ['jp_fish:3', 'jp_tea:2'] },
+  { id: 'katsu', e: '🍛', name: 'Cà ri katsu', loc: 'japan', station: 2, needs: ['jp_rice:4', 'jp_fish:4', 'jp_sakura:2'] },
+  { id: 'sakuramochi', e: '🍡', name: 'Mochi anh đào', loc: 'japan', station: 1, needs: ['jp_sakura:3', 'jp_rice:2'] },
+  { id: 'matchaparfait', e: '🍨', name: 'Parfait matcha', loc: 'japan', station: 2, needs: ['jp_tea:4', 'jp_sakura:4'] },
+];
+
+Object.defineProperties(__exp, { RECIPES: { get: () => RECIPES, enumerable: true } });
+});
+__def("data/story.js", function (__exp) {
+// ============================================================
+//  NHÂN VẬT & HỘI THOẠI
+//  Mỗi đoạn hội thoại: { title, chapter, lines: [[idNhânVật, 'lời thoại'], ...] }
+//  Gọi đoạn hội thoại bằng id ở locations.js (startDialogue / endDialogue / task.dialogue)
+//  {name} trong lời thoại = tên thú cưng.
+// ============================================================
+
+const CHARACTERS = {
+  an:     { name: 'An', avatar: '👩‍🍳', color: '#FF9E7A', role: 'Cô đầu bếp trẻ' },
+  pet:    { name: 'Bánh Bao', avatar: 'pet', color: '#FFFFFF', role: 'Chú chó mây' },
+  thao:   { name: 'Thảo', avatar: '👩‍🌾', color: '#9ED9A0', role: 'Bạn thân, bán rau ở chợ' },
+  khang:  { name: 'Khang', avatar: '🧑‍🔧', color: '#8EC5FF', role: 'Thợ mộc trong làng' },
+  bacTu:  { name: 'Bác Tư', avatar: '👨‍🦳', color: '#D9C6A5', role: 'Hàng xóm, khách quen của bà' },
+  ba:     { name: 'Bà Năm', avatar: '👵', color: '#F5C6E0', role: 'Bà của An (qua cuốn sổ)' },
+  manh:   { name: 'Mạnh', avatar: '🕴️', color: '#9AA0AE', role: 'Nhân viên MegaMâm' },
+  loi:    { name: 'Ông Đinh Lợi', avatar: '🤵', color: '#7D6E9E', role: 'Chủ tịch tập đoàn MegaMâm' },
+  giulia: { name: 'Nonna Giulia', avatar: '👩‍🦳', color: '#FFB3A1', role: 'Bà chủ quán Trattoria' },
+  marco:  { name: 'Marco', avatar: '👨‍🍳', color: '#F7D57A', role: 'Cháu trai Nonna Giulia' },
+  hiroshi:{ name: 'Ông Hiroshi', avatar: '👴', color: '#B9D7A8', role: 'Nghệ nhân quán trà' },
+  yumi:   { name: 'Yumi', avatar: '👩', color: '#FFC2DA', role: 'Cháu gái ông Hiroshi' },
+  narr:   { name: '', avatar: '📖', color: '#EDE3D3', role: 'Người kể chuyện' },
+};
+
+const DIALOGUES = {
+  // ======================= CHƯƠNG 1 =======================
+  intro: { chapter: 1, title: 'Chương 1 – Về lại Làng Gió', lines: [
+    ['narr', 'Làng Gió, một buổi sáng đầu mùa. Chiếc xe khách dừng lại bên con đường đất đỏ.'],
+    ['an', 'Ba năm rồi… Làng vẫn thơm mùi lúa non như hồi mình còn bé.'],
+    ['an', 'Bà ơi, con về rồi đây. Con sẽ mở lại Quán Mây của bà.'],
+    ['narr', 'Trước cổng quán, lá khô phủ kín, biển hiệu đã bạc màu. Bỗng có tiếng sủa nhỏ xíu.'],
+    ['pet', 'Gâu! Gâu gâu!'],
+    ['an', 'Ơ… một chú cún trắng như cục bông? Không, như… cái bánh bao!'],
+    ['an', 'Em canh quán cho bà suốt thời gian qua đấy à? Từ giờ em tên là {name} nhé!'],
+    ['pet', 'Gâu! (vẫy đuôi tít mù)'],
+    ['thao', 'An! Trời ơi An về thật rồi! Cả chợ đồn mà tao không tin!'],
+    ['an', 'Thảo! Mày vẫn bán rau ở chợ hả?'],
+    ['thao', 'Chứ còn gì. Nè, cầm lấy xô tưới với giỏ lúa này. Muốn nấu ăn thì phải có nguyên liệu đã!'],
+    ['narr', 'Mẹo: Chạm vào MÁY TẠO (ô có viền vàng) để nhận nguyên liệu. Kéo 2 món giống nhau vào nhau để GHÉP thành món cấp cao hơn. Năng lượng vô hạn – cứ thoải mái nhé!'],
+  ]},
+  firstOrder: { chapter: 1, title: 'Vị khách đầu tiên', lines: [
+    ['bacTu', 'Ối chà, con bé An đấy à? Quán mở lại thật hả con?'],
+    ['an', 'Dạ bác Tư! Con đang dọn dẹp, nhưng bác cần gì con làm liền!'],
+    ['bacTu', 'Bác chỉ cần ít rau tươi thôi. Hồi đó bà Năm hay để phần bác lắm.'],
+    ['narr', 'Đơn hàng hiện ở phía trên bảng. Khi đủ món, nút "Giao" sẽ sáng lên. Giao đơn để nhận xu, kinh nghiệm và ⭐ sao dùng để sửa nhà hàng.'],
+  ]},
+  z_home1_end: { chapter: 1, title: 'Sân trước sạch bong', lines: [
+    ['an', 'Phù… cuối cùng sân trước cũng gọn gàng rồi!'],
+    ['pet', 'Gâu gâu! (lăn một vòng trên bãi cỏ mới)'],
+    ['khang', 'Xin lỗi… cái biển hiệu này là cô tự sửa à? Bắt vít hơi lỏng đó.'],
+    ['an', 'Anh là…?'],
+    ['khang', 'Khang, thợ mộc đầu làng. Hồi nhỏ tôi hay ghé đây ăn chè của bà Năm. Để tôi siết lại giúp.'],
+    ['an', '(Cái người này… sao nhìn quen quen? À, thằng nhóc hay giành chè với mình hồi xưa!)'],
+    ['khang', 'Bên trong chắc còn bừa bộn lắm. Cần đóng bàn ghế thì cứ gọi tôi.'],
+    ['an', 'Cảm ơn anh. Vậy… mai gặp nhé?'],
+    ['khang', '(gãi đầu) Ừ… mai gặp.'],
+    ['thao', '(thì thầm) Ố ồ… có mùi gì đó thơm thơm mà không phải đồ ăn nha An!'],
+  ]},
+  z_home2_start: { chapter: 1, title: 'Phòng ăn ngày xưa', lines: [
+    ['narr', 'Cánh cửa gỗ kẽo kẹt mở ra. Bụi bay lấp lánh trong nắng.'],
+    ['an', 'Đây là nơi cả làng từng ngồi ăn tối, cười nói rôm rả…'],
+    ['pet', 'Gâu… (khịt khịt chiếc ghế cũ của bà)'],
+    ['an', 'Mình sẽ làm nó ấm áp như xưa. Không – còn đẹp hơn xưa!'],
+  ]},
+  z_home2_end: { chapter: 1, title: 'Lá thư lạ', lines: [
+    ['narr', 'Phòng ăn sáng bừng. Những vị khách đầu tiên đã ngồi kín bàn.'],
+    ['bacTu', 'Y như hồi bà Năm còn đứng bếp. Bác cảm ơn con, An.'],
+    ['manh', 'Xin chào. Tôi là Mạnh, đại diện tập đoàn MegaMâm – "Ăn nhanh, sống nhanh!"'],
+    ['manh', 'Tập đoàn muốn mua lại mảnh đất này để xây nhà máy đồ ăn đông lạnh. Giá rất hời.'],
+    ['an', 'Quán này không bán. Đây là nhà của bà tôi.'],
+    ['manh', 'Cô nghĩ kỹ đi. Một quán nhỏ thì làm sao cạnh tranh nổi với MegaMâm? Đây là danh thiếp.'],
+    ['thao', 'Đồ đông lạnh mà đòi so với cơm nhà? Xì!'],
+    ['an', 'Bánh Bao, cắn cái danh thiếp đó giúp chị.'],
+    ['pet', 'Gâu! (xé tan tành)'],
+    ['narr', '— Hết Chương 1 —'],
+  ]},
+
+  // ======================= CHƯƠNG 2 =======================
+  z_home3_start: { chapter: 2, title: 'Chương 2 – Gian bếp của bà', lines: [
+    ['narr', 'Chương 2 – Gian bếp của bà'],
+    ['an', 'Gian bếp… nơi bà dạy mình nêm nếm lần đầu tiên.'],
+    ['an', '"Nêm bằng lưỡi, nấu bằng lòng" – bà hay nói vậy.'],
+    ['khang', 'Bếp lò này cũ quá, phải xây lại. Tôi mang gạch tới rồi.'],
+    ['an', 'Anh tới sớm vậy?'],
+    ['khang', '(đỏ mặt) Thì… gạch nặng, đi sớm cho mát.'],
+  ]},
+  t_notebook: { chapter: 2, title: 'Cuốn sổ của bà', lines: [
+    ['narr', 'Sau chiếc kệ mục, An tìm thấy một cuốn sổ bọc vải hoa, góc đã sờn.'],
+    ['an', 'Đây là… sổ công thức của bà!'],
+    ['ba', '"An của bà, nếu con đọc được những dòng này thì con đã về nhà rồi."'],
+    ['ba', '"Bí quyết của Quán Mây không nằm trong một công thức. Bà đã chia nó thành nhiều trang, gửi cho những người bạn bếp khắp thế giới."'],
+    ['ba', '"Khi nào con nấu cho người khác bằng cả trái tim, con sẽ hiểu vì sao."'],
+    ['an', 'Nhiều trang bị xé mất thật… Bà ơi, bà gửi cho ai vậy?'],
+    ['pet', 'Gâu? (dụi đầu vào tay An)'],
+  ]},
+  z_home3_end: { chapter: 2, title: 'Vị khách mặc vest', lines: [
+    ['narr', 'Bếp lò đỏ lửa lần đầu sau nhiều năm. Mùi nước dùng lan khắp con ngõ.'],
+    ['loi', 'Thơm thật. Vẫn là mùi của bếp bà Năm.'],
+    ['an', 'Ông là ai? Sao ông biết bà tôi?'],
+    ['loi', 'Đinh Lợi, chủ tịch MegaMâm. Tôi đến để trả giá gấp đôi cho mảnh đất này… và cuốn sổ.'],
+    ['an', 'Sao ông biết về cuốn sổ?!'],
+    ['loi', '(mỉm cười lạnh) Công thức của bà Năm, đóng hộp, đông lạnh, bán cả triệu suất. Đó mới là tương lai.'],
+    ['an', 'Món ăn của bà là để người ta ngồi lại với nhau, không phải để nhét vào tủ đông!'],
+    ['loi', 'Rồi cô sẽ đổi ý. Lễ hội ẩm thực làng sắp tới, MegaMâm cũng tham gia. Hẹn gặp ở đó.'],
+    ['khang', '(bước lên đứng chắn trước An) Ông về được rồi.'],
+    ['an', '…Cảm ơn anh, Khang.'],
+    ['narr', '— Hết Chương 2 —'],
+  ]},
+
+  // ======================= CHƯƠNG 3 =======================
+  z_home4_start: { chapter: 3, title: 'Chương 3 – Lễ hội Làng Gió', lines: [
+    ['narr', 'Chương 3 – Lễ hội Làng Gió'],
+    ['thao', 'An ơi! Ban tổ chức chọn sân vườn nhà mày làm nơi thi nấu ăn đó!'],
+    ['an', 'Hả?! Vườn sau còn toàn cỏ dại!'],
+    ['thao', 'Thì dọn! Cả chợ sẽ phụ mày. Tao lo rau, Khang lo bàn ghế, Bánh Bao lo… dễ thương.'],
+    ['pet', 'Gâu! (tạo dáng)'],
+  ]},
+  t_stage: { chapter: 3, title: 'Đêm trước lễ hội', lines: [
+    ['narr', 'Đêm trước lễ hội. Dây đèn lấp lánh trên giàn hoa.'],
+    ['khang', 'An này… mai dù thắng hay thua, tôi vẫn thấy món của cô ngon nhất.'],
+    ['an', 'Anh chưa ăn hết mà đã nói vậy à?'],
+    ['khang', 'Tôi ăn từ hồi tám tuổi rồi. Chè của cô hồi đó… mặn chát.'],
+    ['an', 'Này!! (cười) …Cảm ơn anh. Vì đã ở đây.'],
+    ['pet', 'Gâu… (nằm giữa hai người, ngáp dài)'],
+  ]},
+  z_home4_end: { chapter: 3, title: 'Trang sổ cuối cùng', lines: [
+    ['narr', 'Ngày hội. Gian MegaMâm bày hàng trăm hộp đồ đông lạnh sáng bóng. Gian Quán Mây chỉ có một nồi canh chua.'],
+    ['bacTu', 'Canh chua này… y như hồi bà Năm nấu. Chua thanh, ngọt hậu, ấm bụng.'],
+    ['thao', 'Ban giám khảo tuyên bố: Quán Mây thắng giải nhất!!!'],
+    ['loi', '(lặng người khi nếm thử) …Vị này. Vẫn y như năm đó.'],
+    ['an', 'Ông Lợi… ông từng ăn món của bà?'],
+    ['loi', 'Chuyện cũ thôi. Cô thắng hôm nay, nhưng thế giới rộng lắm. Chúng ta sẽ gặp lại.'],
+    ['narr', 'Tối đó, An mở cuốn sổ. Ở trang cuối có một tấm bản đồ nhỏ vẽ tay.'],
+    ['ba', '"Toscana – Giulia. Kyoto – Hiroshi. Paris, Oaxaca, New Orleans… Những người bạn giữ hộ bà từng trang công thức."'],
+    ['an', 'Bánh Bao, mình đi du lịch thôi!'],
+    ['pet', 'GÂU!!! (chạy đi lấy cái vali)'],
+    ['narr', '— Hết Chương 3 — Bản đồ thế giới đã mở!'],
+  ]},
+
+  // ======================= CHƯƠNG 4: TOSCANA =======================
+  arrive_italy: { chapter: 4, title: 'Chương 4 – Nắng Toscana', lines: [
+    ['narr', 'Chương 4 – Nắng Toscana. Những ngọn đồi vàng óng, hàng cây bách thẳng tắp.'],
+    ['marco', 'Ciao! Cô là An phải không? Nonna nhà tôi đợi cô cả tuần rồi.'],
+    ['giulia', 'Bambina! Con có đôi mắt y hệt bà Năm. Lại đây, ăn đã rồi nói chuyện!'],
+    ['an', 'Bà biết bà con sao ạ?'],
+    ['giulia', 'Năm đó bà Năm và ta cùng học nấu ở Napoli. Bà ấy dạy ta nấu nước dùng, ta dạy bà ấy cán mì.'],
+    ['giulia', 'Trang sổ của bà con ta giữ kỹ lắm. Nhưng quán ta đang… gặp chuyện.'],
+    ['marco', 'MegaMâm muốn mua quán để làm pizza đông lạnh. Nonna không chịu nên họ mở quán đối diện, bán rẻ như cho.'],
+    ['an', 'Lại là họ! Được, mình cùng làm cho quán đông khách trở lại!'],
+  ]},
+  z_italy1_end: { chapter: 4, title: 'Quảng trường rộn ràng', lines: [
+    ['marco', 'Mamma mia! Khách xếp hàng tới tận đài phun nước!'],
+    ['giulia', 'Con bé này nấu như có phép. Marco, học hỏi đi!'],
+    ['marco', '(nhỏ giọng) An này… cái anh thợ mộc nhắn tin cho cô suốt kìa.'],
+    ['an', 'Khang hỏi Bánh Bao có ăn uống đầy đủ không thôi mà!'],
+    ['pet', 'Gâu! (miệng dính đầy sốt cà chua)'],
+  ]},
+  z_italy2_end: { chapter: 4, title: 'Trang sổ Toscana', lines: [
+    ['giulia', 'Lò pizza đỏ lửa trở lại rồi. Đây, trang sổ của bà con.'],
+    ['ba', '"Trang Toscana: Bột phải nhào bằng sự kiên nhẫn. Món ngon không bao giờ vội."'],
+    ['manh', '(từ quán đối diện) Ông chủ tịch nói… quán MegaMâm ở đây đóng cửa. Không ai mua.'],
+    ['giulia', 'Bảo ông Lợi của cậu: muốn bán đồ ăn thì phải biết nấu đã!'],
+    ['manh', '…Thật ra tôi cũng thích ăn pizza ở quán bà hơn.'],
+    ['an', 'Kyoto là điểm tiếp theo trên bản đồ. Ông Hiroshi…'],
+    ['giulia', 'Hiroshi khó tính lắm, nhưng tim ông ấy mềm như mochi. Đi đi bambina!'],
+    ['narr', '— Hết Chương 4 — Kyoto đã mở trên bản đồ!'],
+  ]},
+
+  // ======================= CHƯƠNG 5: KYOTO =======================
+  arrive_japan: { chapter: 5, title: 'Chương 5 – Hương trà Kyoto', lines: [
+    ['narr', 'Chương 5 – Hương trà Kyoto. Hoa anh đào rơi trên mái ngói cổ.'],
+    ['yumi', 'Konnichiwa! Chị là An? Ông em đang… giận dỗi trong bếp.'],
+    ['hiroshi', 'Hừm. Cháu gái bà Năm. Muốn trang sổ thì phải chứng minh tay nghề.'],
+    ['an', 'Dạ, con sẵn sàng!'],
+    ['hiroshi', 'Quán trà này sắp đóng cửa. Khách trẻ chỉ thích đồ ăn nhanh MegaMâm. Làm nó sống lại đi.'],
+    ['yumi', '(nháy mắt) Ông nói vậy chứ ông mong chị lắm. Ông đã lau cái bàn này mỗi ngày đó.'],
+  ]},
+  z_japan1_end: { chapter: 5, title: 'Lời thú nhận', lines: [
+    ['hiroshi', 'Trà pha được. Cơm nắm vừa tay. …Khá lắm.'],
+    ['yumi', 'Ông khen đó! Cả năm ông mới khen một lần!'],
+    ['loi', 'Hiroshi-san. Lâu rồi không gặp.'],
+    ['hiroshi', 'Lợi. Cậu vẫn còn đeo đuổi cái tủ đông đó sao?'],
+    ['an', 'Hai người quen nhau?'],
+    ['hiroshi', 'Hắn từng là học trò của bà Năm. Học trò giỏi nhất.'],
+    ['loi', '…Tôi từng nghĩ, nếu đóng hộp được món của bà thì cả thế giới sẽ được ăn. Nhưng nó không bao giờ ra đúng vị.'],
+    ['an', 'Vì món của bà cần người nấu ở đó, và người ăn ở đó.'],
+    ['loi', '(im lặng thật lâu) …Có lẽ vậy.'],
+  ]},
+  z_japan2_end: { chapter: 5, title: 'Trang sổ Kyoto', lines: [
+    ['hiroshi', 'Đây. Trang sổ Kyoto. Bà con nhờ ta giữ đến khi con đủ lớn.'],
+    ['ba', '"Trang Kyoto: Một chén trà mời người lạ là khởi đầu của một người bạn."'],
+    ['an', 'Kiên nhẫn… chia sẻ… những người bạn. Bà ơi, con bắt đầu hiểu rồi.'],
+    ['yumi', 'Chị An, còn Paris, Oaxaca, New Orleans nữa đó! Em đi theo được không?'],
+    ['khang', '(gọi video) An ơi, Bánh Bao có nhớ anh không? À… ý anh là… em có nhớ… quán không?'],
+    ['an', '(cười) Có. Cả hai.'],
+    ['narr', '— Hết Chương 5 — Những điểm đến tiếp theo đang được chuẩn bị… Hẹn gặp lại!'],
+  ]},
+
+  // ======================= PHỤ =======================
+  petIntro: { chapter: 0, title: 'Góc của {name}', lines: [
+    ['pet', 'Gâu! (nhảy cẫng lên)'],
+    ['an', 'Đây là góc riêng của {name}. Vuốt ve, chơi đùa và cho bé ăn những món trên bảng nhé!'],
+    ['an', '{name} càng thân thiết thì càng hay tha quà về cho chị đó.'],
+  ]},
+  eventIntro: { chapter: 0, title: 'Lễ hội Trăng Rằm', lines: [
+    ['thao', 'An ơi, Tết Trung thu tới rồi! Làng làm hội trông trăng, mày phụ làm lồng đèn với bánh nha!'],
+    ['an', 'Vui quá! Ghép ánh trăng và lồng đèn để tích điểm hội nào.'],
+    ['narr', 'Sự kiện có bảng ghép riêng. Mỗi lần ghép được điểm = cấp món mới. Đạt mốc để nhận quà. Năng lượng vô hạn nên bạn chắc chắn nhận được HẾT phần thưởng!'],
+  ]},
+  mapIntro: { chapter: 0, title: 'Bản đồ thế giới', lines: [
+    ['an', 'Bản đồ của bà! Mỗi chấm là một người bạn bếp đang giữ trang sổ.'],
+    ['pet', 'Gâu gâu! (chỉ mũi vào nước Ý)'],
+    ['narr', 'Chạm vào một địa điểm để du lịch. Mỗi nơi có bảng ghép, máy tạo, khách và nhà hàng riêng. Bạn có thể quay về Làng Gió bất cứ lúc nào.'],
+  ]},
+};
+
+Object.defineProperties(__exp, { CHARACTERS: { get: () => CHARACTERS, enumerable: true }, DIALOGUES: { get: () => DIALOGUES, enumerable: true } });
+});
+__def("game.js", function (__exp) {
+// ============================================================
+//  LOGIC GAME (không đụng tới DOM) — giao tiếp với giao diện qua "bus" sự kiện
+// ============================================================
+const { S, save, dist, newLocState, newEventState } = __imp("state.js");
+const { ITEMS, CHAIN, LOC, LOCATIONS, RECIPES, RECIPE, EVENTS, nextId, itemValue } = __imp("registry.js");
+const { PET } = __imp("data/events.js");
+
+// ---------------- bus ----------------
+const bus = new EventTarget();
+const on = (t, f) => bus.addEventListener(t, (e) => f(e.detail));
+const emit = (t, d) => bus.dispatchEvent(new CustomEvent(t, { detail: d }));
+const toast = (text, kind) => emit('toast', { text, kind });
+
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+function pickW(pairs) { const tot = pairs.reduce((s, p) => s + p[1], 0); let r = Math.random() * tot; for (const p of pairs) { r -= p[1]; if (r <= 0) return p[0]; } return pairs[0][0]; }
+
+// ---------------- truy cập ----------------
+const boardOf = (key) => key === 'event' ? S.event.board : S.locs[S.current].board;
+const curLoc = () => S.locs[S.current];
+const curLocData = () => LOC[S.current];
+const localLevel = (locId = S.current) => Math.max(1, S.player.level - (S.locs[locId]?.arrival ?? 1) + 1);
+const xpNeed = (lv = S.player.level) => 8 + lv * 6;
+function changed(key) { save(); emit('board', { key }); }
+
+// ---------------- khám phá ----------------
+function discover(id) {
+  if (!S.discovered[id]) {
+    S.discovered[id] = 1;
+    const it = ITEMS[id];
+    if (it && Object.keys(S.discovered).length > 3) emit('discover', { id });
+  }
+}
+
+// ---------------- ô trống ----------------
+function emptyNear(b, idx) {
+  let best = -1, bd = 1e9;
+  for (let i = 0; i < b.cells.length; i++) if (!b.cells[i]) {
+    const d = dist(b, i, idx) + Math.random() * 0.01;
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+const centerIdx = (b) => Math.floor(b.rows / 2) * b.cols + Math.floor(b.cols / 2);
+const emptyCount = (b) => b.cells.filter(c => !c).length;
+
+// Đặt vật phẩm vào ô trống gần nhất; nếu đầy → đưa vào hộp quà chờ
+function spawn(key, id, near, from = near, toGifts = true) {
+  const b = boardOf(key);
+  const i = emptyNear(b, near ?? centerIdx(b));
+  if (i < 0) { if (toGifts) { S.gifts.push(id); emit('gifts'); } return -1; }
+  b.cells[i] = { i: id };
+  discover(id);
+  emit('spawn', { key, from: from ?? i, to: i, id });
+  return i;
+}
+
+// ---------------- máy tạo ----------------
+function tapGenerator(key, idx) {
+  const b = boardOf(key), cell = b.cells[idx]; if (!cell) return;
+  const g = ITEMS[cell.i]; if (g.kind !== 'gen') return;
+  if (emptyCount(b) === 0) { toast('Bảng đầy rồi! Hãy ghép, bán hoặc cất đồ vào kho 📦', 'warn'); emit('sfx', 'error'); return; }
+  const gen = CHAIN[g.chain];
+  const chainId = pickW(gen.produces);
+  const L = g.level;
+  // cấp máy càng cao → xác suất ra cấp 2, 3 càng lớn
+  const r = Math.random();
+  let lv = 1;
+  if (r < 0.04 * (L - 1)) lv = 3; else if (r < 0.04 * (L - 1) + 0.12 * (L - 1)) lv = 2;
+  lv = Math.min(lv, CHAIN[chainId].items.length);
+  const out = `${chainId}:${lv}`;
+  spawn(key, out, idx, idx);
+  S.stats.spawned++;
+  emit('sfx', 'pop'); emit('buzz', 8);
+  changed(key);
+}
+
+// ---------------- kéo thả ----------------
+function canMerge(a, b) {
+  return a && b && a.i === b.i && !!nextId(a.i) && !(a.c && a.c.length) && !(b.c && b.c.length);
+}
+
+function drop(key, from, to) {
+  const b = boardOf(key);
+  if (from === to) return 'none';
+  const A = b.cells[from], B = b.cells[to];
+  if (!A) return 'none';
+  if (!B) { b.cells[to] = A; b.cells[from] = null; emit('sfx', 'tap'); changed(key); return 'move'; }
+  if (canMerge(A, B)) { merge(key, from, to); return 'merge'; }
+  if (ITEMS[B.i].kind === 'station' && stationAccepts(B, A.i)) {
+    B.c = B.c || []; B.c.push(A.i); b.cells[from] = null;
+    emit('fx', { key, type: 'insert', at: to }); emit('sfx', 'pop'); emit('buzz', 10);
+    changed(key); return 'insert';
+  }
+  // đổi chỗ
+  b.cells[to] = A; b.cells[from] = B;
+  emit('swap', { key, from: to, to: from });
+  emit('sfx', 'tap'); changed(key); return 'swap';
+}
+
+function clusterOf(b, idx, id, exclude) {
+  const seen = new Set([idx]), q = [idx], out = [];
+  while (q.length) {
+    const i = q.shift(); out.push(i);
+    const x = i % b.cols, y = Math.floor(i / b.cols);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= b.cols || ny >= b.rows) continue;
+      const j = ny * b.cols + nx;
+      if (seen.has(j) || j === exclude) continue;
+      const c = b.cells[j];
+      if (c && c.i === id && !(c.c && c.c.length)) { seen.add(j); q.push(j); }
+    }
+  }
+  return out;
+}
+
+function merge(key, from, to) {
+  const b = boardOf(key);
+  const id = b.cells[to].i, nid = nextId(id);
+  let results = [to];
+  const cluster = S.settings.merge5 ? clusterOf(b, to, id, from) : [to];
+  if (cluster.length >= 4) {
+    // 5 → 2: món đang kéo + 4 món liền kề
+    const used = cluster.slice(0, 4);
+    used.forEach(i => b.cells[i] = null);
+    b.cells[from] = null;
+    b.cells[used[0]] = { i: nid }; b.cells[used[1]] = { i: nid };
+    results = [used[0], used[1]];
+    emit('fx', { key, type: 'merge5', at: used, from });
+  } else {
+    b.cells[from] = null;
+    b.cells[to] = { i: nid };
+  }
+  discover(nid);
+  const lv = ITEMS[nid].level;
+  S.stats.merges++;
+  emit('merge', { key, at: results, id: nid, big: results.length > 1 });
+  emit('sfx', results.length > 1 ? 'bigmerge' : 'merge', lv);
+  emit('buzz', results.length > 1 ? 30 : 15);
+
+  if (key === 'event') addEventPoints(lv * results.length);
+  // rơi quà khi ghép đồ cấp cao
+  const it = ITEMS[nid];
+  if (it.kind === 'item') {
+    if (lv >= 7 && Math.random() < 0.1) { spawn(key, 'mystery:1', to); toast('Hộp bí ẩn rơi ra! 🔮'); }
+    else if (lv >= 5 && Math.random() < 0.14) { spawn(key, 'chest:1', to); toast('Một hộp quà rơi ra! 🎁'); }
+  }
+  if (it.level === it.max && it.kind === 'item') toast(`Tuyệt đỉnh! Bạn đã đạt cấp tối đa: ${it.name} ✨`, 'good');
+  changed(key);
+}
+
+// ---------------- rương / hộp bí ẩn ----------------
+function chainsForKey(key) {
+  if (key === 'event') return ['ev_moon', 'ev_lantern'];
+  const c = curLoc().chains.filter(id => CHAIN[id] && CHAIN[id].kind === 'item');
+  return c.length ? c : ['veg', 'grain'];
+}
+function openChest(key, idx) {
+  const b = boardOf(key), cell = b.cells[idx]; const it = ITEMS[cell.i];
+  b.cells[idx] = null;
+  const chains = chainsForKey(key);
+  const out = [];
+  let coins = 0;
+  if (it.chain === 'mystery') {
+    const c = pick(chains), max = Math.min(CHAIN[c].items.length, 6);
+    out.push(`${c}:${rnd(3, max)}`);
+    if (Math.random() < 0.5) out.push(`${pick(chains)}:${rnd(2, 4)}`);
+  } else {
+    const n = [3, 5, 7][it.level - 1], top = [3, 4, 5][it.level - 1];
+    for (let k = 0; k < n; k++) { const c = pick(chains); out.push(`${c}:${Math.min(rnd(1, top), CHAIN[c].items.length)}`); }
+    coins = [10, 30, 80][it.level - 1];
+    // rương xịn có thể có mảnh máy tạo để ghép lên cấp
+    if (it.level >= 2 && key === 'main' && Math.random() < 0.5) {
+      const gens = ownedGens(); if (gens.length) out.push(pick(gens) + ':1');
+    }
+  }
+  out.forEach(id => spawn(key, id, idx, idx));
+  if (coins) addCoins(coins);
+  emit('fx', { key, type: 'chest', at: idx });
+  emit('sfx', 'chest'); emit('buzz', 25);
+  toast(`Mở ${it.name}: ${out.length} món${coins ? ` + ${coins} 🪙` : ''}!`, 'good');
+  changed(key);
+}
+function ownedGens() {
+  const L = curLocData(); const set = new Set();
+  L.unlocks.forEach(u => { if (u.lv <= curLoc().unlockedLv) (u.gens || []).forEach(g => set.add(g)); });
+  return [...set];
+}
+
+// ---------------- bán / thùng rác ----------------
+let lastSold = null;
+function canSell(id) { const k = ITEMS[id].kind; return k !== 'gen' && k !== 'station'; }
+function sellPrice(id) { return Math.max(1, Math.floor(itemValue(id) / 2)); }
+function sell(key, idx) {
+  const b = boardOf(key), cell = b.cells[idx]; if (!cell || !canSell(cell.i)) return;
+  const p = sellPrice(cell.i);
+  lastSold = { key, idx, cell, p };
+  b.cells[idx] = null; addCoins(p);
+  emit('sfx', 'coin'); toast(`Đã bán ${ITEMS[cell.i].name} +${p} 🪙`, 'undo');
+  changed(key);
+}
+function undoSell() {
+  if (!lastSold) return;
+  const { key, idx, cell, p } = lastSold; const b = boardOf(key);
+  if (b.cells[idx]) { const j = emptyNear(b, idx); if (j < 0) return; b.cells[j] = cell; } else b.cells[idx] = cell;
+  S.player.coins -= p; lastSold = null; emit('hud'); changed(key);
+}
+
+// ---------------- kho chứa ----------------
+const slotPrice = () => 25 * S.inventory.slots;
+function store(key, idx) {
+  const b = boardOf(key), cell = b.cells[idx]; if (!cell) return false;
+  if (cell.c && cell.c.length) { toast('Hãy lấy nguyên liệu ra khỏi bếp trước khi cất!', 'warn'); return false; }
+  if (S.inventory.items.length >= S.inventory.slots) { toast('Kho đầy! Mở rộng kho bằng xu nhé.', 'warn'); emit('sfx', 'error'); return false; }
+  S.inventory.items.push(cell.i); b.cells[idx] = null;
+  emit('sfx', 'pop'); emit('inv'); changed(key); return true;
+}
+function takeOut(slot, key = 'main') {
+  const id = S.inventory.items[slot]; if (!id) return;
+  const b = boardOf(key);
+  if (emptyCount(b) === 0) { toast('Bảng đầy rồi!', 'warn'); return; }
+  S.inventory.items.splice(slot, 1);
+  spawn(key, id, centerIdx(b), null);
+  emit('sfx', 'pop'); emit('inv'); changed(key);
+}
+function buySlot() {
+  const p = slotPrice();
+  if (S.inventory.slots >= 40) return toast('Kho đã tối đa!');
+  if (S.player.coins < p) { emit('sfx', 'error'); return toast(`Cần ${p} 🪙 để mở thêm ô`, 'warn'); }
+  S.player.coins -= p; S.inventory.slots++; emit('sfx', 'coin'); emit('hud'); emit('inv'); save();
+}
+
+// ---------------- quà chờ ----------------
+function popGift(key = 'main') {
+  if (!S.gifts.length) return;
+  const b = boardOf(key);
+  if (emptyCount(b) === 0) { toast('Bảng đầy rồi!', 'warn'); return; }
+  const id = S.gifts.shift();
+  spawn(key, id, centerIdx(b), null, false);
+  emit('sfx', 'pop'); emit('gifts'); changed(key);
+}
+
+// ---------------- tiền tệ & cấp ----------------
+function addCoins(n) { S.player.coins += n; emit('hud'); }
+function addStars(n) { S.player.stars += n; emit('hud'); }
+function addXP(n) {
+  S.player.xp += n;
+  while (S.player.xp >= xpNeed()) {
+    S.player.xp -= xpNeed(); S.player.level++;
+    const lv = S.player.level;
+    const reward = { coins: 10 + lv * 5, gifts: ['chest:1'] };
+    if (lv % 3 === 0) { const g = ownedGens(); if (g.length) reward.gifts.push(pick(g) + ':1'); }
+    addCoins(reward.coins); S.gifts.push(...reward.gifts);
+    const news = checkUnlocks(S.current);
+    emit('levelup', { level: lv, reward, news });
+    emit('gifts');
+  }
+  emit('hud');
+}
+
+// Mở khóa theo cấp địa phương. Trả về danh sách mô tả mới.
+function checkUnlocks(locId, silentGifts = false) {
+  const st = S.locs[locId], L = LOC[locId], lv = localLevel(locId);
+  const news = [];
+  for (const u of L.unlocks) {
+    if (u.lv <= st.unlockedLv || u.lv > lv) continue;
+    (u.gens || []).forEach(g => {
+      CHAIN[g].produces.forEach(([c]) => { if (!st.chains.includes(c)) st.chains.push(c); });
+      if (u.lv > 1 && !silentGifts) S.gifts.push(g + ':1');
+    });
+    if (u.station) { st.station = true; if (!silentGifts) S.gifts.push('station:1'); }
+    (u.customers || []).forEach(c => st.customers.push(c));
+    if (u.text) news.push(u.text);
+    st.unlockedLv = u.lv;
+  }
+  save();
+  return news;
+}
+
+// ---------------- ĐƠN HÀNG ----------------
+let orderSeq = Date.now() % 100000;
+function orderSlots(locId = S.current) { const L = localLevel(locId); return L < 2 ? 2 : L < 5 ? 3 : 4; }
+
+function genOrder(locId = S.current) {
+  const st = S.locs[locId], L = localLevel(locId);
+  const chains = st.chains.filter(c => CHAIN[c] && CHAIN[c].kind === 'item');
+  const n = L < 3 ? 1 : L < 6 ? rnd(1, 2) : rnd(1, 3);
+  const maxLv = 3 + Math.floor((L - 1) / 1.5);
+  const needs = [];
+  const existing = new Set(st.orders.flatMap(o => o.needs));
+  // món nấu
+  if (st.station && Math.random() < 0.3) {
+    const rs = RECIPES.filter(r => r.loc === locId && r.station <= 2 && r.needs.every(id => chains.includes(ITEMS[id].chain)));
+    if (rs.length) needs.push('dish_' + pick(rs).id + ':1');
+  }
+  let tries = 0;
+  while (needs.length < n && tries++ < 40) {
+    const c = pick(chains); const len = CHAIN[c].items.length;
+    const hi = Math.min(len, maxLv), lo = Math.max(2, Math.ceil(hi * 0.45));
+    const id = `${c}:${rnd(lo, hi)}`;
+    if (!needs.includes(id) && (!existing.has(id) || tries > 20)) needs.push(id);
+  }
+  const sumLv = needs.reduce((s, id) => s + (ITEMS[id].kind === 'dish' ? 5 : ITEMS[id].level), 0);
+  const coins = needs.reduce((s, id) => s + itemValue(id), 0) * 2 + 3;
+  const cust = pick(st.customers);
+  return {
+    id: ++orderSeq, who: cust, needs,
+    reward: { coins, xp: sumLv + 1, stars: Math.max(1, Math.round(sumLv / 4)) },
+  };
+}
+function ensureOrders(locId = S.current) {
+  const st = S.locs[locId]; let ch = false;
+  while (st.orders.length < orderSlots(locId)) { st.orders.push(genOrder(locId)); ch = true; }
+  if (ch) { save(); emit('orders'); }
+}
+function boardCounts(key = 'main') {
+  const m = {}; for (const c of boardOf(key).cells) if (c) m[c.i] = (m[c.i] || 0) + 1; return m;
+}
+function orderReady(o, counts = boardCounts()) { return o.needs.every(id => counts[id] > 0); }
+function neededSet() { return new Set(curLoc().orders.flatMap(o => o.needs)); }
+
+function deliver(orderId) {
+  const st = curLoc(); const o = st.orders.find(x => x.id === orderId); if (!o) return;
+  const b = boardOf('main');
+  if (!orderReady(o)) return;
+  const at = [];
+  for (const id of o.needs) {
+    // ưu tiên lấy món không đang được chọn / ở xa máy tạo — đơn giản: món đầu tiên tìm thấy
+    const i = b.cells.findIndex(c => c && c.i === id && !(c.c && c.c.length));
+    if (i >= 0) { at.push(i); b.cells[i] = null; }
+  }
+  st.orders = st.orders.filter(x => x.id !== orderId);
+  st.ordersDone++; S.stats.orders++;
+  emit('delivered', { order: o, at });
+  addCoins(o.reward.coins); addStars(o.reward.stars);
+  emit('sfx', 'deliver'); emit('buzz', 30);
+  addXP(o.reward.xp);
+  if (st.ordersDone === 1 && S.current === 'home') emit('dialogue', 'firstOrder');
+  ensureOrders();
+  changed('main'); emit('orders');
+}
+function skipOrder(orderId) {
+  const st = curLoc(); const i = st.orders.findIndex(x => x.id === orderId); if (i < 0) return;
+  st.orders[i] = genOrder(); save(); emit('orders');
+}
+
+// ---------------- BẾP NẤU ----------------
+function stationRecipes(stationId, locId = S.current) {
+  const lv = ITEMS[stationId].level;
+  return RECIPES.filter(r => r.loc === locId && r.station <= lv);
+}
+function stationAccepts(cell, id) {
+  const rs = stationRecipes(cell.i);
+  const c = cell.c || [];
+  return rs.some(r => r.needs.includes(id)) && !c.includes(id);
+}
+function canCook(cell, r) { const c = cell.c || []; return r.needs.every(id => c.includes(id)); }
+function cook(key, idx, recipeId) {
+  const b = boardOf(key), cell = b.cells[idx]; const r = RECIPE[recipeId];
+  if (!cell || !canCook(cell, r)) return false;
+  if (emptyCount(b) === 0) { toast('Bảng đầy, cần 1 ô trống để đặt món!', 'warn'); return false; }
+  r.needs.forEach(id => cell.c.splice(cell.c.indexOf(id), 1));
+  const out = 'dish_' + r.id + ':1';
+  spawn(key, out, idx, idx);
+  S.stats.cooked++;
+  emit('sfx', 'deliver'); emit('buzz', 20);
+  toast(`Đã nấu xong ${r.name}! ${r.e}`, 'good');
+  changed(key); return true;
+}
+function ejectStation(key, idx) {
+  const b = boardOf(key), cell = b.cells[idx]; if (!cell || !cell.c) return;
+  while (cell.c.length) {
+    const j = emptyNear(b, idx); if (j < 0) { toast('Không đủ ô trống!', 'warn'); break; }
+    const id = cell.c.pop(); b.cells[j] = { i: id }; emit('spawn', { key, from: idx, to: j, id });
+  }
+  changed(key);
+}
+
+// ---------------- NHÀ HÀNG ----------------
+function zoneData(locId = S.current, z = S.locs[locId].zone) { return LOC[locId].zones[z]; }
+function isTaskDone(locId, tid) { return S.locs[locId].tasks[tid] !== undefined; }
+function taskAvailable(locId, t) { return !isTaskDone(locId, t.id) && (t.req || []).every(r => isTaskDone(locId, r)); }
+function doTask(locId, tid, style = 0) {
+  const st = S.locs[locId], z = zoneData(locId);
+  const t = z.tasks.find(x => x.id === tid); if (!t || !taskAvailable(locId, t)) return false;
+  if (S.player.stars < t.stars) { emit('sfx', 'error'); toast(`Cần ${t.stars} ⭐ – hãy giao thêm đơn hàng!`, 'warn'); return false; }
+  S.player.stars -= t.stars; st.tasks[tid] = style;
+  addXP(t.stars * 2);
+  emit('sfx', 'build'); emit('buzz', 25); emit('hud');
+  emit('taskDone', { locId, task: t });
+  if (t.dialogue) emit('dialogue', t.dialogue);
+  if (z.tasks.every(x => isTaskDone(locId, x.id))) {
+    if (z.endDialogue) emit('dialogue', z.endDialogue);
+    addCoins(50 + st.zone * 30); S.gifts.push('chest:2'); emit('gifts');
+    emit('zoneDone', { locId, zone: z });
+    if (st.zone < LOC[locId].zones.length - 1) st.zone++;
+    else { st.done = true; emit('locationDone', { locId }); }
+  }
+  save(); return true;
+}
+function setStyle(locId, tid, style) { S.locs[locId].tasks[tid] = style; save(); }
+
+// ---------------- DU LỊCH ----------------
+function locUnlocked(id) {
+  const L = LOC[id]; if (L.comingSoon) return false;
+  return !L.requires || (S.locs[L.requires] && S.locs[L.requires].done);
+}
+function travel(id) {
+  if (!locUnlocked(id)) return;
+  let first = false;
+  if (!S.locs[id]) { S.locs[id] = newLocState(id, S.player.level); first = true; }
+  S.current = id;
+  const news = checkUnlocks(id);
+  if (news.length) emit("toast", { text: "Mở khóa: " + news.join(", "), kind: "good" });
+  ensureOrders(id);
+  save();
+  emit('travel', { id, first });
+  if (first && LOC[id].arriveDialogue) emit('dialogue', LOC[id].arriveDialogue);
+}
+
+// ---------------- SỰ KIỆN ----------------
+const eventData = () => EVENTS.find(e => e.id === S.event.id) || EVENTS[0];
+function addEventPoints(n) { S.event.points += n; emit('eventPts', { n }); }
+function claimMilestone(i) {
+  const ev = eventData(), m = ev.milestones[i];
+  if (!m || S.event.claimed.includes(i) || S.event.points < m.pts) return;
+  S.event.claimed.push(i);
+  grantReward(m.reward);
+  emit('sfx', 'chest'); save(); emit('event');
+}
+function grantReward(r) {
+  if (r.coins) addCoins(r.coins);
+  if (r.stars) addStars(r.stars);
+  if (r.gift) { S.gifts.push(...r.gift); emit('gifts'); }
+  if (r.hat && !S.pet.hats.includes(r.hat)) { S.pet.hats.push(r.hat); toast(`Mũ mới cho ${PET.name}: ${PET.hats[r.hat].name} ${PET.hats[r.hat].e}`, 'good'); }
+  const parts = [];
+  if (r.coins) parts.push(`+${r.coins} 🪙`); if (r.stars) parts.push(`+${r.stars} ⭐`); if (r.gift) parts.push(`${r.gift.length} quà 🎁`);
+  if (parts.length) toast('Nhận: ' + parts.join(' '), 'good');
+}
+function restartEvent() {
+  const round = S.event.round + 1;
+  S.event = newEventState(eventData()); S.event.round = round; S.event.seen = true;
+  save(); emit('event'); emit('board', { key: 'event' });
+}
+
+// ---------------- THÚ CƯNG ----------------
+function petGain(n) {
+  const p = S.pet; p.aff += n;
+  let up = false;
+  while (p.aff >= PET.levelNeed(p.level)) {
+    p.aff -= PET.levelNeed(p.level); p.level++; up = true;
+    const r = PET.levelReward(p.level);
+    grantReward({ coins: r.coins, gift: r.gift.length ? r.gift : undefined, hat: r.hat });
+    emit('petLevel', { level: p.level });
+  }
+  save(); emit('pet');
+  return up;
+}
+function petFeed(idx) {
+  const b = boardOf('main'), cell = b.cells[idx]; if (!cell) return null;
+  const it = ITEMS[cell.i];
+  if (!['item', 'dish'].includes(it.kind)) return null;
+  b.cells[idx] = null;
+  const fav = PET.favorite.includes(it.chain) || it.kind === 'dish';
+  const n = (it.kind === 'dish' ? 12 : it.level * 2) * (fav ? 2 : 1);
+  S.pet.fed++;
+  petGain(n);
+  changed('main');
+  return { fav, n, item: it };
+}
+function petStroke() { S.pet.strokes++; return petGain(1); }
+const nextIdOf = nextId;
+
+Object.defineProperties(__exp, { on: { get: () => on, enumerable: true }, emit: { get: () => emit, enumerable: true }, boardOf: { get: () => boardOf, enumerable: true }, curLoc: { get: () => curLoc, enumerable: true }, curLocData: { get: () => curLocData, enumerable: true }, localLevel: { get: () => localLevel, enumerable: true }, xpNeed: { get: () => xpNeed, enumerable: true }, changed: { get: () => changed, enumerable: true }, discover: { get: () => discover, enumerable: true }, emptyNear: { get: () => emptyNear, enumerable: true }, emptyCount: { get: () => emptyCount, enumerable: true }, spawn: { get: () => spawn, enumerable: true }, tapGenerator: { get: () => tapGenerator, enumerable: true }, canMerge: { get: () => canMerge, enumerable: true }, drop: { get: () => drop, enumerable: true }, openChest: { get: () => openChest, enumerable: true }, canSell: { get: () => canSell, enumerable: true }, sellPrice: { get: () => sellPrice, enumerable: true }, sell: { get: () => sell, enumerable: true }, undoSell: { get: () => undoSell, enumerable: true }, slotPrice: { get: () => slotPrice, enumerable: true }, store: { get: () => store, enumerable: true }, takeOut: { get: () => takeOut, enumerable: true }, buySlot: { get: () => buySlot, enumerable: true }, popGift: { get: () => popGift, enumerable: true }, addCoins: { get: () => addCoins, enumerable: true }, addStars: { get: () => addStars, enumerable: true }, addXP: { get: () => addXP, enumerable: true }, checkUnlocks: { get: () => checkUnlocks, enumerable: true }, orderSlots: { get: () => orderSlots, enumerable: true }, genOrder: { get: () => genOrder, enumerable: true }, ensureOrders: { get: () => ensureOrders, enumerable: true }, boardCounts: { get: () => boardCounts, enumerable: true }, orderReady: { get: () => orderReady, enumerable: true }, neededSet: { get: () => neededSet, enumerable: true }, deliver: { get: () => deliver, enumerable: true }, skipOrder: { get: () => skipOrder, enumerable: true }, stationRecipes: { get: () => stationRecipes, enumerable: true }, stationAccepts: { get: () => stationAccepts, enumerable: true }, canCook: { get: () => canCook, enumerable: true }, cook: { get: () => cook, enumerable: true }, ejectStation: { get: () => ejectStation, enumerable: true }, zoneData: { get: () => zoneData, enumerable: true }, isTaskDone: { get: () => isTaskDone, enumerable: true }, taskAvailable: { get: () => taskAvailable, enumerable: true }, doTask: { get: () => doTask, enumerable: true }, setStyle: { get: () => setStyle, enumerable: true }, locUnlocked: { get: () => locUnlocked, enumerable: true }, travel: { get: () => travel, enumerable: true }, eventData: { get: () => eventData, enumerable: true }, claimMilestone: { get: () => claimMilestone, enumerable: true }, grantReward: { get: () => grantReward, enumerable: true }, restartEvent: { get: () => restartEvent, enumerable: true }, petGain: { get: () => petGain, enumerable: true }, petFeed: { get: () => petFeed, enumerable: true }, petStroke: { get: () => petStroke, enumerable: true }, nextIdOf: { get: () => nextIdOf, enumerable: true } });
+});
+__def("main.js", function (__exp) {
+// Điểm khởi động: dựng giao diện, nối các màn hình, đăng ký service worker
+const { S, load } = __imp("state.js");
+const { ITEMS, LOC } = __imp("registry.js");
+const G = __imp("game.js");
+const { $, $$, h, esc, toast, modal, playDialogue, confetti, tileHTML } = __imp("ui.js");
+const { sfx, buzz, unlockAudio } = __imp("audio.js");
+const { createBoardView } = __imp("screens/board.js");
+const { createOrders } = __imp("screens/orders.js");
+const { createRestaurant } = __imp("screens/restaurant.js");
+const { createPet } = __imp("screens/pet.js");
+const { createEvent } = __imp("screens/event.js");
+const { createMap } = __imp("screens/map.js");
+const { createCodex } = __imp("screens/codex.js");
+const { openSettings } = __imp("screens/settings.js");
+
+load();
+
+// ---------- HUD ----------
+function renderHUD() {
+  const p = S.player, need = G.xpNeed();
+  $('#hud-level').innerHTML = `<b>${p.level}</b><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="trk"/><circle cx="18" cy="18" r="15.5" class="val" style="stroke-dasharray:${(p.xp / need) * 97.4} 97.4"/></svg>`;
+  $('#hud-level').title = `Kinh nghiệm ${p.xp}/${need}`;
+  $('#hud-coins span').textContent = p.coins;
+  $('#hud-stars span').textContent = p.stars;
+  const L = LOC[S.current]; $('#hud-loc').innerHTML = `${L.flag} <span>${esc(L.name)}</span>`;
+  // khóa/mở nav
+  $('[data-go=map]').classList.toggle('locked', !S.locs.home.done);
+  $('[data-go=event]').classList.toggle('locked', S.player.level < G.eventData().unlockLevel);
+  const ev = G.eventData(); const claimable = ev.milestones.some((m, k) => S.event.points >= m.pts && !S.event.claimed.includes(k));
+  $('[data-go=event]').classList.toggle('dot', claimable);
+  const z = G.zoneData(); const canTask = !S.locs[S.current].done && z.tasks.some(t => G.taskAvailable(S.current, t) && S.player.stars >= t.stars);
+  $('[data-go=restaurant]').classList.toggle('dot', canTask);
+}
+
+// ---------- Màn hình ----------
+const screens = {};
+let current = 'board';
+function go(name) {
+  if (name === 'map' && !S.locs.home.done) { toast('Hoàn thành Quán Mây ở Làng Gió để mở bản đồ thế giới 🗺️'); sfx('error'); return; }
+  if (name === 'event' && S.player.level < G.eventData().unlockLevel) { toast(`Sự kiện mở ở cấp ${G.eventData().unlockLevel} 🏮`); sfx('error'); return; }
+  current = name;
+  $$('.screen').forEach(s => s.classList.toggle('on', s.id === 'scr-' + name));
+  $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === name));
+  sfx('tap');
+  screens[name]?.onShow?.();
+  if (name === 'board') { mainBoard.layout(); mainBoard.render(); }
+}
+window.__go = go;
+
+const mainBoard = createBoardView($('#main-board'), 'main');
+const orders = createOrders($('#orders'));
+screens.restaurant = createRestaurant($('#scr-restaurant'));
+screens.pet = createPet($('#scr-pet'));
+screens.event = createEvent($('#scr-event'));
+screens.map = createMap($('#scr-map'));
+screens.codex = createCodex($('#scr-codex'));
+
+$$('#nav button').forEach(b => b.onclick = () => go(b.dataset.go));
+$('#hud-gear').onclick = () => { sfx('tap'); openSettings(); };
+$('#hud-loc').onclick = () => go('map');
+$('#hud-level').onclick = () => toast(`Cấp ${S.player.level} • Kinh nghiệm ${S.player.xp}/${G.xpNeed()} — giao đơn để lên cấp!`);
+$('#hud-stars').onclick = () => toast('⭐ Sao dùng để sửa sang nhà hàng. Nhận sao khi giao đơn!');
+
+// ---------- Kết nối sự kiện game → giao diện ----------
+G.on('hud', renderHUD);
+G.on('toast', (d) => d.kind === 'undo' ? toast(d.text, '', { label: 'Hoàn tác', fn: G.undoSell }) : toast(d.text, d.kind));
+G.on('sfx', (n) => sfx(n));
+G.on('buzz', (ms) => buzz(ms));
+G.on('dialogue', (id) => setTimeout(() => playDialogue(id), 300));
+G.on('discover', ({ id }) => toast(`✨ Khám phá mới: ${ITEMS[id].e} ${ITEMS[id].name}`, 'disc'));
+// gộp nhiều lần lên cấp liên tiếp thành 1 bảng
+let lvPending = null;
+G.on('levelup', ({ level, reward, news }) => {
+  if (!lvPending) {
+    lvPending = { level, coins: 0, gifts: [], news: [] };
+    sfx('levelup'); confetti(); buzz(40);
+    setTimeout(showLevelUp, 450);
+  }
+  lvPending.level = level; lvPending.coins += reward.coins; lvPending.gifts.push(...reward.gifts); lvPending.news.push(...news);
+  renderHUD();
+});
+function showLevelUp() {
+  const { level, coins, gifts, news } = lvPending; lvPending = null;
+  const ev = G.eventData();
+  const m = modal(`<div class="center lvup"><div class="big-num">${level}</div><h3>Lên cấp ${level}!</h3>
+    <p>+${coins} 🪙 • ${gifts.map(id => ITEMS[id].e).join(' ')} vào hộp quà chờ 🎁</p>
+    ${news.length ? `<div class="news">${news.map(n => `<div>🔓 ${esc(n)}</div>`).join('')}</div><p class="muted">Máy tạo mới nằm trong hộp quà 🎁 dưới bảng!</p>` : ''}
+    ${level >= ev.unlockLevel && !S.event.seen ? `<div class="news">${ev.icon} Sự kiện ${esc(ev.name)} đã mở!</div>` : ''}
+    <button class="btn ok-btn">Tuyệt!</button></div>`);
+  m.querySelector('.ok-btn').onclick = () => m.close();
+}
+G.on('locationDone', ({ locId }) => {
+  setTimeout(() => { confetti(); toast(`🎉 Hoàn thành ${LOC[locId].restaurant}! Bản đồ thế giới có điểm đến mới.`, 'good'); renderHUD(); }, 1200);
+});
+G.on('travel', () => { renderHUD(); mainBoard.render(); orders.render(); });
+G.on('board', renderHUD);
+
+// ---------- Khởi động ----------
+// đánh dấu "đã khám phá" mọi thứ đang có sẵn trên bảng
+for (const b of [...Object.values(S.locs).map(l => l.board), S.event.board]) b.cells.forEach(c => { if (c) S.discovered[c.i] = 1; });
+G.checkUnlocks(S.current);
+G.ensureOrders();
+renderHUD();
+go('board');
+if (!S.seen.intro) setTimeout(() => playDialogue('intro'), 400);
+
+// mở khóa âm thanh iOS ở lần chạm đầu
+document.addEventListener('pointerdown', function once() { unlockAudio(); document.removeEventListener('pointerdown', once); }, { once: true });
+// chặn zoom bằng 2 ngón / double-tap trên iOS
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+Object.defineProperties(__exp, {  });
+});
+__def("registry.js", function (__exp) {
+// Tổng hợp mọi vật phẩm từ các file dữ liệu thành 1 bảng tra cứu ITEMS.
+const { CHAINS, CHESTS, STATIONS } = __imp("data/chains.js");
+const { GENERATORS } = __imp("data/generators.js");
+const { RECIPES } = __imp("data/recipes.js");
+const { LOCATIONS } = __imp("data/locations.js");
+const { EVENTS } = __imp("data/events.js");
+
+const ITEMS = {};
+const CHAIN = {}; // id chuỗi -> { ...chain, kind, ids: [] }
+
+function register(chain, kind, extra = {}) {
+  const ids = [];
+  chain.items.forEach(([e, name], i) => {
+    const id = `${chain.id}:${i + 1}`;
+    ids.push(id);
+    ITEMS[id] = { id, chain: chain.id, level: i + 1, max: chain.items.length, e, name, kind, color: chain.color, dark: !!chain.dark, ...extra };
+  });
+  CHAIN[chain.id] = { ...chain, kind, ids };
+}
+
+CHAINS.forEach(c => register(c, c.loc === 'event' ? 'item' : 'item'));
+GENERATORS.forEach(g => register(g, 'gen'));
+CHESTS.forEach(c => register(c, 'chest'));
+STATIONS.forEach(c => register(c, 'station'));
+RECIPES.forEach(r => register({ id: 'dish_' + r.id, name: r.name, color: '#FFF1C9', loc: r.loc, items: [[r.e, r.name]] }, 'dish', { recipe: r.id }));
+
+const LOC = Object.fromEntries(LOCATIONS.map(l => [l.id, l]));
+const RECIPE = Object.fromEntries(RECIPES.map(r => [r.id, r]));
+
+
+const item = (id) => ITEMS[id];
+const nextId = (id) => { const it = ITEMS[id]; return it && it.level < it.max ? `${it.chain}:${it.level + 1}` : null; };
+
+// Giá trị xu của 1 vật phẩm (dùng cho bán & thưởng đơn)
+function itemValue(id) {
+  const it = ITEMS[id]; if (!it) return 1;
+  if (it.kind === 'dish') return 40;
+  return Math.max(1, Math.round(Math.pow(1.75, it.level - 1) * 1.5));
+}
+
+Object.defineProperties(__exp, { LOCATIONS: { get: () => LOCATIONS, enumerable: true }, RECIPES: { get: () => RECIPES, enumerable: true }, EVENTS: { get: () => EVENTS, enumerable: true }, GENERATORS: { get: () => GENERATORS, enumerable: true }, CHAINS: { get: () => CHAINS, enumerable: true }, ITEMS: { get: () => ITEMS, enumerable: true }, CHAIN: { get: () => CHAIN, enumerable: true }, LOC: { get: () => LOC, enumerable: true }, RECIPE: { get: () => RECIPE, enumerable: true }, item: { get: () => item, enumerable: true }, nextId: { get: () => nextId, enumerable: true }, itemValue: { get: () => itemValue, enumerable: true } });
+});
+__def("screens/board.js", function (__exp) {
+// Bảng ghép: hiển thị + kéo thả cảm ứng + bảng thông tin vật phẩm
+const { S } = __imp("state.js");
+const { ITEMS, CHAIN } = __imp("registry.js");
+const G = __imp("game.js");
+const { $, h, esc, tileHTML, burst, modal, toast } = __imp("ui.js");
+const { sfx } = __imp("audio.js");
+const { openStation } = __imp("screens/station.js");
+const { openInventory } = __imp("screens/inventory.js");
+
+function createBoardView(root, key) {
+  root.classList.add('board-view');
+  root.innerHTML = `
+    <div class="board-area"><div class="board"></div></div>
+    <div class="board-tools">
+      <div class="infobar"></div>
+      <div class="tool-btns">
+        <button class="tbtn gift-btn" title="Quà chờ">🎁<span class="badge"></span></button>
+        ${key === 'main' ? '<button class="tbtn inv-btn" data-drop="inv" title="Kho chứa">📦<span class="badge"></span></button>' : ''}
+      </div>
+    </div>`;
+  const area = $('.board-area', root), grid = $('.board', root), info = $('.infobar', root);
+  const giftBtn = $('.gift-btn', root), invBtn = $('.inv-btn', root);
+  let selected = -1;
+  const pending = {}; // hiệu ứng chờ áp dụng ở lần vẽ tiếp theo
+  const postFx = [];
+
+  // ----- kích thước ô -----
+  function layout() {
+    const b = G.boardOf(key);
+    const w = area.clientWidth, hh = area.clientHeight;
+    if (!w || !hh) return;
+    const cell = Math.floor(Math.min((w - 10) / b.cols, (hh - 10) / b.rows));
+    grid.style.setProperty('--cell', Math.max(30, Math.min(cell, 92)) + 'px');
+    grid.style.setProperty('--cols', b.cols);
+  }
+  new ResizeObserver(layout).observe(area);
+
+  // ----- vẽ -----
+  function render() {
+    const b = G.boardOf(key);
+    const needed = key === 'main' ? G.neededSet() : new Set();
+    if (grid.children.length !== b.cells.length) {
+      grid.innerHTML = b.cells.map((_, i) => `<div class="cell ${((i % b.cols) + Math.floor(i / b.cols)) % 2 ? 'alt' : ''}" data-i="${i}"></div>`).join('');
+      layout();
+    }
+    b.cells.forEach((c, i) => {
+      const el = grid.children[i];
+      let html = '';
+      if (c) {
+        const it = ITEMS[c.i];
+        let extra = '';
+        if (needed.has(c.i)) extra += '<span class="need">✓</span>';
+        if (it.kind === 'station' && c.c && c.c.length) extra += `<span class="inside">${c.c.length}</span>`;
+        html = tileHTML(c.i, { extra });
+      }
+      if (el._html !== html) { el.innerHTML = html; el._html = html; }
+      el.classList.toggle('sel', i === selected && !!c);
+      const p = pending[i];
+      if (p && el.firstElementChild) {
+        const t = el.firstElementChild;
+        if (p.fx !== undefined) { t.style.setProperty('--fx', p.fx); t.style.setProperty('--fy', p.fy); }
+        t.classList.add(p.cls);
+        t.addEventListener('animationend', () => t.classList.remove(p.cls), { once: true });
+      }
+      delete pending[i];
+    });
+    if (selected >= 0 && !b.cells[selected]) selected = -1;
+    renderInfo();
+    const g = S.gifts.length;
+    giftBtn.querySelector('.badge').textContent = g || '';
+    giftBtn.classList.toggle('has', g > 0);
+    if (invBtn) invBtn.querySelector('.badge').textContent = `${S.inventory.items.length}/${S.inventory.slots}`;
+    postFx.splice(0).forEach(f => f());
+  }
+
+  function cellCenter(i) {
+    const r = grid.children[i]?.getBoundingClientRect();
+    return r ? [r.left + r.width / 2, r.top + r.height / 2] : [innerWidth / 2, innerHeight / 2];
+  }
+
+  function renderInfo() {
+    const b = G.boardOf(key);
+    const c = selected >= 0 ? b.cells[selected] : null;
+    if (!c) {
+      info.innerHTML = `<div class="hint">${key === 'event' ? 'Ghép trên bảng sự kiện để tích điểm hội 🏮' : 'Chạm máy tạo ✨ • Kéo 2 món giống nhau để ghép'}</div>`;
+      return;
+    }
+    const it = ITEMS[c.i], ch = CHAIN[it.chain];
+    let desc = '';
+    if (it.kind === 'gen') desc = 'Chạm để tạo: ' + ch.produces.map(([cid]) => CHAIN[cid].name).join(', ');
+    else if (it.kind === 'chest') desc = 'Chạm để mở quà!';
+    else if (it.kind === 'station') desc = 'Chạm để xem công thức • Kéo nguyên liệu vào bếp';
+    else if (it.kind === 'dish') desc = 'Món nấu – dùng để giao đơn hoặc cho thú cưng ăn';
+    else desc = it.level < it.max ? `Ghép 2 cái → ${ITEMS[G.nextIdOf(c.i)]?.name || '?'}` : 'Cấp tối đa! ✨';
+    info.innerHTML = `
+      <button class="info-tile">${tileHTML(c.i, { badge: false })}</button>
+      <div class="info-text"><b>${esc(it.name)}</b> <small>${it.max > 1 ? `Cấp ${it.level}/${it.max}` : ''}</small><div class="desc">${esc(desc)}</div></div>
+      <div class="info-acts">
+        ${G.canSell(c.i) ? `<button class="mini sell">Bán<br>+${G.sellPrice(c.i)}🪙</button>` : ''}
+        ${key === 'main' ? '<button class="mini store">Cất<br>📦</button>' : ''}
+      </div>`;
+    info.querySelector('.info-tile').onclick = () => showChain(it.chain);
+    const sb = info.querySelector('.sell'); if (sb) sb.onclick = () => { const idx = selected; G.sell(key, idx); };
+    const st = info.querySelector('.store'); if (st) st.onclick = () => G.store(key, selected);
+  }
+
+  // ----- sự kiện từ game -----
+  G.on('spawn', (d) => {
+    if (d.key !== key) return;
+    const b = G.boardOf(key);
+    pending[d.to] = { cls: 'spawn', fx: (d.from % b.cols) - (d.to % b.cols), fy: Math.floor(d.from / b.cols) - Math.floor(d.to / b.cols) };
+  });
+  G.on('swap', (d) => {
+    if (d.key !== key) return; const b = G.boardOf(key);
+    pending[d.to] = { cls: 'slide', fx: (d.from % b.cols) - (d.to % b.cols), fy: Math.floor(d.from / b.cols) - Math.floor(d.to / b.cols) };
+  });
+  G.on('merge', (d) => {
+    if (d.key !== key) return;
+    d.at.forEach(i => { pending[i] = { cls: 'merged' }; postFx.push(() => { const [x, y] = cellCenter(i); burst(x, y, { n: d.big ? 16 : 9 }); }); });
+    selected = d.at[0];
+  });
+  G.on('fx', (d) => {
+    if (d.key !== key) return;
+    if (d.type === 'insert') pending[d.at] = { cls: 'gulp' };
+    if (d.type === 'chest') postFx.push(() => { const [x, y] = cellCenter(d.at); burst(x, y, { n: 14, chars: ['🎉', '✨', '🪙'] }); });
+  });
+  G.on('delivered', (d) => {
+    if (key !== 'main') return;
+    d.at.forEach(i => { const [x, y] = cellCenter(i); burst(x, y, { n: 8, chars: ['💖', '✨'] }); });
+  });
+  G.on('board', (d) => { if (d.key === key) render(); });
+  G.on('gifts', render); G.on('inv', render); G.on('orders', () => key === 'main' && render());
+
+  // ----- chạm & kéo -----
+  let drag = null;
+  grid.addEventListener('pointerdown', (e) => {
+    const cellEl = e.target.closest('.cell'); if (!cellEl || drag) return;
+    const i = +cellEl.dataset.i; const b = G.boardOf(key);
+    if (!b.cells[i]) { selected = -1; render(); return; }
+    drag = { i, x0: e.clientX, y0: e.clientY, started: false, id: e.pointerId, el: cellEl };
+    try { grid.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  grid.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (!drag.started) {
+      if (Math.hypot(dx, dy) < 9) return;
+      drag.started = true;
+      const b = G.boardOf(key);
+      const tile = drag.el.firstElementChild;
+      const r = tile.getBoundingClientRect();
+      drag.ghost = h(`<div class="drag-ghost" style="width:${r.width}px;height:${r.height}px;--cell:${r.width}px">${tileHTML(b.cells[drag.i].i)}</div>`);
+      drag.offX = r.width / 2; drag.offY = r.height * 0.8;
+      document.body.append(drag.ghost);
+      drag.el.classList.add('dragging');
+      selected = drag.i; renderInfo();
+      $$cells().forEach(el => el.classList.toggle('match', +el.dataset.i !== drag.i && G.canMerge(b.cells[drag.i], b.cells[+el.dataset.i])));
+    }
+    drag.ghost.style.transform = `translate(${e.clientX - drag.offX}px, ${e.clientY - drag.offY}px) scale(1.12)`;
+    const t = targetAt(e.clientX, e.clientY);
+    if (t !== drag.hover) {
+      if (drag.hover >= 0 && grid.children[drag.hover]) grid.children[drag.hover].classList.remove('hover');
+      drag.hover = t; if (t >= 0) grid.children[t].classList.add('hover');
+    }
+    if (invBtn) invBtn.classList.toggle('hover', overInv(e.clientX, e.clientY));
+  });
+  const $$cells = () => [...grid.children];
+  function targetAt(x, y, d = drag) {
+    // trừ đi phần nâng ghost lên trên ngón tay
+    const r = grid.getBoundingClientRect(); const b = G.boardOf(key);
+    const cy = y - d.offY + (d.ghost ? d.ghost.offsetHeight / 2 : 0);
+    const cw = r.width / b.cols, chh = r.height / b.rows;
+    const col = Math.floor((x - r.left) / cw), row = Math.floor((cy - r.top) / chh);
+    if (col < 0 || row < 0 || col >= b.cols || row >= b.rows) return -1;
+    return row * b.cols + col;
+  }
+  function overInv(x, y) {
+    if (!invBtn) return false; const r = invBtn.getBoundingClientRect();
+    return x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6;
+  }
+  function endDrag(e, cancel) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    if (!d.started) { if (!cancel) tap(d.i); return; }
+    d.el.classList.remove('dragging');
+    $$cells().forEach(el => el.classList.remove('match', 'hover'));
+    if (invBtn) invBtn.classList.remove('hover');
+    if (!cancel && overInv(e.clientX, e.clientY)) { d.ghost.remove(); G.store(key, d.i); return; }
+    const t = cancel ? -1 : targetAt(e.clientX, e.clientY, d);
+    if (t < 0 || t === d.i) {
+      // bay về chỗ cũ
+      const r = d.el.getBoundingClientRect();
+      d.ghost.style.transition = 'transform .18s ease-out';
+      d.ghost.style.transform = `translate(${r.left + (r.width - d.ghost.offsetWidth) / 2}px, ${r.top + (r.height - d.ghost.offsetHeight) / 2}px)`;
+      setTimeout(() => d.ghost.remove(), 190);
+      return;
+    }
+    d.ghost.remove();
+    const res = G.drop(key, d.i, t);
+    if (res === 'move' || res === 'swap') { selected = t; render(); }
+  }
+  grid.addEventListener('pointerup', (e) => endDrag(e, false));
+  grid.addEventListener('pointercancel', (e) => endDrag(e, true));
+
+  function tap(i) {
+    const b = G.boardOf(key), c = b.cells[i]; if (!c) return;
+    const it = ITEMS[c.i];
+    selected = i;
+    if (it.kind === 'gen') { G.tapGenerator(key, i); const t = grid.children[i].firstElementChild; t && t.classList.remove('press'); void t?.offsetWidth; t && t.classList.add('press'); return; }
+    if (it.kind === 'chest') { G.openChest(key, i); return; }
+    if (it.kind === 'station') { render(); openStation(key, i); return; }
+    sfx('tap');
+    const t = grid.children[i].firstElementChild; if (t) { t.classList.remove('wiggle'); void t.offsetWidth; t.classList.add('wiggle'); }
+    render();
+  }
+
+  giftBtn.onclick = () => { if (!S.gifts.length) { toast('Chưa có quà chờ. Lên cấp, hoàn thành khu và sự kiện để nhận quà!'); return; } G.popGift(key); };
+  if (invBtn) invBtn.onclick = () => openInventory();
+
+  render();
+  return { render, layout, deselect() { selected = -1; render(); } };
+}
+
+function showChain(chainId) {
+  const ch = CHAIN[chainId];
+  const html = ch.ids.map((id, k) => `${k ? '<span class="arrow">›</span>' : ''}<div class="chain-it">${tileHTML(id, { hidden: !S.discovered[id] })}<small>${S.discovered[id] ? esc(ITEMS[id].name) : '???'}</small></div>`).join('');
+  modal(`<h3>${esc(ch.name)}</h3><div class="chain-row">${html}</div>`, { cls: 'wide' });
+}
+
+Object.defineProperties(__exp, { createBoardView: { get: () => createBoardView, enumerable: true }, showChain: { get: () => showChain, enumerable: true } });
+});
+__def("screens/codex.js", function (__exp) {
+// Bách khoa công thức (sổ sưu tập) + nhật ký cốt truyện
+const { S } = __imp("state.js");
+const { ITEMS, CHAIN, LOC } = __imp("registry.js");
+const { DIALOGUES } = __imp("data/story.js");
+const { esc, tileHTML, playDialogue, modal, fmt } = __imp("ui.js");
+
+const GROUPS = [
+  ['home', '🇻🇳 Làng Gió'], ['italy', '🇮🇹 Toscana'], ['japan', '🇯🇵 Kyoto'], ['event', '🏮 Sự kiện'], ['special', '✨ Máy tạo, bếp & quà'], ['dish', '🍜 Món nấu'],
+];
+function groupOf(ch) {
+  if (ch.kind === 'dish') return 'dish';
+  if (ch.kind === 'gen' && ch.loc !== 'event') return 'special';
+  if (ch.kind === 'chest' || ch.kind === 'station') return 'special';
+  return ch.loc;
+}
+
+function createCodex(root) {
+  root.classList.add('codex');
+  let tab = 'items', group = 'home';
+  function render() {
+    const all = Object.keys(ITEMS), got = all.filter(id => S.discovered[id]).length;
+    let body = '';
+    if (tab === 'items') {
+      const chains = Object.values(CHAIN).filter(c => groupOf(c) === group);
+      body = `<div class="chips">${GROUPS.map(([g, n]) => `<button class="chip ${g === group ? 'on' : ''}" data-g="${g}">${n}</button>`).join('')}</div>` +
+        chains.map(c => {
+          const n = c.ids.filter(id => S.discovered[id]).length;
+          return `<div class="cx-chain"><div class="cx-name">${esc(c.name)} <small>${n}/${c.ids.length}</small></div>
+          <div class="cx-row">${c.ids.map(id => `<button class="cx-it" data-id="${id}">${tileHTML(id, { cls: 'sm', hidden: !S.discovered[id] })}</button>`).join('')}</div></div>`;
+        }).join('');
+    } else if (tab === 'story') {
+      const list = Object.entries(DIALOGUES).filter(([id]) => S.seen[id]);
+      body = list.length ? list.map(([id, d]) => `<button class="story-row" data-d="${id}"><span>📖</span><b>${esc(fmt(d.title))}</b>${d.chapter ? `<small>Chương ${d.chapter}</small>` : ''}</button>`).join('') : '<p class="muted">Chưa có hồi ức nào.</p>';
+    } else {
+      const s = S.stats;
+      body = `<div class="stats">
+        <div><b>${S.player.level}</b><small>Cấp</small></div><div><b>${s.merges}</b><small>Lần ghép</small></div>
+        <div><b>${s.orders}</b><small>Đơn đã giao</small></div><div><b>${s.cooked}</b><small>Món đã nấu</small></div>
+        <div><b>${s.spawned}</b><small>Lần bấm máy</small></div><div><b>${got}</b><small>Vật phẩm khám phá</small></div></div>`;
+    }
+    root.innerHTML = `<h2>📖 Bách khoa công thức</h2>
+      <div class="progress-line"><div class="bar"><i style="width:${got / all.length * 100}%"></i></div><small>${got}/${all.length} vật phẩm</small></div>
+      <div class="tabs"><button class="tab ${tab === 'items' ? 'on' : ''}" data-t="items">Vật phẩm</button><button class="tab ${tab === 'story' ? 'on' : ''}" data-t="story">Cốt truyện</button><button class="tab ${tab === 'stats' ? 'on' : ''}" data-t="stats">Thống kê</button></div>
+      <div class="cx-body">${body}</div>`;
+    root.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+    root.querySelectorAll('.chip').forEach(b => b.onclick = () => { group = b.dataset.g; render(); });
+    root.querySelectorAll('.story-row').forEach(b => b.onclick = () => playDialogue(b.dataset.d, { force: true }));
+    root.querySelectorAll('.cx-it').forEach(b => b.onclick = () => {
+      const it = ITEMS[b.dataset.id]; const known = S.discovered[it.id];
+      modal(`<div class="center">${tileHTML(it.id, { cls: 'big', hidden: !known })}<h3>${known ? esc(it.name) : '???'}</h3><p class="muted">${esc(CHAIN[it.chain].name)}${it.max > 1 ? ` • Cấp ${it.level}/${it.max}` : ''}</p>${known ? '' : '<p>Hãy ghép để khám phá!</p>'}</div>`);
+    });
+  }
+  return { render, onShow: render };
+}
+
+Object.defineProperties(__exp, { createCodex: { get: () => createCodex, enumerable: true } });
+});
+__def("screens/event.js", function (__exp) {
+// Sự kiện: bảng ghép riêng + thanh mốc phần thưởng
+const { S, save } = __imp("state.js");
+const { ITEMS } = __imp("registry.js");
+const { PET } = __imp("data/events.js");
+const G = __imp("game.js");
+const { $, esc, playDialogue, confetti, confirmBox } = __imp("ui.js");
+const { createBoardView } = __imp("screens/board.js");
+
+function rewardIcon(r) {
+  const p = [];
+  if (r.coins) p.push(`🪙${r.coins}`); if (r.stars) p.push(`⭐${r.stars}`);
+  if (r.gift) p.push(r.gift.map(id => ITEMS[id].e).join(''));
+  if (r.hat) p.push(PET.hats[r.hat].e || '🎩');
+  return p.join(' ');
+}
+
+function createEvent(root) {
+  root.classList.add('event-screen');
+  root.innerHTML = `<div class="ev-head"></div><div class="ev-track"></div><div class="ev-board"></div>`;
+  const head = $('.ev-head', root), track = $('.ev-track', root);
+  let view = null;
+  function renderHead() {
+    const ev = G.eventData(), pts = S.event.points, ms = ev.milestones;
+    const allDone = S.event.claimed.length === ms.length;
+    const next = ms.find(m => m.pts > pts);
+    head.innerHTML = `<div class="ev-title">${ev.icon} ${esc(ev.name)} <small>${S.event.round > 1 ? `• vòng ${S.event.round}` : ''}</small></div>
+      <div class="ev-pts"><b>${pts}</b> điểm hội ${next ? `<small>• mốc tiếp: ${next.pts}</small>` : '<small>• đã qua mọi mốc!</small>'}</div>
+      ${allDone ? '<button class="btn sm again">Chơi lại vòng mới 🔁</button>' : ''}`;
+    const top = ms[ms.length - 1].pts;
+    track.innerHTML = `<div class="track-line"><i style="width:${Math.min(100, pts / top * 100)}%"></i></div>
+      <div class="ms-row">${ms.map((m, k) => {
+        const reached = pts >= m.pts, claimed = S.event.claimed.includes(k);
+        return `<button class="ms ${reached ? 'reached' : ''} ${claimed ? 'claimed' : ''}" data-k="${k}" ${reached && !claimed ? '' : 'disabled'}>
+          <span class="ms-r">${claimed ? '✅' : rewardIcon(m.reward)}</span><small>${m.pts}</small></button>`; }).join('')}</div>`;
+    track.querySelectorAll('.ms:not([disabled])').forEach(b => b.onclick = () => { G.claimMilestone(+b.dataset.k); if (S.event.claimed.length === ms.length) confetti(); renderHead(); });
+    const again = head.querySelector('.again');
+    if (again) again.onclick = async () => { if (await confirmBox('Bắt đầu vòng sự kiện mới? Bảng sự kiện sẽ làm lại từ đầu (quà đã nhận vẫn giữ).', 'Chơi lại')) { G.restartEvent(); renderHead(); } };
+  }
+  G.on('eventPts', renderHead); G.on('event', renderHead);
+  function onShow() {
+    if (!view) view = createBoardView($('.ev-board', root), 'event');
+    if (!S.event.seen) { S.event.seen = true; save(); playDialogue(G.eventData().intro); }
+    renderHead(); view.render(); view.layout();
+  }
+  return { onShow, render: () => { renderHead(); view && view.render(); } };
+}
+
+Object.defineProperties(__exp, { createEvent: { get: () => createEvent, enumerable: true } });
+});
+__def("screens/inventory.js", function (__exp) {
+// Kho chứa: cất đồ khi bảng đầy, lấy ra, mở rộng kho bằng xu
+const { S } = __imp("state.js");
+const G = __imp("game.js");
+const { modal, tileHTML } = __imp("ui.js");
+
+function openInventory() {
+  const m = modal('<h3>📦 Kho chứa</h3><p class="muted">Kéo món vào nút 📦 hoặc bấm "Cất" để cất. Chạm món trong kho để lấy ra bảng.</p><div class="inv-grid"></div><button class="btn buy"></button>', { cls: 'wide' });
+  const grid = m.querySelector('.inv-grid'), buy = m.querySelector('.buy');
+  function render() {
+    let html = '';
+    for (let i = 0; i < S.inventory.slots; i++) {
+      const id = S.inventory.items[i];
+      html += `<button class="slot" data-i="${i}">${id ? tileHTML(id) : ''}</button>`;
+    }
+    grid.innerHTML = html;
+    buy.textContent = S.inventory.slots >= 40 ? 'Kho đã tối đa' : `➕ Mở thêm 1 ô (${G.slotPrice()} 🪙)`;
+    grid.querySelectorAll('.slot').forEach(b => b.onclick = () => { if (S.inventory.items[+b.dataset.i]) { G.takeOut(+b.dataset.i); render(); } });
+  }
+  buy.onclick = () => { G.buySlot(); render(); };
+  render();
+}
+
+Object.defineProperties(__exp, { openInventory: { get: () => openInventory, enumerable: true } });
+});
+__def("screens/map.js", function (__exp) {
+// Bản đồ thế giới
+const { S } = __imp("state.js");
+const { LOCATIONS, LOC } = __imp("registry.js");
+const G = __imp("game.js");
+const { esc, playDialogue, toast } = __imp("ui.js");
+const { sfx } = __imp("audio.js");
+
+function createMap(root) {
+  root.classList.add('map-screen');
+  function render() {
+    const pins = LOCATIONS.map(L => {
+      const st = S.locs[L.id];
+      const state = L.comingSoon ? 'soon' : !G.locUnlocked(L.id) ? 'locked' : S.current === L.id ? 'here' : st?.done ? 'done' : 'open';
+      return { L, st, state };
+    });
+    root.innerHTML = `
+      <h2>🗺️ Bản đồ của bà</h2>
+      <div class="world">
+        <svg class="land" viewBox="0 0 100 70" preserveAspectRatio="none">
+          <path d="M5 20 Q12 8 26 12 Q34 18 30 30 Q26 44 18 52 Q10 50 8 40 Q2 30 5 20Z"/>
+          <path d="M36 14 Q46 6 58 10 Q62 18 56 24 Q60 34 52 44 Q44 40 42 30 Q34 24 36 14Z"/>
+          <path d="M62 14 Q76 6 92 14 Q98 24 90 34 Q82 44 74 56 Q66 52 66 40 Q60 28 62 14Z"/>
+        </svg>
+        <svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pins.map(p => p.L.mapPos.join(',')).join(' ')}"/></svg>
+        ${pins.map(p => `<button class="pin ${p.state}" data-id="${p.L.id}" style="left:${p.L.mapPos[0]}%;top:${p.L.mapPos[1]}%"><span>${p.L.flag}</span>${p.state === 'here' ? '<i>📍</i>' : ''}</button>`).join('')}
+      </div>
+      <div class="loc-list">${pins.map(p => `
+        <div class="loc-card ${p.state}" data-id="${p.L.id}">
+          <div class="flag">${p.L.flag}</div>
+          <div class="lc-text"><b>${esc(p.L.name)}</b> <small>${esc(p.L.country)}</small><div class="muted">${esc(p.L.desc)}</div>
+            <small>${p.state === 'soon' ? '⏳ Sắp ra mắt' : p.state === 'locked' ? `🔒 Hoàn thành ${esc(LOC[p.L.requires].name)} để mở` : p.state === 'here' ? '📍 Bạn đang ở đây' : p.state === 'done' ? '✅ Đã hoàn thành' : '✈️ Có thể đến'}
+            ${p.st ? ` • Khu ${Math.min(p.st.zone + 1, p.L.zones.length)}/${p.L.zones.length}` : ''}</small></div>
+          ${p.state === 'open' || p.state === 'done' ? '<button class="btn sm go">Đi</button>' : ''}
+        </div>`).join('')}</div>`;
+    root.querySelectorAll('.loc-card .go, .pin.open, .pin.done').forEach(b => b.onclick = () => {
+      const id = b.dataset.id || b.closest('.loc-card').dataset.id;
+      sfx('levelup'); G.travel(id); toast(`Đã đến ${LOC[id].name} ${LOC[id].flag}`, 'good'); window.__go('board');
+    });
+    root.querySelectorAll('.pin.locked, .pin.soon').forEach(b => b.onclick = () => toast(LOC[b.dataset.id].comingSoon ? 'Địa điểm này sắp ra mắt!' : 'Chưa mở khóa'));
+  }
+  function onShow() { if (!S.mapSeen) { S.mapSeen = true; playDialogue('mapIntro'); } render(); }
+  return { render, onShow };
+}
+
+Object.defineProperties(__exp, { createMap: { get: () => createMap, enumerable: true } });
+});
+__def("screens/orders.js", function (__exp) {
+// Thanh đơn hàng phía trên bảng
+const { S } = __imp("state.js");
+const G = __imp("game.js");
+const { tileHTML, esc, flyTo, $, h } = __imp("ui.js");
+const { sfx } = __imp("audio.js");
+
+function createOrders(root) {
+  root.classList.add('orders');
+  function render() {
+    const st = G.curLoc(); const counts = G.boardCounts('main');
+    const sorted = [...st.orders].sort((a, b) => G.orderReady(b, counts) - G.orderReady(a, counts));
+    root.innerHTML = sorted.map(o => {
+      const ready = G.orderReady(o, counts);
+      return `<div class="order ${ready ? 'ready' : ''}" data-id="${o.id}">
+        <div class="o-who"><span class="o-ava">${o.who[0]}</span><small>${esc(o.who[1])}</small></div>
+        <div class="o-needs">${o.needs.map(id => `<div class="o-need ${counts[id] ? 'have' : ''}">${tileHTML(id, { cls: 'sm', hidden: !S.discovered[id] })}${counts[id] ? '<i>✓</i>' : ''}</div>`).join('')}</div>
+        <div class="o-foot">
+          <span class="o-rew">🪙${o.reward.coins} ⭐${o.reward.stars}</span>
+          ${ready ? '<button class="btn sm go">Giao</button>' : '<button class="skip" title="Đổi đơn khác">↻</button>'}
+        </div>
+      </div>`;
+    }).join('');
+    root.querySelectorAll('.order').forEach(card => {
+      const id = +card.dataset.id;
+      const go = card.querySelector('.go');
+      if (go) go.onclick = () => {
+        card.classList.add('leaving');
+        flyTo(card, $('#hud-coins'), '🪙', 5); flyTo(card, $('#hud-stars'), '⭐', 3);
+        setTimeout(() => G.deliver(id), 260);
+      };
+      const sk = card.querySelector('.skip');
+      if (sk) sk.onclick = () => { sfx('page'); G.skipOrder(id); };
+      card.querySelectorAll('.o-need').forEach((n, k) => n.onclick = () => {
+        // chạm vào món cần → hiện tên
+        const o = st.orders.find(x => x.id === id); const iid = o.needs[k];
+        Promise.resolve(__imp("screens/board.js")).then(m => m.showChain(iid.split(':')[0]));
+      });
+    });
+  }
+  G.on('orders', render); G.on('board', (d) => d.key === 'main' && render()); G.on('travel', render);
+  render();
+  return { render };
+}
+
+Object.defineProperties(__exp, { createOrders: { get: () => createOrders, enumerable: true } });
+});
+__def("screens/pet.js", function (__exp) {
+// Góc thú cưng: vuốt ve, chơi, cho ăn bằng món trên bảng
+const { S, save } = __imp("state.js");
+const { ITEMS } = __imp("registry.js");
+const { PET } = __imp("data/events.js");
+const G = __imp("game.js");
+const { $, h, esc, modal, tileHTML, petSVG, burst, confetti, playDialogue, toast } = __imp("ui.js");
+const { sfx, buzz } = __imp("audio.js");
+
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+function createPet(root) {
+  root.classList.add('pet-screen');
+  let mood = 'idle', moodTimer = null, say = '';
+  function setMood(m, ms = 1200) {
+    mood = m; drawPet(); clearTimeout(moodTimer);
+    if (m !== 'idle') moodTimer = setTimeout(() => { mood = 'idle'; drawPet(); }, ms);
+  }
+  function render() {
+    const p = S.pet, need = PET.levelNeed(p.level);
+    root.innerHTML = `
+      <div class="pet-head"><h2>${esc(PET.name)} <small>• ${PET.species}</small></h2>
+        <div class="pet-lv">Thân thiết cấp ${p.level}</div>
+        <div class="bar pink"><i style="width:${Math.min(100, p.aff / need * 100)}%"></i></div><small class="muted">${p.aff}/${need} 💗 • Lên cấp để nhận quà & mũ mới</small>
+      </div>
+      <div class="pet-stage"><div class="bubble ${say ? 'on' : ''}">${esc(say)}</div><div class="pet-holder"></div><div class="pet-bed"></div></div>
+      <p class="muted center">Vuốt qua lại để vuốt ve • Chạm để chơi</p>
+      <div class="row gap center">
+        <button class="btn feed">🍖 Cho ăn</button>
+        <button class="btn ghost hat">🎀 Đổi mũ</button>
+      </div>
+      <div class="pet-stats muted center">Đã cho ăn ${p.fed} lần • Được vuốt ve ${p.strokes} lần</div>`;
+    drawPet();
+    $('.feed', root).onclick = openFeed;
+    $('.hat', root).onclick = openHats;
+    bindStroke($('.pet-stage', root));
+  }
+  function drawPet() { const hd = $('.pet-holder', root); if (hd) hd.innerHTML = petSVG({ mood, hat: S.pet.hat, size: Math.min(240, innerWidth * 0.6) }); }
+  function speak(t) { say = t; const b = $('.bubble', root); if (b) { b.textContent = t; b.classList.add('on'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('on'), 1800); } }
+  function refreshBars() { const p = S.pet, need = PET.levelNeed(p.level); const bar = $('.pet-head .bar i', root); if (bar) bar.style.width = Math.min(100, p.aff / need * 100) + '%'; const sm = $('.pet-head small.muted', root); if (sm) sm.textContent = `${p.aff}/${need} 💗 • Lên cấp để nhận quà & mũ mới`; }
+
+  function bindStroke(stage) {
+    let last = null, acc = 0, moved = 0, downAt = 0;
+    stage.onpointerdown = (e) => { last = [e.clientX, e.clientY]; acc = 0; moved = 0; downAt = Date.now(); try { stage.setPointerCapture(e.pointerId); } catch (_) {} };
+    stage.onpointermove = (e) => {
+      if (!last) return;
+      const d = Math.hypot(e.clientX - last[0], e.clientY - last[1]); last = [e.clientX, e.clientY];
+      acc += d; moved += d;
+      if (acc > 110) {
+        acc = 0; sfx('heart'); buzz(6);
+        burst(e.clientX, e.clientY, { n: 3, chars: ['💗', '💕', '💖'], spread: 50 });
+        if (mood !== 'happy') setMood('happy', 1400); else { clearTimeout(moodTimer); moodTimer = setTimeout(() => setMood('idle'), 1400); }
+        if (Math.random() < 0.25) speak(pick(PET.lines.pet));
+        G.petStroke(); refreshBars();
+      }
+    };
+    stage.onpointerup = (e) => {
+      if (last && moved < 10 && Date.now() - downAt < 400) {
+        const holder = $('.pet-holder', root); holder.classList.remove('jump'); void holder.offsetWidth; holder.classList.add('jump');
+        sfx('woof'); buzz(10); speak(pick(PET.lines.tap)); setMood('happy', 900);
+      }
+      last = null;
+    };
+    stage.onpointercancel = () => { last = null; };
+  }
+
+  function openFeed() {
+    const b = G.boardOf('main');
+    const foods = b.cells.map((c, i) => ({ c, i })).filter(x => x.c && ['item', 'dish'].includes(ITEMS[x.c.i].kind));
+    foods.sort((a, b2) => ITEMS[b2.c.i].level - ITEMS[a.c.i].level);
+    const m = modal(`<h3>🍖 Cho ${esc(PET.name)} ăn</h3><p class="muted">Chọn món trên bảng ghép (${esc(G.curLocData().name)}). Món khoái khẩu & món nấu được x2 thân thiết!</p>
+      <div class="inv-grid">${foods.length ? foods.map(f => `<button class="slot" data-i="${f.i}">${tileHTML(f.c.i, { extra: PET.favorite.includes(ITEMS[f.c.i].chain) || ITEMS[f.c.i].kind === 'dish' ? '<span class="fav">💗</span>' : '' })}</button>`).join('') : '<p class="muted">Bảng chưa có món nào. Ra bảng ghép tạo vài món nhé!</p>'}</div>`, { cls: 'wide' });
+    m.querySelectorAll('.slot').forEach(s => s.onclick = () => {
+      m.close();
+      const r = G.petFeed(+s.dataset.i); if (!r) return;
+      setMood('eat', 1500); sfx('cook'); buzz(15);
+      const holder = $('.pet-holder', root); const rr = holder.getBoundingClientRect();
+      const food = h(`<span class="food-drop">${r.item.e}</span>`); food.style.left = rr.left + rr.width / 2 + 'px'; food.style.top = rr.top + 'px'; $('#fx').append(food); setTimeout(() => food.remove(), 900);
+      setTimeout(() => { speak(pick(r.fav ? PET.lines.fav : PET.lines.eat)); burst(rr.left + rr.width / 2, rr.top + rr.height / 2, { n: r.fav ? 12 : 6, chars: ['💗', '✨', '😋'] }); sfx('heart'); }, 600);
+      setTimeout(() => render(), 1600);
+    });
+  }
+  function openHats() {
+    const m = modal(`<h3>🎀 Tủ mũ của ${esc(PET.name)}</h3><div class="styles">${Object.entries(PET.hats).map(([k, v]) => {
+      const own = S.pet.hats.includes(k);
+      return `<button class="style-opt ${S.pet.hat === k ? 'on' : ''}" data-k="${k}" ${own ? '' : 'disabled'}><span class="sw">${own ? (k === 'chef' ? '👨‍🍳' : v.e || '🚫') : '🔒'}</span>${esc(v.name)}</button>`; }).join('')}</div>
+      <p class="muted">Nhận mũ mới khi lên cấp thân thiết hoặc từ sự kiện.</p>`);
+    m.querySelectorAll('.style-opt:not([disabled])').forEach(b => b.onclick = () => { S.pet.hat = b.dataset.k; save(); m.close(); sfx('pop'); setMood('happy'); render(); });
+  }
+
+  G.on('petLevel', (d) => { confetti(); sfx('levelup'); toast(`${PET.name} lên cấp thân thiết ${d.level}! 💗`, 'good'); });
+  function onShow() { if (!S.pet.seen) { S.pet.seen = true; save(); playDialogue('petIntro'); } render(); }
+  return { render, onShow };
+}
+
+Object.defineProperties(__exp, { createPet: { get: () => createPet, enumerable: true } });
+});
+__def("screens/restaurant.js", function (__exp) {
+// Màn hình nhà hàng: cảnh vẽ bằng CSS/emoji + nhiệm vụ trang trí bằng sao
+const { S } = __imp("state.js");
+const { LOC } = __imp("registry.js");
+const G = __imp("game.js");
+const { $, h, esc, modal, burst, confetti, playDialogue, toast } = __imp("ui.js");
+const { sfx } = __imp("audio.js");
+
+const FLOORS = {
+  dust: 'repeating-linear-gradient(90deg,#B7A58F 0 14%,#AE9B85 14% 15%), #B7A58F',
+  grass: 'radial-gradient(circle at 20% 30%,#9ED67A 0 6%,transparent 7%),radial-gradient(circle at 70% 60%,#8CCB6A 0 5%,transparent 6%),linear-gradient(#A8DC86,#86C463)',
+  wood: 'repeating-linear-gradient(90deg,#D9A577 0 12%,#C99266 12% 12.6%,#DDAB7E 12.6% 25%,#C99266 25% 25.6%)',
+  checker: 'repeating-conic-gradient(#FFF6E8 0 25%,#F2B8A2 0 50%) 0 0/16% 34%',
+  tile: 'radial-gradient(circle,#7FB8D8 0 18%,transparent 19%) 0 0/12.5% 28%,radial-gradient(circle,#F6C66B 0 8%,transparent 9%) 0 0/12.5% 28%,#FBF1E0',
+  stone: 'radial-gradient(ellipse at 30% 40%,#D9D4CC 0 30%,transparent 32%) 0 0/18% 36%,radial-gradient(ellipse at 70% 70%,#CFC8BD 0 28%,transparent 30%) 0 0/18% 36%,#BDB4A7',
+  terracotta: 'repeating-conic-gradient(#E39A6B 0 25%,#D88A5B 0 50%) 0 0/14% 30%',
+  tatami: 'repeating-linear-gradient(90deg,#D8D29A 0 1.2%,#CFC98E 1.2% 2.4%), linear-gradient(90deg,#3F5A3A 0 1%,transparent 1% 49%,#3F5A3A 49% 50%,transparent 50% 99%,#3F5A3A 99%)',
+  path: 'radial-gradient(ellipse at 50% 50%,#E9DCC6 0 22%,transparent 23%) 0 0/20% 40%,linear-gradient(#A8DC86,#8CCB6A)',
+  sand: 'repeating-radial-gradient(ellipse at 50% 120%,#EFE3C8 0 3%,#E4D5B4 3% 4%)',
+};
+function wallBg(w) {
+  if (w === 'sky') return 'linear-gradient(#9FD8FF,#DDF2FF 80%,#F2FAFF)';
+  if (w === 'night') return 'linear-gradient(#1E2752,#3F4E8C)';
+  return `repeating-linear-gradient(90deg, ${w} 0 10%, color-mix(in srgb, ${w} 92%, #000) 10% 10.4%)`;
+}
+
+function sceneState(locId, z) {
+  const L = LOC[locId], zone = L.zones[z], st = S.locs[locId];
+  let wall = zone.wall, floor = zone.floor;
+  const removed = new Set(); const objs = [];
+  for (const t of zone.tasks) {
+    if (st.tasks[t.id] === undefined) continue;
+    const style = t.styles ? t.styles[st.tasks[t.id]] || t.styles[0] : null;
+    (t.remove || []).forEach(id => removed.add(id));
+    if (t.wall) wall = style?.wall || t.wall;
+    if (t.floor) floor = style?.floor || t.floor;
+    (t.add || []).forEach(o => objs.push({ ...o, e: style?.e || o.e, c: style?.c || o.c, task: t.id, styled: !!t.styles }));
+  }
+  zone.clutter.forEach(o => { if (!removed.has(o.id)) objs.push({ ...o, clutter: true }); });
+  return { wall, floor, objs };
+}
+
+function shapeHTML(o) {
+  switch (o.shape) {
+    case 'table': return '<i class="top"></i><i class="leg"></i>';
+    case 'counter': return '<i class="top"></i><i class="body"></i>';
+    case 'window': return '<i class="glass"></i><i class="cur l"></i><i class="cur r"></i>';
+    case 'shelf': return '<i class="pl a"></i><i class="pl b"></i>';
+    case 'stove': return '<i class="chim"></i><i class="box"></i><i class="door"></i>';
+    case 'pond': return '<i class="in"></i>';
+    case 'lights': return '<i class="wire"></i>' + Array.from({ length: 11 }, (_, k) => `<b style="left:${k * 9 + 4}%;background:${['#FFD36E', '#FF8FA3', '#8EE3C8', '#9FC4FF'][k % 4]}"></b>`).join('');
+    case 'awning': return '<i class="stripes"></i>';
+    case 'fence': return '<i class="pickets"></i><i class="rail"></i>';
+    case 'bench': return '<i class="seat"></i><i class="legs"></i>';
+    case 'lantern': return '<i class="str"></i><i class="cap t"></i><i class="ball"></i><i class="cap b"></i>';
+    default: return '';
+  }
+}
+
+function sceneHTML(locId, z, fresh = new Set()) {
+  const { wall, floor, objs } = sceneState(locId, z);
+  objs.sort((a, b) => a.y - b.y);
+  return `<div class="scene">
+    <div class="wall" style="background:${wallBg(wall)}"></div>
+    <div class="floor" style="background:${FLOORS[floor] || FLOORS.dust}"></div>
+    ${objs.map(o => {
+      const pos = `left:${o.x}%;top:${o.y}%;z-index:${Math.round(o.y)};`;
+      const cls = `obj ${o.clutter ? 'clutter' : ''} ${o.styled ? 'styled' : ''} ${fresh.has(o.task) ? 'appear' : ''}`;
+      const data = o.task ? `data-task="${o.task}"` : '';
+      if (o.shape) return `<div class="${cls} shape ${o.shape}" ${data} style="${pos}width:${o.w}cqw;height:${o.h}cqw;--c:${o.c}">${shapeHTML(o)}</div>`;
+      return `<div class="${cls}" ${data} style="${pos}font-size:${o.s * 2.5}cqw">${o.e}${o.label ? `<span class="label">${esc(o.label)}</span>` : ''}</div>`;
+    }).join('')}
+  </div>`;
+}
+
+function createRestaurant(root) {
+  root.classList.add('restaurant');
+  let viewZone = null;
+  const fresh = new Set();
+
+  function render() {
+    const locId = S.current, L = LOC[locId], st = S.locs[locId];
+    if (viewZone === null || viewZone > st.zone) viewZone = st.zone;
+    const zone = L.zones[viewZone];
+    const done = zone.tasks.filter(t => G.isTaskDone(locId, t.id)).length;
+    const avail = zone.tasks.filter(t => G.taskAvailable(locId, t));
+    const locked = zone.tasks.filter(t => !G.isTaskDone(locId, t.id) && !G.taskAvailable(locId, t));
+    root.innerHTML = `
+      <div class="r-head"><h2>${L.flag} ${esc(L.restaurant)}</h2>
+        <div class="zone-tabs">${L.zones.map((zz, k) => `<button class="ztab ${k === viewZone ? 'on' : ''}" data-z="${k}" ${k > st.zone ? 'disabled' : ''}>${k > st.zone ? '🔒 ' : (k < st.zone || st.done ? '✓ ' : '')}${esc(zz.name)}</button>`).join('')}</div>
+      </div>
+      <div class="scene-box">${sceneHTML(locId, viewZone, fresh)}</div>
+      <div class="r-progress"><div class="bar"><i style="width:${done / zone.tasks.length * 100}%"></i></div><span>${done}/${zone.tasks.length}</span></div>
+      ${st.done ? `<div class="banner">🎉 Đã hoàn thành ${esc(L.restaurant)}! <button class="btn sm to-map">Mở bản đồ 🗺️</button></div>` : ''}
+      <div class="tasks">
+        ${avail.map(t => `<div class="task"><span class="t-ico">${taskIcon(t)}</span><span class="t-name">${esc(t.name)}${t.styles ? ' <small>🎨 chọn kiểu</small>' : ''}</span>
+          <button class="btn sm do ${S.player.stars >= t.stars ? '' : 'poor'}" data-t="${t.id}">⭐ ${t.stars}</button></div>`).join('')}
+        ${locked.length ? `<div class="task locked"><span class="t-ico">🔒</span><span class="t-name">${locked.length} việc khác (làm việc trước để mở)</span></div>` : ''}
+        ${!avail.length && !locked.length ? '<div class="muted center">Khu này đã hoàn thiện! Chạm vào đồ có 🎨 để đổi kiểu.</div>' : ''}
+      </div>`;
+    fresh.clear();
+    root.querySelectorAll('.ztab').forEach(b => b.onclick = () => { viewZone = +b.dataset.z; sfx('tap'); render(); });
+    root.querySelectorAll('.do').forEach(b => b.onclick = () => startTask(b.dataset.t));
+    root.querySelectorAll('.obj.styled').forEach(o => o.onclick = () => pickStyle(o.dataset.task, true));
+    const tm = root.querySelector('.to-map'); if (tm) tm.onclick = () => window.__go('map');
+  }
+  function taskIcon(t) {
+    if (t.add && t.add[0]) return t.add[0].e || (t.styles && t.styles[0].e) || '🔨';
+    if (t.wall) return '🖌️'; if (t.floor) return '🧱'; return '🧹';
+  }
+  function findTask(tid) { for (const z of LOC[S.current].zones) { const t = z.tasks.find(x => x.id === tid); if (t) return t; } }
+
+  function startTask(tid) {
+    const t = findTask(tid);
+    if (S.player.stars < t.stars) { sfx('error'); toast(`Cần ${t.stars} ⭐ – giao thêm đơn hàng ở bảng ghép nhé!`, 'warn'); return; }
+    if (t.styles) pickStyle(tid, false); else complete(tid, 0);
+  }
+  function complete(tid, style) {
+    const locId = S.current;
+    const t = findTask(tid);
+    // hiệu ứng "phụt" ở đồ bừa bộn bị dọn
+    const sc = root.querySelector('.scene').getBoundingClientRect();
+    const zone = LOC[locId].zones[viewZone];
+    (t.remove || []).forEach(id => { const o = zone.clutter.find(c => c.id === id); if (o) burst(sc.left + sc.width * o.x / 100, sc.top + sc.height * o.y / 100 - 10, { n: 8, chars: ['💨', '✨'] }); });
+    if (G.doTask(locId, tid, style)) {
+      fresh.add(tid);
+      (t.add || []).forEach(o => burst(sc.left + sc.width * o.x / 100, sc.top + sc.height * o.y / 100 - 20, { n: 10 }));
+      render();
+    }
+  }
+  function pickStyle(tid, change) {
+    const t = findTask(tid); const cur = S.locs[S.current].tasks[tid] ?? 0;
+    const m = modal(`<h3>🎨 ${esc(t.name)}</h3><p class="muted">${change ? 'Đổi kiểu miễn phí bất cứ lúc nào.' : `Chọn kiểu bạn thích (⭐ ${t.stars})`}</p>
+      <div class="styles">${t.styles.map((s, k) => `<button class="style-opt ${change && k === cur ? 'on' : ''}" data-k="${k}">
+        <span class="sw" style="${s.wall ? `background:${wallBg(s.wall)}` : s.floor ? `background:${FLOORS[s.floor]}` : s.c ? `background:${s.c}` : ''}">${s.e || ''}</span>${esc(s.name)}</button>`).join('')}</div>`);
+    m.querySelectorAll('.style-opt').forEach(b => b.onclick = () => {
+      const k = +b.dataset.k; m.close();
+      if (change) { G.setStyle(S.current, tid, k); sfx('build'); fresh.add(tid); render(); }
+      else complete(tid, k);
+    });
+  }
+
+  function onShow() {
+    const st = S.locs[S.current], zone = LOC[S.current].zones[st.zone];
+    viewZone = st.zone;
+    if (zone.startDialogue && !st.seenStart[zone.id]) { st.seenStart[zone.id] = 1; playDialogue(zone.startDialogue); }
+    render();
+  }
+  G.on('hud', () => root.offsetParent && render());
+  G.on('zoneDone', (d) => {
+    confetti(); sfx('levelup');
+    const st = S.locs[d.locId];
+    setTimeout(() => { viewZone = st.zone; const nz = LOC[d.locId].zones[st.zone];
+      if (!st.done && nz.startDialogue && !st.seenStart[nz.id]) { st.seenStart[nz.id] = 1; playDialogue(nz.startDialogue); }
+      render(); }, 900);
+  });
+  G.on('travel', () => { viewZone = null; });
+  return { render, onShow };
+}
+
+Object.defineProperties(__exp, { sceneHTML: { get: () => sceneHTML, enumerable: true }, createRestaurant: { get: () => createRestaurant, enumerable: true } });
+});
+__def("screens/settings.js", function (__exp) {
+// Cài đặt: âm thanh, nhạc, rung, ghép 5, chơi lại, xuất/nhập save
+const { S, save, resetAll, exportSave, importSave } = __imp("state.js");
+const { modal, confirmBox, toast } = __imp("ui.js");
+const { startMusic, stopMusic, sfx } = __imp("audio.js");
+
+function openSettings() {
+  const row = (k, label, desc) => `<label class="set-row"><span><b>${label}</b><small>${desc}</small></span><input type="checkbox" data-k="${k}" ${S.settings[k] ? 'checked' : ''}><i class="sw"></i></label>`;
+  const m = modal(`<h3>⚙️ Cài đặt</h3>
+    ${row('sound', '🔊 Âm thanh', 'Tiếng ghép, giao đơn…')}
+    ${row('music', '🎵 Nhạc nền', 'Giai điệu nhẹ nhàng')}
+    ${row('vibrate', '📳 Rung', 'Rung nhẹ khi ghép (iPhone iOS 18+ / Android)')}
+    ${row('merge5', '✋ Ghép 5 ra 2', 'Kéo 1 món vào nhóm 4 món giống nhau liền kề → 2 món cấp cao')}
+    <div class="set-btns">
+      <button class="btn ghost exp">💾 Xuất file save</button>
+      <label class="btn ghost imp">📂 Nhập file save<input type="file" accept=".json,application/json" hidden></label>
+      <button class="btn danger reset">🗑️ Chơi lại từ đầu</button>
+    </div>
+    <p class="muted center">Quán Mây • Năng lượng vô hạn • Không quảng cáo<br>Tiến trình tự lưu trên máy này.</p>`);
+  m.querySelectorAll('input[data-k]').forEach(inp => inp.onchange = () => {
+    S.settings[inp.dataset.k] = inp.checked; save(); sfx('tap');
+    if (inp.dataset.k === 'music') inp.checked ? startMusic() : stopMusic();
+  });
+  m.querySelector('.exp').onclick = () => {
+    const blob = new Blob([exportSave()], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `quan-may-save-${new Date().toISOString().slice(0, 10)}.json`; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Đã xuất file save 💾', 'good');
+  };
+  m.querySelector('.imp input').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { importSave(await f.text()); toast('Đã nhập save! Đang tải lại…', 'good'); setTimeout(() => location.reload(), 700); }
+    catch (err) { toast('File không hợp lệ: ' + err.message, 'warn'); }
+  };
+  m.querySelector('.reset').onclick = async () => {
+    if (await confirmBox('Xóa toàn bộ tiến trình và chơi lại từ đầu? Không thể hoàn tác (trừ khi bạn đã xuất file save).', 'Xóa & chơi lại')) {
+      resetAll(); location.reload();
+    }
+  };
+}
+
+Object.defineProperties(__exp, { openSettings: { get: () => openSettings, enumerable: true } });
+});
+__def("screens/station.js", function (__exp) {
+// Bếp nấu: xem công thức, nguyên liệu bên trong, bấm Nấu (vài giây animation)
+const { S } = __imp("state.js");
+const { ITEMS, RECIPES } = __imp("registry.js");
+const G = __imp("game.js");
+const { modal, tileHTML, esc } = __imp("ui.js");
+const { sfx } = __imp("audio.js");
+
+function openStation(key, idx) {
+  const m = modal('<div class="station"></div>', { cls: 'wide' });
+  const box = m.querySelector('.station');
+  let cooking = false;
+  function render() {
+    const cell = G.boardOf(key).cells[idx];
+    if (!cell || ITEMS[cell.i].kind !== 'station') { m.close(); return; }
+    const st = ITEMS[cell.i];
+    const rs = G.stationRecipes(cell.i);
+    const locked = RECIPES.filter(r => r.loc === S.current && r.station > st.level);
+    const inside = cell.c || [];
+    box.innerHTML = `
+      <h3>${st.e} ${esc(st.name)} <small>cấp ${st.level}/${st.max}</small></h3>
+      <div class="inside-row">${inside.length ? inside.map(id => tileHTML(id, { cls: 'sm' })).join('') : '<span class="muted">Bếp trống – kéo nguyên liệu từ bảng vào bếp nhé!</span>'}
+        ${inside.length ? '<button class="mini eject">Lấy ra</button>' : ''}</div>
+      <div class="recipes">${rs.map(r => {
+        const ok = G.canCook(cell, r);
+        return `<div class="recipe ${ok ? 'ok' : ''}">
+          <div class="r-out">${tileHTML('dish_' + r.id + ':1', { badge: false, hidden: !S.discovered['dish_' + r.id + ':1'] })}<b>${esc(r.name)}</b></div>
+          <div class="r-needs">${r.needs.map(id => `<div class="need-it ${inside.includes(id) ? 'have' : ''}">${tileHTML(id, { cls: 'sm', hidden: !S.discovered[id] })}</div>`).join('')}</div>
+          <button class="btn cook" data-r="${r.id}" ${ok ? '' : 'disabled'}>Nấu</button>
+          <div class="cookbar"><i></i></div>
+        </div>`; }).join('')}
+      ${locked.length ? `<div class="muted">🔒 ${locked.length} công thức nữa – ghép 2 ${esc(st.name)} để nâng cấp bếp.</div>` : ''}
+      </div>`;
+    const ej = box.querySelector('.eject'); if (ej) ej.onclick = () => { G.ejectStation(key, idx); render(); };
+    box.querySelectorAll('.cook').forEach(b => b.onclick = () => {
+      if (cooking) return; cooking = true;
+      const rec = b.closest('.recipe'); rec.classList.add('cooking');
+      sfx('cook');
+      setTimeout(() => { cooking = false; G.cook(key, idx, b.dataset.r); render(); }, 1400);
+    });
+  }
+  render();
+}
+
+Object.defineProperties(__exp, { openStation: { get: () => openStation, enumerable: true } });
+});
+__def("state.js", function (__exp) {
+// Trạng thái game + lưu/tải localStorage
+const { LOC, EVENTS } = __imp("registry.js");
+
+const KEY = 'quanmay_save_v1';
+const VERSION = 1;
+
+// S là 1 object cố định; khi tải/đặt lại thì thay nội dung bên trong (giữ nguyên tham chiếu)
+const S = {};
+function setS(obj) { for (const k of Object.keys(S)) delete S[k]; Object.assign(S, obj); return S; }
+
+function newBoard(cols, rows) {
+  return { cols, rows, cells: new Array(cols * rows).fill(null) };
+}
+
+function placeStart(b, ids) {
+  // đặt máy tạo / đồ khởi đầu quanh giữa bảng
+  const center = Math.floor(b.rows / 2) * b.cols + Math.floor(b.cols / 2);
+  const order = [...b.cells.keys()].sort((a, c) => dist(b, a, center) - dist(b, c, center));
+  let k = 0;
+  for (const id of ids) { while (k < order.length && b.cells[order[k]]) k++; if (k < order.length) b.cells[order[k]] = { i: id }; }
+}
+function dist(b, a, c) {
+  const ax = a % b.cols, ay = Math.floor(a / b.cols), cx = c % b.cols, cy = Math.floor(c / b.cols);
+  return Math.hypot(ax - cx, (ay - cy) * 1.05);
+}
+
+function newLocState(locId, playerLevel) {
+  const L = LOC[locId];
+  const board = newBoard(L.board.cols, L.board.rows);
+  placeStart(board, [...L.startGens.map(g => g + ':1'), ...L.startItems]);
+  return {
+    board, orders: [], arrival: playerLevel, unlockedLv: 0, chains: [], customers: [...L.customers],
+    station: false, tasks: {}, zone: 0, done: false, ordersDone: 0, seenStart: {},
+  };
+}
+
+function newEventState(ev) {
+  const board = newBoard(ev.board.cols, ev.board.rows);
+  placeStart(board, ev.startItems);
+  return { id: ev.id, board, points: 0, claimed: [], seen: false, round: 1 };
+}
+
+function defaultState() {
+  return {
+    v: VERSION,
+    created: Date.now(),
+    player: { level: 1, xp: 0, coins: 20, stars: 0 },
+    settings: { sound: true, music: false, vibrate: true, merge5: true },
+    discovered: {},
+    inventory: { slots: 6, items: [] },
+    gifts: [],
+    current: 'home',
+    locs: { home: newLocState('home', 1) },
+    pet: { aff: 0, level: 1, hat: 'none', hats: ['none'], fed: 0, strokes: 0, seen: false },
+    event: newEventState(EVENTS[0]),
+    seen: {}, // hội thoại đã xem
+    stats: { merges: 0, orders: 0, cooked: 0, spawned: 0 },
+    mapSeen: false,
+  };
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return setS(migrate(JSON.parse(raw)));
+  } catch (e) { console.warn('Không đọc được save', e); }
+  return setS(defaultState());
+}
+
+function migrate(s) {
+  const d = defaultState();
+  // điền các khóa còn thiếu (khi cập nhật game)
+  for (const k of Object.keys(d)) if (s[k] === undefined) s[k] = d[k];
+  for (const k of Object.keys(d.settings)) if (s.settings[k] === undefined) s.settings[k] = d.settings[k];
+  for (const k of Object.keys(d.pet)) if (s.pet[k] === undefined) s.pet[k] = d.pet[k];
+  for (const k of Object.keys(d.stats)) if (s.stats[k] === undefined) s.stats[k] = d.stats[k];
+  s.v = VERSION;
+  return s;
+}
+
+let saveTimer = null;
+function save() {
+  // lưu ngay sau mỗi thao tác (gộp các lệnh lưu trong cùng 1 nhịp)
+  if (saveTimer) return;
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { console.warn('Lưu thất bại', e); }
+  }, 0);
+}
+function saveNow() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+function resetAll() { try { localStorage.removeItem(KEY); } catch (e) {} setS(defaultState()); saveNow(); return S; }
+
+function exportSave() { return JSON.stringify(S, null, 0); }
+function importSave(text) {
+  const obj = JSON.parse(text);
+  if (!obj || !obj.player || !obj.locs) throw new Error('File save không hợp lệ');
+  setS(migrate(obj)); saveNow(); return S;
+}
+
+Object.defineProperties(__exp, { VERSION: { get: () => VERSION, enumerable: true }, S: { get: () => S, enumerable: true }, newBoard: { get: () => newBoard, enumerable: true }, dist: { get: () => dist, enumerable: true }, newLocState: { get: () => newLocState, enumerable: true }, newEventState: { get: () => newEventState, enumerable: true }, defaultState: { get: () => defaultState, enumerable: true }, load: { get: () => load, enumerable: true }, save: { get: () => save, enumerable: true }, saveNow: { get: () => saveNow, enumerable: true }, resetAll: { get: () => resetAll, enumerable: true }, exportSave: { get: () => exportSave, enumerable: true }, importSave: { get: () => importSave, enumerable: true } });
+});
+__def("ui.js", function (__exp) {
+// Tiện ích giao diện: ô vật phẩm, toast, modal, hội thoại, hiệu ứng hạt
+const { ITEMS } = __imp("registry.js");
+const { CHARACTERS, DIALOGUES } = __imp("data/story.js");
+const { PET } = __imp("data/events.js");
+const { S, save } = __imp("state.js");
+const { sfx } = __imp("audio.js");
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+function h(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const petName = () => PET.name;
+const fmt = (s) => String(s).replaceAll('{name}', petName());
+
+// ---------- Ô vật phẩm ----------
+function tileHTML(id, { cls = '', badge = true, extra = '', hidden = false } = {}) {
+  const it = ITEMS[id]; if (!it) return '';
+  const kindCls = `k-${it.kind}` + (it.dark ? ' dark' : '') + (it.level === it.max && it.max > 1 ? ' maxed' : '');
+  return `<div class="tile ${kindCls} ${cls} ${hidden ? 'unknown' : ''}" style="--c:${it.color}">
+    <span class="emo">${it.e}</span>
+    ${badge && it.max > 1 ? `<span class="lv">${it.level}</span>` : ''}
+    ${extra}
+  </div>`;
+}
+
+// ---------- Toast ----------
+let toastBox;
+function toast(text, kind = '', action) {
+  toastBox = toastBox || $('#toasts');
+  const t = h(`<div class="toast ${kind}"><span>${esc(text)}</span></div>`);
+  if (action) { const b = h(`<button>${action.label}</button>`); b.onclick = () => { action.fn(); t.remove(); }; t.append(b); }
+  toastBox.append(t);
+  while (toastBox.children.length > 3) toastBox.firstChild.remove();
+  setTimeout(() => t.classList.add('out'), action ? 3800 : 2200);
+  setTimeout(() => t.remove(), action ? 4300 : 2700);
+}
+
+// ---------- Modal ----------
+function modal(html, { cls = '', onClose, closable = true } = {}) {
+  const wrap = h(`<div class="modal-wrap"><div class="modal ${cls}">${closable ? '<button class="x" aria-label="Đóng">✕</button>' : ''}${html}</div></div>`);
+  const close = () => { wrap.classList.add('out'); setTimeout(() => wrap.remove(), 200); onClose && onClose(); };
+  if (closable) {
+    wrap.querySelector('.x').onclick = () => { sfx('tap'); close(); };
+    wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) close(); });
+  }
+  $('#modals').append(wrap);
+  wrap.close = close;
+  return wrap;
+}
+function confirmBox(text, okLabel = 'Đồng ý') {
+  return new Promise(res => {
+    const m = modal(`<h3>${esc(text)}</h3><div class="row gap"><button class="btn ghost no">Thôi</button><button class="btn ok">${okLabel}</button></div>`, { onClose: () => res(false) });
+    m.querySelector('.no').onclick = () => { m.close(); };
+    m.querySelector('.ok').onclick = () => { res(true); m.remove(); };
+  });
+}
+
+// ---------- Hiệu ứng ----------
+function burst(x, y, { n = 10, chars = ['✨', '⭐', '💫'], spread = 70, cls = '' } = {}) {
+  const fx = $('#fx');
+  for (let i = 0; i < n; i++) {
+    const p = h(`<span class="particle ${cls}">${chars[i % chars.length]}</span>`);
+    const a = Math.random() * Math.PI * 2, d = spread * (0.5 + Math.random() * 0.7);
+    p.style.left = x + 'px'; p.style.top = y + 'px';
+    p.style.setProperty('--dx', Math.cos(a) * d + 'px'); p.style.setProperty('--dy', Math.sin(a) * d - 20 + 'px');
+    p.style.animationDelay = (Math.random() * 0.08) + 's';
+    fx.append(p); setTimeout(() => p.remove(), 1000);
+  }
+}
+function flyTo(fromEl, toEl, char, n = 5) {
+  if (!fromEl || !toEl) return;
+  const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+  for (let i = 0; i < n; i++) {
+    const p = h(`<span class="flyer">${char}</span>`);
+    const sx = a.left + a.width / 2 + (Math.random() - 0.5) * 40, sy = a.top + a.height / 2 + (Math.random() - 0.5) * 30;
+    p.style.left = sx + 'px'; p.style.top = sy + 'px';
+    p.style.setProperty('--tx', (b.left + b.width / 2 - sx) + 'px'); p.style.setProperty('--ty', (b.top + b.height / 2 - sy) + 'px');
+    p.style.animationDelay = i * 0.07 + 's';
+    $('#fx').append(p); setTimeout(() => p.remove(), 1200 + i * 70);
+  }
+  setTimeout(() => { toEl.classList.remove('bump'); void toEl.offsetWidth; toEl.classList.add('bump'); }, 700);
+}
+function floatText(x, y, text) {
+  const p = h(`<span class="float-text">${esc(text)}</span>`);
+  p.style.left = x + 'px'; p.style.top = y + 'px'; $('#fx').append(p); setTimeout(() => p.remove(), 1300);
+}
+function confetti() {
+  const W = innerWidth;
+  for (let i = 0; i < 40; i++) {
+    const p = h(`<span class="confetti"></span>`);
+    p.style.left = Math.random() * W + 'px';
+    p.style.background = ['#FF8A65', '#FFD54F', '#81C784', '#64B5F6', '#F06292', '#BA68C8'][i % 6];
+    p.style.animationDuration = 1.6 + Math.random() * 1.4 + 's'; p.style.animationDelay = Math.random() * 0.4 + 's';
+    p.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+    $('#fx').append(p); setTimeout(() => p.remove(), 3500);
+  }
+}
+
+// ---------- Thú cưng (SVG tự vẽ: chó mây Bánh Bao) ----------
+function petSVG({ mood = 'idle', hat = 'none', size = 100 } = {}) {
+  const eyes = mood === 'happy' || mood === 'eat'
+    ? `<path d="M38 52 q6 -7 12 0" class="pe"/><path d="M70 52 q6 -7 12 0" class="pe"/>`
+    : `<g class="blink"><ellipse cx="44" cy="52" rx="4.6" ry="5.6" fill="#3B2A2A"/><ellipse cx="76" cy="52" rx="4.6" ry="5.6" fill="#3B2A2A"/>
+       <circle cx="45.6" cy="50" r="1.6" fill="#fff"/><circle cx="77.6" cy="50" r="1.6" fill="#fff"/></g>`;
+  const mouth = mood === 'eat'
+    ? `<ellipse cx="60" cy="68" rx="7" ry="6" fill="#B84A5A"/>`
+    : mood === 'happy' ? `<path d="M52 64 q8 10 16 0" fill="#B84A5A" stroke="#3B2A2A" stroke-width="2"/>`
+    : `<path d="M54 65 q3 4 6 0 q3 4 6 0" fill="none" stroke="#3B2A2A" stroke-width="2.2" stroke-linecap="round"/>`;
+  const hatE = PET.hats[hat]?.e || '';
+  const hatSVG = hat === 'chef'
+    ? `<g transform="translate(60 14)"><rect x="-14" y="2" width="28" height="9" rx="3" fill="#fff" stroke="#E2D6C8" stroke-width="2"/>
+        <circle cx="-9" cy="-3" r="8" fill="#fff" stroke="#E2D6C8" stroke-width="2"/><circle cx="0" cy="-7" r="9" fill="#fff" stroke="#E2D6C8" stroke-width="2"/><circle cx="9" cy="-3" r="8" fill="#fff" stroke="#E2D6C8" stroke-width="2"/></g>`
+    : hatE ? `<text x="60" y="26" font-size="26" text-anchor="middle">${hatE}</text>` : '';
+  return `<svg class="pet-svg mood-${mood}" viewBox="0 0 120 120" width="${size}" height="${size}" aria-label="${petName()}">
+    <defs><radialGradient id="pg" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1E7E1"/></radialGradient></defs>
+    <ellipse cx="60" cy="110" rx="34" ry="6" fill="#000" opacity=".08"/>
+    <g class="pet-tail"><circle cx="98" cy="82" r="10" fill="url(#pg)" stroke="#E6D8CF" stroke-width="2"/><circle cx="104" cy="74" r="7" fill="url(#pg)" stroke="#E6D8CF" stroke-width="2"/></g>
+    <g class="pet-body">
+      <path d="M22 70 C14 58 20 40 32 36 C34 22 50 16 60 22 C70 16 86 22 88 36 C100 40 106 58 98 70 C104 84 92 104 74 102 C68 108 52 108 46 102 C28 104 16 84 22 70Z" fill="url(#pg)" stroke="#E6D8CF" stroke-width="2.4"/>
+      <g class="pet-ears"><path d="M30 38 C18 40 14 60 22 66 C30 64 36 52 36 42Z" fill="#F7D9C8" stroke="#E6C6B3" stroke-width="2"/>
+      <path d="M90 38 C102 40 106 60 98 66 C90 64 84 52 84 42Z" fill="#F7D9C8" stroke="#E6C6B3" stroke-width="2"/></g>
+      ${eyes}
+      <ellipse cx="34" cy="62" rx="6" ry="4" fill="#FFB3B3" opacity=".7"/><ellipse cx="86" cy="62" rx="6" ry="4" fill="#FFB3B3" opacity=".7"/>
+      <ellipse cx="60" cy="60" rx="4.5" ry="3.4" fill="#3B2A2A"/>
+      ${mouth}
+      <ellipse cx="44" cy="100" rx="8" ry="5" fill="#fff" stroke="#E6D8CF" stroke-width="2"/><ellipse cx="76" cy="100" rx="8" ry="5" fill="#fff" stroke="#E6D8CF" stroke-width="2"/>
+    </g>
+    ${hatSVG}
+  </svg>`;
+}
+
+// ---------- Hội thoại ----------
+const queue = [];
+let showing = false;
+function playDialogue(id, { force = false, onDone } = {}) {
+  const d = DIALOGUES[id]; if (!d) return;
+  if (S.seen[id] && !force) return;
+  queue.push({ id, d, onDone });
+  if (!showing) nextDialogue();
+}
+function avatarHTML(c) {
+  return c.avatar === 'pet' ? `<div class="ava pet">${petSVG({ mood: 'happy', size: 56, hat: S.pet.hat })}</div>` : `<div class="ava" style="--c:${c.color}">${c.avatar}</div>`;
+}
+function nextDialogue() {
+  const job = queue.shift(); if (!job) { showing = false; return; }
+  showing = true;
+  S.seen[job.id] = 1; save();
+  let i = 0;
+  const wrap = h(`<div class="dlg-wrap"><div class="dlg-title">${esc(fmt(job.d.title))}</div><div class="dlg"><div class="dlg-ava"></div><div class="dlg-body"><div class="dlg-name"></div><div class="dlg-text"></div><div class="dlg-next">Chạm để tiếp ▸</div></div></div><button class="dlg-skip">Bỏ qua ⏭</button></div>`);
+  $('#modals').append(wrap);
+  let typing = null, full = '';
+  const show = () => {
+    const [who, text] = job.d.lines[i];
+    const c = CHARACTERS[who] || CHARACTERS.narr;
+    wrap.querySelector('.dlg').className = 'dlg ' + (who === 'narr' ? 'narr' : who === 'an' ? 'left' : 'right');
+    wrap.querySelector('.dlg-ava').innerHTML = who === 'narr' ? '' : avatarHTML(c);
+    wrap.querySelector('.dlg-name').textContent = c.name === 'Bánh Bao' ? petName() : c.name;
+    full = fmt(text);
+    const tEl = wrap.querySelector('.dlg-text'); tEl.textContent = '';
+    let k = 0; clearInterval(typing);
+    typing = setInterval(() => { k += 2; tEl.textContent = full.slice(0, k); if (k >= full.length) { clearInterval(typing); typing = null; } }, 18);
+    sfx('page');
+  };
+  const end = () => { clearInterval(typing); wrap.remove(); job.onDone && job.onDone(); setTimeout(nextDialogue, 150); };
+  wrap.addEventListener('click', (e) => {
+    if (e.target.closest('.dlg-skip')) { end(); return; }
+    if (typing) { clearInterval(typing); typing = null; wrap.querySelector('.dlg-text').textContent = full; return; }
+    i++; if (i >= job.d.lines.length) end(); else show();
+  });
+  show();
+}
+const dialogueShowing = () => showing;
+
+Object.defineProperties(__exp, { $: { get: () => $, enumerable: true }, $$: { get: () => $$, enumerable: true }, h: { get: () => h, enumerable: true }, esc: { get: () => esc, enumerable: true }, petName: { get: () => petName, enumerable: true }, fmt: { get: () => fmt, enumerable: true }, tileHTML: { get: () => tileHTML, enumerable: true }, toast: { get: () => toast, enumerable: true }, modal: { get: () => modal, enumerable: true }, confirmBox: { get: () => confirmBox, enumerable: true }, burst: { get: () => burst, enumerable: true }, flyTo: { get: () => flyTo, enumerable: true }, floatText: { get: () => floatText, enumerable: true }, confetti: { get: () => confetti, enumerable: true }, petSVG: { get: () => petSVG, enumerable: true }, playDialogue: { get: () => playDialogue, enumerable: true }, dialogueShowing: { get: () => dialogueShowing, enumerable: true } });
+});
+__imp('main.js');
+})();
+
+</script>
+</body></html>
