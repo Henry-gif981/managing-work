@@ -2748,10 +2748,12 @@
     var l21 = [N('214', hm1), N('811', cl1), C('211', ng1)];
     var l22 = [N('1121', gb), C('711', gbNet), C('33311', gbV)];
     var l23 = [N('811', cpnb), N('1331', cpnbV), C('1111', cpnb + cpnbV)];
-    add(1, 1, ['tscd'], je('2.1a Ngày 8/6 – Ghi giảm thiết bị nhượng bán', l21, { tol: 2,
+    var hm1b = R(hm1 + kt1 * 7 / 30), l21b = [N('214', hm1b), N('811', ng1 - hm1b), C('211', ng1)];
+    add(1, 1, ['tscd'], je('2.1a Ngày 8/6 – Ghi giảm thiết bị nhượng bán', l21, { tol: 2, alts: [l21b],
       p: 'Nhượng bán TSCĐ: xoá nguyên giá (Có 211), xoá hao mòn luỹ kế (Nợ 214), giá trị còn lại vào chi phí khác (Nợ 811).',
       f: 'Hao mòn luỹ kế = NG × 5/8 (đã dùng 5 năm trên 8 năm) = ' + F(ng1) + ' × 5/8',
-      ex: 'KH 1 tháng = ' + F(ng1) + ' / (8 × 12) = ' + F(kt1) + '\nHao mòn luỹ kế (5 năm = 60 tháng) = ' + F(kt1) + ' × 60 = ' + F(hm1) + '\nGiá trị còn lại = ' + F(ng1) + ' − ' + F(hm1) + ' = ' + F(cl1) + '\n' + KT.entryText(l21) }));
+      ex: 'KH 1 tháng = ' + F(ng1) + ' / (8 × 12) = ' + F(kt1) + '\nHao mòn luỹ kế (5 năm = 60 tháng) = ' + F(kt1) + ' × 60 = ' + F(hm1) + '\nGiá trị còn lại = ' + F(ng1) + ' − ' + F(hm1) + ' = ' + F(cl1) + '\n' + KT.entryText(l21) +
+        '\n(Vì sao không cộng thêm ' + F(kt1) + ' × 7/30? Mua ngày 8/6/N-5 thì 60 tháng tính đến hết ngày 7/6/N: tháng 6/N-5 được 23/30, 58 tháng tròn, tháng 6/N được 7/30 → 23/30 + 58 + 7/30 = 60 tháng; 7 ngày đầu tháng 6/N đã nằm trong 5 năm. App vẫn chấm đúng nếu hiểu "5 năm" là tính đến hết tháng 5/N rồi cộng 7 ngày tháng 6: hao mòn ' + F(hm1b) + ', GTCL ' + F(ng1 - hm1b) + '.)' }));
     add(1, 1, ['tscd', 'vat'], je('2.1b Thu tiền nhượng bán qua TGNH', l22, { tol: 2,
       p: 'Giá bán chưa thuế → thu nhập khác (Có 711); thuế GTGT đầu ra Có 3331.',
       f: F(gb) + ' / 1,1 = ' + F(gbNet) + '; thuế = ' + F(gbV),
