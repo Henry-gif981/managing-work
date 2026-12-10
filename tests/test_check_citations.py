@@ -39,6 +39,11 @@ class TestExtraction(unittest.TestCase):
         self.assertEqual(found("(Smith, 2019a, b)"), [("Smith", "2019a"), ("Smith", "2019b")])
         self.assertEqual(found("(Smith, n.d.)"), [("Smith", "n.d.")])
         self.assertEqual(found("(Trần & Lê, 2018, p. 45)"), [("Trần & Lê", "2018")])
+        # họ bắt đầu bằng "In/By/And/See/From/Also" không được bị cắt mất
+        for name in ("Anderson", "Byrne", "Inoue", "Seeley", "Fromm", "Alsop"):
+            self.assertEqual(found(f"({name}, 2020)"), [(name, "2020")])
+        self.assertEqual(found("(e.g., Anderson, 2020; see Byrne & Lee, 2019)"),
+                         [("Anderson", "2020"), ("Byrne & Lee", "2019")])
         self.assertEqual(found("(Ministry of Planning and Investment [MPI], 2020)"),
                          [("Ministry of Planning and Investment", "2020")])
 

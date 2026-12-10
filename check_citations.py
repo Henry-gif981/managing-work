@@ -220,7 +220,7 @@ PAREN_PREFIX_RE = re.compile(
     r"^\s*(?:(?:e\.\s?g\.|i\.\s?e\.|cf\.|see\s+also|see|also|for\s+example|for\s+instance"
     r"|for\s+a\s+review|for\s+reviews?|for\s+details|for\s+more\s+details|reviewed\s+in"
     r"|adapted\s+from|modified\s+from|derived\s+from|data\s+sources?|sources?|nguồn|data\s+from"
-    r"|based\s+on|following|according\s+to|in|from|by|and)\s*[,:]?\s*)+",
+    r"|based\s+on|following|according\s+to|in|from|by|and)(?![^\W\d_])\s*[,:]?\s*)+",
     re.I,
 )
 CUE_WORDS = {"see", "with", "by", "in", "from", "to", "of", "also", "cf", "eg", "ie", "including",
