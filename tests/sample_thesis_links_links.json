@@ -1,0 +1,640 @@
+{
+ "tool": "kiem_tra_trich_dan_v3",
+ "format": 1,
+ "file": "sample_thesis_links.pdf",
+ "kind": "pdf",
+ "exported": "2026-12-11T20:40:54.393Z",
+ "references": [
+  {
+   "no": 1,
+   "apa": "Asian Development Bank. (2020). Viet Nam: Fostering private sector-led growth. https://www.example.org/publications/viet-nam-private-sector-led-growth",
+   "authors": "Asian Development Bank",
+   "first_author": "Asian Development Bank",
+   "year": "2020",
+   "title": "Viet Nam: Fostering private sector-led growth",
+   "location": "Trang 7 (số in 5)",
+   "links": [
+    {
+     "url": "https://www.example.org/publications/viet-nam-private-sector-led-growth",
+     "kind": "url",
+     "doi": "",
+     "from": "text"
+    }
+   ],
+   "cited_at": [
+    {
+     "location": "Trang 6 (số in 4)",
+     "section": "CHAPTER 3. DATA AND METHOD",
+     "citation": "(Asian Development Bank, 2020)",
+     "sentence": "Official reports describe the same upward trend (Asian Development Bank, 2020; Ministry of Planning and Investment, 2022; Vietnam Briefing, 2023), and the most recent figures come from World Bank (2023)."
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "apa": "Borensztein, E., De Gregorio, J., & Lee, J.-W. (1998). How does foreign direct investment affect economic growth? Journal of International Economics, 45(1), 115–135. https://doi.org/10.1016/S0022-1996(97)00033-0",
+   "authors": "Borensztein, E., De Gregorio, J., & Lee, J.-W",
+   "first_author": "Borensztein",
+   "year": "1998",
+   "title": "How does foreign direct investment affect economic growth?",
+   "location": "Trang 7 (số in 5)",
+   "links": [
+    {
+     "url": "https://doi.org/10.1016/S0022-1996(97)00033-0",
+     "kind": "doi",
+     "doi": "10.1016/S0022-1996(97)00033-0",
+     "from": "text"
+    }
+   ],
+   "cited_at": [
+    {
+     "location": "Trang 3 (số in 1)",
+     "section": "1.1. Background of the study",
+     "citation": "(Borensztein et al., 1998)",
+     "sentence": "Foreign direct investment (FDI) is widely regarded as a channel of technology transfer (Borensztein et al., 1998; World Bank, 2022)."
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "apa": "Aitken, B. J., & Harrison, A. E. (1999). Do domestic firms benefit from direct foreign investment? Evidence from Venezuela. American Economic Review, 89(3), 605–618. doi:10.1257/aer.89.3.605",
+   "authors": "Aitken, B. J., & Harrison, A. E",
+   "first_author": "Aitken",
+   "year": "1999",
+   "title": "Do domestic firms benefit from direct foreign investment?",
+   "location": "Trang 7 (số in 5)",
+   "links": [
+    {
+     "url": "https://doi.org/10.1257/aer.89.3.605",
+     "kind": "doi",
+     "doi": "10.1257/aer.89.3.605",
+     "from": "text"
+    }
+   ],
+   "cited_at": [
+    {
+     "location": "Trang 3 (số in 1)",
+     "section": "1.2. Research objectives",
+     "citation": "Aitken and Harrison (1999)",
+     "sentence": "Similarly, Smith and Jones (2020) find positive wage effects, whereas Aitken and Harrison (1999) report negative spillovers in Venezuela."
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "apa": "Do, T. (2018). Provincial FDI dataset, 2010–2017 [Data set]. https://data.example.org/dataset/fdi-provinces",
+   "authors": "Do, T",
+   "first_author": "Do",
+   "year": "2018",
+   "title": "Provincial FDI dataset, 2010–2017 [Data set]",
+   "location": "Trang 7 (số in 5)",
+   "links": [
+    {
+     "url": "https://data.example.org/dataset/fdi-provinces",
+     "kind": "url",
+     "doi": "",
+     "from": "text"
+    }
+   ],
+   "cited_at": [
+    {
+     "location": "Trang 6 (số in 4)",
+     "section": "CHAPTER 3. DATA AND METHOD",
+     "citation": "(Do, 2018)",
+     "sentence": "Firm-level studies reach similar conclusions about wages and productivity (Do, 2018; Le, 2019; Tran, 2020)."
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "apa": "Dunning, J. H., & Lundan, S. M. (2008). Multinational enterprises and the global economy (2nd ed.). Edward Elgar.",
+   "authors": "Dunning, J. H., & Lundan, S. M",
+   "first_author": "Dunning",
+   "year": "2008",
+   "title": "Multinational enterprises and the global economy (2nd ed.)",
+   "location": "Trang 7 (số in 5)",
+   "links": [],
+   "cited_at": [
+    {
+     "location": "Trang 4 (số in 2)",
+     "section": "2.1. Theoretical background",
+     "citation": "(Dunning & Lundan, 2008)",
+     "sentence": "The eclectic paradigm (Dunning & Lundan, 2008) adds that the host country must offer location advantages and that the firm must prefer to exploit its advantage inside the firm rather than license it."
+    },
+    {
+     "location": "Trang 5 (số in 3)",
+     "section": "2.2. Empirical evidence",
+     "citation": "Dunning & Lundan (2008)",
+     "sentence": "Dunning & Lundan (2008) Global OLI paradigm"
+    },
+    {
+     "location": "Trang 6 (số in 4)",
+     "section": "CHAPTER 3. DATA AND METHOD",
+     "citation": "(Dunning & Lundan, 2008)",
+     "sentence": "A recent working paper (Pham, 2022) reaches a similar conclusion, in line with the eclectic paradigm (Dunning & Lundan, 2008)."
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "apa": "General Statistics Office of Vietnam. (2021). Statistical yearbook of Vietnam 2020. Statistical Publishing House.",
+   "authors": "General Statistics Office of Vietnam",
+   "first_author": "General Statistics Office of Vietnam",
+   "year": "2021",
+   "title": "Statistical yearbook of Vietnam 2020",
+   "location": "Trang 7 (số in 5)",
+   "links": [],
+   "cited_at": [
+    {
+     "location": "Trang 3 (số in 1)",
+     "section": "1.1. Background of the study",
+     "citation": "(GSO, 2021)",
+     "sentence": "The General Statistics Office of Vietnam (GSO) reports similar figures (GSO, 2021)."
+    },
+    {
+     "location": "Trang 5 (số in 3)",
+     "section": "2.2. Empirical evidence",
+     "citation": "GSO (2021)",
+     "sentence": "Source: Author's compilation; GSO (2021)."
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "apa": "Hausmann, R., Hwang, J., & Rodrik, D. (2007). What you export matters. Journal of Economic Growth, 12(1), 1–25.",
+   "authors": "Hausmann, R., Hwang, J., & Rodrik, D",
+   "first_author": "Hausmann",
+   "year": "2007",
+   "title": "What you export matters",
+   "location": "Trang 7 (số in 5)",
+   "links": [],
+   "cited_at": [
+    {
+     "location": "Trang 5 (số in 3)",
+     "section": "2.2. Empirical evidence",
+     "citation": "Hausmann et al. (2007)",
+     "sentence": "Kim (2019) documents productivity gains among exporters, a finding consistent with Hausmann et al. (2007)."
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "apa": "Hymer, S. H. (1976). The international operations of national firms: A study of direct foreign investment. MIT Press.",
+   "authors": "Hymer, S. H",
+   "first_author": "Hymer",
+   "year": "1976",
+   "title": "The international operations of national firms: A study of direct foreign investment",
+   "location": "Trang 7 (số in 5)",
+   "links": [],
+   "cited_at": [
+    {
+     "location": "Trang 5 (số in 3)",
+     "section": "2.2. Empirical evidence",
+     "citation": "Hymer (1976)",
+     "sentence": "Hymer (1976) Global Firm-specific advantages"
+    }
+   ]
+  },
+  {
+   "no": 9,
+   "apa": "Javorcik, B. S. (2004). Does foreign direct investment increase the productivity of domestic firms? In search of spillovers through backward linkages. American Economic Review, 94(3), 605–627. https://doi.org/10.1257/aer.89.3.605",
+   "authors": "Javorcik, B. S",
+   "first_author": "Javorcik",
+   "year": "2004",
+   "title": "Does foreign direct investment increase the productivity of domestic firms?",
+   "location": "Trang 7 (số in 5)",
+   "links": [
+    {
+     "url": "https://doi.org/10.1257/aer.89.3.605",
+     "kind": "doi",
+     "doi": "10.1257/aer.89.3.605",
+     "from": "text"
+    }
+   ],
+   "cited_at": [
+    {
+     "location": "Trang 4 (số in 2)",
+     "section": "2.1. Theoretical background",
+     "citation": "Javorcik (2004)",
+     "sentence": "OECD (2021) and UNCTAD (2023) highlight the role of global value chains, and Javorcik (2004) shows that backward linkages matter."
+    }
+   ]
+  },
+  {
+   "no": 10,
+   "apa": "Kim, S. (2019). Trade openness and firm productivity in East Asia. Asian Economic Journal, 33(2), 101–120.",
+   "authors": "Kim, S",
+   "first_author": "Kim",
+   "year": "2019",
+   "title": "Trade openness and firm productivity in East Asia",
+   "location": "Trang 7 (số in 5)",
+   "links": [],
+   "cited_at": [
+    {
+     "location": "Trang 5 (số in 3)",
+     "section": "2.2. Empirical evidence",
+     "citation": "Kim (2019)",
+     "sentence": "Kim (2019) documents productivity gains among exporters, a finding consistent with Hausmann et al."
+    }
+   ]
+  },
+  {
+   "no": 11,
+   "apa": "Kim, S. (2019). Exporting and productivity: Evidence from Korean manufacturing. Journal of Asian Economics, 60, 45–58.",
+   "authors": "Kim, S",
+   "first_author": "Kim",
+   "year": "2019",
+   "title": "Exporting and productivity: Evidence from Korean manufacturing",
+   "location": "Trang 7 (số in 5)",
+   "links": [],
+   "cited_at": [
+    {
+     "location": "Trang 5 (số in 3)",
+     "section": "2.2. Empirical evidence",
+     "citation": "Kim (2019)",
+     "sentence": "Kim (2019) documents productivity gains among exporters, a finding consistent with Hausmann et al."
+    }
+   ]
+  },
+  {
+   "no": 12,
+   "apa": "Krugman, P. (1990). Rethinking international trade. MIT Press.",
+   "authors": "Krugman, P",
+   "first_author": "Krugman",
+   "year": "1990",
+   "title": "Rethinking international trade",
+   "location": "Trang 7 (số in 5)",
+   "links": [],
+   "cited_at": []
+  },
+  {
+   "no": 13,
+   "apa": "Mankiw, N. G. (2016). Macroeconomics (9th ed.). Worth Publishers.",
+   "authors": "Mankiw, N. G",
+   "first_author": "Mankiw",
+   "year": "2016",
+   "title": "Macroeconomics (9th ed.)",
+   "location": "Trang 7 (số in 5)",
+   "links": [],
+   "cited_at": [
+    {
+     "location": "Trang 4 (số in 2)",
+     "section": "2.1. Theoretical background",
+     "citation": "(Mankiw, 2016)",
+     "sentence": "Standard macroeconomic textbooks treat the resulting capital inflow as one more source of investment (Mankiw, 2016), but for the host economy the knowledge that comes with the capital is often worth more than the capital itself, because it can leak to local firms through imitation, labour turnover and supplier contracts."
+    },
+    {
+     "location": "Trang 5 (số in 3)",
+     "section": "2.2. Empirical evidence",
+     "citation": "Mankiw (2016)",
+     "sentence": "Mankiw (2016) United States Capital accumulation"
+    },
+    {
+     "location": "Trang 6 (số in 4)",
+     "section": "CHAPTER 3. DATA AND METHOD",
+     "citation": "(Mankiw, 2016)",
+     "sentence": "Classical theory (Keynes, 1936, as cited in Mankiw, 2016) emphasises aggregate demand."
+    }
+   ]
+  },
+  {
+   "no": 14,
+   "apa": "Le, H. (2019). Productivity spillovers in Vietnam. Journal of Asian Economics, 61, 12–25. https://journal.example.com/article/S1049007819300123",
+   "authors": "Le, H",
+   "first_author": "Le",
+   "year": "2019",
+   "title": "Productivity spillovers in Vietnam",
+   "location": "Trang 7 (số in 5)",
+   "links": [
+    {
+     "url": "https://journal.example.com/article/S1049007819300123",
+     "kind": "url",
+     "doi": "",
+     "from": "text"
+    }
+   ],
+   "cited_at": [
+    {
+     "location": "Trang 6 (số in 4)",
+     "section": "CHAPTER 3. DATA AND METHOD",
+     "citation": "(Le, 2019)",
+     "sentence": "Firm-level studies reach similar conclusions about wages and productivity (Do, 2018; Le, 2019; Tran, 2020)."
+    }
+   ]
+  },
+  {
+   "no": 15,
+   "apa": "Lee, K. (2020a). Global value chains and industrial upgrading. Seoul University Press.",
+   "authors": "Lee, K",
+   "first_author": "Lee",
+   "year": "2020a",
+   "title": "Global value chains and industrial upgrading",
+   "location": "Trang 8 (số in 6)",
+   "links": [],
+   "cited_at": [
+    {
+     "location": "Trang 4 (số in 2)",
+     "section": "2.2. Empirical evidence",
+     "citation": "(Lee, 2020a)",
+     "sentence": "45), although the evidence is mixed (e.g., Lee, 2020a; Lee, 2020b; Hoàng, 2017)."
+    }
+   ]
+  },
+  {
+   "no": 16,
+   "apa": "Lee, K. (2020b). Catch-up strategies in latecomer economies. Cambridge University Press.",
+   "authors": "Lee, K",
+   "first_author": "Lee",
+   "year": "2020b",
+   "title": "Catch-up strategies in latecomer economies",
+   "location": "Trang 8 (số in 6)",
+   "links": [],
+   "cited_at": [
+    {
+     "location": "Trang 4 (số in 2)",
+     "section": "2.2. Empirical evidence",
+     "citation": "(Lee, 2020b)",
+     "sentence": "45), although the evidence is mixed (e.g., Lee, 2020a; Lee, 2020b; Hoàng, 2017)."
+    }
+   ]
+  },
+  {
+   "no": 17,
+   "apa": "Ministry of Planning and Investment. (2022). Report on foreign direct investment in 2021. https://mpi.example.gov.vn/reports/fdi-2021",
+   "authors": "Ministry of Planning and Investment",
+   "first_author": "Ministry of Planning and Investment",
+   "year": "2022",
+   "title": "Report on foreign direct investment in 2021",
+   "location": "Trang 8 (số in 6)",
+   "links": [
+    {
+     "url": "https://mpi.example.gov.vn/reports/fdi-2021",
+     "kind": "url",
+     "doi": "",
+     "from": "text"
+    }
+   ],
+   "cited_at": [
+    {
+     "location": "Trang 6 (số in 4)",
+     "section": "CHAPTER 3. DATA AND METHOD",
+     "citation": "(Ministry of Planning and Investment, 2022)",
+     "sentence": "Official reports describe the same upward trend (Asian Development Bank, 2020; Ministry of Planning and Investment, 2022; Vietnam Briefing, 2023), and the most recent figures come from World Bank (2023)."
+    }
+   ]
+  },
+  {
+   "no": 18,
+   "apa": "Nguyen, T. H. (2019). Absorptive capacity and FDI spillovers in Vietnam. Journal of Asian Business and Economic Studies, 26(2), 1–20.",
+   "authors": "Nguyen, T. H",
+   "first_author": "Nguyen",
+   "year": "2019",
+   "title": "Absorptive capacity and FDI spillovers in Vietnam",
+   "location": "Trang 8 (số in 6)",
+   "links": [],
+   "cited_at": [
+    {
+     "location": "Trang 3 (số in 1)",
+     "section": "1.2. Research objectives",
+     "citation": "Nguyễn (2019)",
+     "sentence": "According to Nguyễn (2019), spillovers depend on absorptive capacity."
+    }
+   ]
+  },
+  {
+   "no": 19,
+   "apa": "Nguyễn Văn Thắng. (2018). Giáo trình kinh tế lượng. NXB Đại học Kinh tế Quốc dân.",
+   "authors": "Nguyễn Văn Thắng",
+   "first_author": "Nguyễn Văn Thắng",
+   "year": "2018",
+   "title": "Giáo trình kinh tế lượng",
+   "location": "Trang 8 (số in 6)",
+   "links": [],
+   "cited_at": [
+    {
+     "location": "Trang 6 (số in 4)",
+     "section": "CHAPTER 3. DATA AND METHOD",
+     "citation": "Nguyễn Văn Thắng (2018)",
+     "sentence": "Wage data come from Nguyễn Văn Thắng (2018)."
+    }
+   ]
+  },
+  {
+   "no": 20,
+   "apa": "OECD. (2021). OECD investment policy reviews: Viet Nam 2021. OECD Publishing.",
+   "authors": "OECD",
+   "first_author": "OECD",
+   "year": "2021",
+   "title": "OECD investment policy reviews: Viet Nam 2021",
+   "location": "Trang 8 (số in 6)",
+   "links": [],
+   "cited_at": [
+    {
+     "location": "Trang 4 (số in 2)",
+     "section": "2.1. Theoretical background",
+     "citation": "OECD (2021)",
+     "sentence": "OECD (2021) and UNCTAD (2023) highlight the role of global value chains, and Javorcik (2004) shows that backward linkages matter."
+    }
+   ]
+  },
+  {
+   "no": 21,
+   "apa": "Pham, Q. (2022). A fabricated study of investment incentives. Journal of Imaginary Economics, 1(1), 1–10. https://doi.org/10.9999/fake.2022.001",
+   "authors": "Pham, Q",
+   "first_author": "Pham",
+   "year": "2022",
+   "title": "A fabricated study of investment incentives",
+   "location": "Trang 8 (số in 6)",
+   "links": [
+    {
+     "url": "https://doi.org/10.9999/fake.2022.001",
+     "kind": "doi",
+     "doi": "10.9999/fake.2022.001",
+     "from": "text"
+    }
+   ],
+   "cited_at": [
+    {
+     "location": "Trang 6 (số in 4)",
+     "section": "CHAPTER 3. DATA AND METHOD",
+     "citation": "(Pham, 2022)",
+     "sentence": "A recent working paper (Pham, 2022) reaches a similar conclusion, in line with the eclectic paradigm (Dunning & Lundan, 2008)."
+    }
+   ]
+  },
+  {
+   "no": 22,
+   "apa": "Smith, J., & Jones, K (2020). Foreign ownership and wages. Labour Economics, 64, 101–115.",
+   "authors": "Smith, J., & Jones, K",
+   "first_author": "Smith",
+   "year": "2020",
+   "title": "Foreign ownership and wages",
+   "location": "Trang 8 (số in 6)",
+   "links": [],
+   "cited_at": [
+    {
+     "location": "Trang 3 (số in 1)",
+     "section": "1.2. Research objectives",
+     "citation": "Smith and Jones (2020)",
+     "sentence": "Similarly, Smith and Jones (2020) find positive wage effects, whereas Aitken and Harrison (1999) report negative spillovers in Venezuela."
+    },
+    {
+     "location": "Trang 6 (số in 4)",
+     "section": "CHAPTER 3. DATA AND METHOD",
+     "citation": "Smith's (2020)",
+     "sentence": "Smith's (2020) model is extended by Walker (2015)."
+    },
+    {
+     "location": "Trang 9 (số in 7)",
+     "section": "APPENDIX A. SURVEY QUESTIONNAIRE",
+     "citation": "Smith and Jones (2020)",
+     "sentence": "Items Q2–Q6 were adapted from Smith and Jones (2020)."
+    }
+   ]
+  },
+  {
+   "no": 23,
+   "apa": "Tran, M. (2020). FDI and wages in Vietnamese provinces [Working paper]. https://papers.example.net/working-papers/2020/fdi-and-wages-in-vietnamese-provinces-evidence-from-enterprise-census-data.pdf",
+   "authors": "Tran, M",
+   "first_author": "Tran",
+   "year": "2020",
+   "title": "FDI and wages in Vietnamese provinces [Working paper]",
+   "location": "Trang 8 (số in 6)",
+   "links": [
+    {
+     "url": "https://papers.example.net/working-papers/2020/fdi-and-wages-in-vietnamese-provinces-evidence-from-enterprise-census-data.pdf",
+     "kind": "url",
+     "doi": "",
+     "from": "text"
+    }
+   ],
+   "cited_at": [
+    {
+     "location": "Trang 6 (số in 4)",
+     "section": "CHAPTER 3. DATA AND METHOD",
+     "citation": "(Tran, 2020)",
+     "sentence": "Firm-level studies reach similar conclusions about wages and productivity (Do, 2018; Le, 2019; Tran, 2020)."
+    }
+   ]
+  },
+  {
+   "no": 24,
+   "apa": "Tran, T. H., & Le, V. (2018) Labour mobility and knowledge spillovers. Vietnam Economic Review, 5(3), 33–50.",
+   "authors": "Tran, T. H., & Le, V",
+   "first_author": "Tran",
+   "year": "2018",
+   "title": "Labour mobility and knowledge spillovers",
+   "location": "Trang 8 (số in 6)",
+   "links": [],
+   "cited_at": [
+    {
+     "location": "Trang 4 (số in 2)",
+     "section": "2.2. Empirical evidence",
+     "citation": "(Trần & Lê, 2018, p. 45)",
+     "sentence": "Domestic firms benefit through labour mobility (Trần & Lê, 2018, p. 45), although the evidence is mixed (e.g., Lee, 2020a; Lee, 2020b; Hoàng, 2017)."
+    }
+   ]
+  },
+  {
+   "no": 25,
+   "apa": "UNCTAD. (2021). World investment report 2021: Investing in sustainable recovery. United Nations.",
+   "authors": "UNCTAD",
+   "first_author": "UNCTAD",
+   "year": "2021",
+   "title": "World investment report 2021: Investing in sustainable recovery",
+   "location": "Trang 8 (số in 6)",
+   "links": [],
+   "cited_at": []
+  },
+  {
+   "no": 26,
+   "apa": "Vietnam Briefing. (2023, March 15). Vietnam's FDI attraction in 2022: Key figures. https://news.example.com/vietnam-fdi-attraction-2022-key-figures",
+   "authors": "Vietnam Briefing",
+   "first_author": "Vietnam Briefing",
+   "year": "2023",
+   "title": "Vietnam's FDI attraction in 2022: Key figures",
+   "location": "Trang 8 (số in 6)",
+   "links": [
+    {
+     "url": "https://news.example.com/vietnam-fdi-attraction-2022-key-figures",
+     "kind": "url",
+     "doi": "",
+     "from": "text"
+    }
+   ],
+   "cited_at": [
+    {
+     "location": "Trang 6 (số in 4)",
+     "section": "CHAPTER 3. DATA AND METHOD",
+     "citation": "(Vietnam Briefing, 2023)",
+     "sentence": "Official reports describe the same upward trend (Asian Development Bank, 2020; Ministry of Planning and Investment, 2022; Vietnam Briefing, 2023), and the most recent figures come from World Bank (2023)."
+    }
+   ]
+  },
+  {
+   "no": 27,
+   "apa": "Walker, R. Globalization and labor markets. Routledge.",
+   "authors": "Walker, R",
+   "first_author": "Walker",
+   "year": "",
+   "title": "Globalization and labor markets",
+   "location": "Trang 8 (số in 6)",
+   "links": [],
+   "cited_at": []
+  },
+  {
+   "no": 28,
+   "apa": "World Bank. (2022). World development report 2022: Finance for an equitable recovery. World Bank.",
+   "authors": "World Bank",
+   "first_author": "World Bank",
+   "year": "2022",
+   "title": "World development report 2022: Finance for an equitable recovery",
+   "location": "Trang 8 (số in 6)",
+   "links": [],
+   "cited_at": [
+    {
+     "location": "Trang 3 (số in 1)",
+     "section": "1.1. Background of the study",
+     "citation": "(World Bank, 2022)",
+     "sentence": "Foreign direct investment (FDI) is widely regarded as a channel of technology transfer (Borensztein et al., 1998; World Bank, 2022)."
+    }
+   ]
+  },
+  {
+   "no": 29,
+   "apa": "World Bank. (2023). Vietnam country economic update: Unlocking growth. World Bank Open Knowledge Repository.",
+   "authors": "World Bank",
+   "first_author": "World Bank",
+   "year": "2023",
+   "title": "Vietnam country economic update: Unlocking growth",
+   "location": "Trang 8 (số in 6)",
+   "links": [
+    {
+     "url": "https://openknowledge.example.org/entities/publication/vietnam-economic-update-2023",
+     "kind": "url",
+     "doi": "",
+     "from": "hyperlink"
+    }
+   ],
+   "cited_at": [
+    {
+     "location": "Trang 6 (số in 4)",
+     "section": "CHAPTER 3. DATA AND METHOD",
+     "citation": "World Bank (2023)",
+     "sentence": "Official reports describe the same upward trend (Asian Development Bank, 2020; Ministry of Planning and Investment, 2022; Vietnam Briefing, 2023), and the most recent figures come from World Bank (2023)."
+    }
+   ]
+  },
+  {
+   "no": 30,
+   "apa": "Zhang, L. (2017). Special economic zones and regional development. China Economic Review, 45, 1–15.",
+   "authors": "Zhang, L",
+   "first_author": "Zhang",
+   "year": "2017",
+   "title": "Special economic zones and regional development",
+   "location": "Trang 8 (số in 6)",
+   "links": [],
+   "cited_at": []
+  }
+ ]
+}

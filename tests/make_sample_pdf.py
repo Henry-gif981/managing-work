@@ -31,6 +31,7 @@ from docx.enum.section import WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.oxml import OxmlElement
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 
@@ -131,6 +132,31 @@ def para(doc, text, *, size=13, bold=False, italic=False, align=WD_ALIGN_PARAGRA
     return p
 
 
+def para_parts(doc, parts, **kw):
+    """Đoạn gồm nhiều mẩu: chuỗi thường hoặc (chữ, url) = link ẩn sau chữ."""
+    p = para(doc, parts[0] if isinstance(parts[0], str) else "", **kw)
+    for part in parts[1:] if isinstance(parts[0], str) else parts:
+        if isinstance(part, str):
+            _font(p.add_run(part), kw.get("size", 13))
+            continue
+        text, url = part
+        h = OxmlElement("w:hyperlink")
+        h.set(qn("r:id"), p.part.relate_to(url, RT.HYPERLINK, is_external=True))
+        run, rpr, fonts, sz, t = (OxmlElement(x) for x in ("w:r", "w:rPr", "w:rFonts", "w:sz", "w:t"))
+        for attr in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+            fonts.set(qn(attr), "Times New Roman")
+        sz.set(qn("w:val"), str(kw.get("size", 13) * 2))
+        rpr.append(fonts)
+        rpr.append(sz)
+        t.text = text
+        t.set(qn("xml:space"), "preserve")
+        run.append(rpr)
+        run.append(t)
+        h.append(run)
+        p._p.append(h)
+    return p
+
+
 def heading(doc, text, level):
     if level == 1:
         return para(doc, text, size=14, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, indent=0, before=12, after=12,
@@ -165,7 +191,7 @@ def number_pages(section, fmt):
     (mar.addnext if mar is not None else sect.append)(pg)
 
 
-def build_docx(path):
+def build_docx(path, references=None, extra_body=()):
     doc = Document()
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Cm(21), Cm(29.7)
@@ -250,15 +276,19 @@ def build_docx(path):
     body(METHOD)
     body(BODY_CH1[7])
     body(BODY_CH1[8])
+    for t in extra_body:
+        body(t)
     body(LIMITS)
 
     # --- References: thụt treo, không có khoảng cách giữa các mục
     p = heading(doc, "REFERENCES", 1)
     p.paragraph_format.page_break_before = True
-    for ref in REFERENCES:
-        flush = ref.startswith(FLUSH_REFS)
-        para(doc, ref, indent=0 if flush else -1.27, left=0 if flush else 1.27)
-        expected["references"].append(ref)
+    for ref in REFERENCES if references is None else references:
+        parts = ref if isinstance(ref, (list, tuple)) else [ref]
+        text = "".join(x if isinstance(x, str) else x[0] for x in parts)
+        flush = text.startswith(FLUSH_REFS)
+        para_parts(doc, list(parts), indent=0 if flush else -1.27, left=0 if flush else 1.27)
+        expected["references"].append(text)
 
     # --- Phụ lục
     p = heading(doc, "APPENDIX A. SURVEY QUESTIONNAIRE", 1)
@@ -270,15 +300,15 @@ def build_docx(path):
     return expected
 
 
-def build(out_pdf=os.path.join(HERE, "sample_thesis.pdf")):
+def build(out_pdf=os.path.join(HERE, "sample_thesis.pdf"), stem="sample_thesis_pdf", references=None, extra_body=()):
     out_dir = os.path.dirname(os.path.abspath(out_pdf))
-    docx_path = os.path.join(out_dir, "sample_thesis_pdf.docx")
-    expected = build_docx(docx_path)
+    docx_path = os.path.join(out_dir, stem + ".docx")
+    expected = build_docx(docx_path, references, extra_body)
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", tmp, docx_path],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
-        shutil.move(os.path.join(tmp, "sample_thesis_pdf.pdf"), out_pdf)
-    with open(os.path.join(out_dir, "sample_thesis_pdf_expected.json"), "w", encoding="utf-8") as fh:
+        shutil.move(os.path.join(tmp, stem + ".pdf"), out_pdf)
+    with open(os.path.join(out_dir, stem + "_expected.json"), "w", encoding="utf-8") as fh:
         json.dump(expected, fh, ensure_ascii=False, indent=1)
     return out_pdf
 

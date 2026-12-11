@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra trích dẫn APA 7 (v3)</title>
+<meta name="claude:search" content="Công cụ kiểm tra trích dẫn APA 7 cho khóa luận Word (.docx) hoặc PDF, chạy ngay trên trình duyệt. Kéo thả file vào để xem trích dẫn thiếu, tài liệu không được trích, trùng năm chưa đánh a/b, lỗi định dạng, thứ tự ABC, DOI qua Crossref và tải báo cáo Excel. Mỗi chỗ cần sửa được chụp lại và khoanh màu trên ảnh trang; xuất danh sách link trong danh mục để kiểm tra bằng script rồi nạp kết quả: link sống, hỏng, cần xem lại và nguồn thay thế. Giao diện trang giấy trắng với dấu bút đỏ của người chấm bài; còn gọi là citation checker, reference list checker, broken link checker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, sober like a newspaper's checking desk
+   IDEA an editor's proof sheet marked in red pen; the bibliography as a card index
+   PICTURE the reference list drawn as index cards coloured by verdict, under the finding as headline
+   COLOUR white, ink #121212, red #e3120b errors, amber review, slate #2e6f8e, panels #e3ecf0; night #10191e
+   TYPE Source Serif 4 600 display + Inter
+   LAYOUT laptop: title, control strip (drop | options), finding + figures, card index, tabbed tables; phone: same order stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e8eef1);--mute:light-dark(#56616b,#9fb0bb);--rule:light-dark(#d3dbe0,#2b3c46);--panel:light-dark(#e3ecf0,#17262e);--red:light-dark(#d10f08,#ff6a5f);--redbg:light-dark(#fde2df,#4a1d1a);--amb:light-dark(#9a5200,#f3a64a);--ambbg:light-dark(#fdebd0,#463218);--slate:light-dark(#2e6f8e,#86bcd6);--okbg:light-dark(#ffffff,#132029)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.fig b{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:-.02em}
+header.band{padding-bottom:12px}
+.head{display:flex;gap:16px;align-items:flex-start}
+.tab{flex:none;background:var(--red);color:#fff;font-weight:700;font-size:15px;padding:10px 12px 8px;line-height:1;border-radius:2px;margin-top:6px}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.05;margin:0;text-wrap:balance}
+.lede{margin:8px 0 0;color:var(--mute);max-width:68ch}
+.ctl .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding-top:4px}
+.drop{border:2px dashed var(--rule);border-radius:6px;background:var(--panel);padding:18px;display:flex;gap:16px;align-items:center;transition:border-color .15s}
+.drop.over{border-color:var(--red)}
+.drop svg{flex:none;width:52px;height:64px}
+.drop b{display:block;font-size:17px;overflow-wrap:anywhere}
+.drop .meta{color:var(--mute);font-size:14px;margin:2px 0 10px}
+.opts{border:1px solid var(--rule);border-radius:6px;padding:16px;display:grid;gap:10px;align-content:start}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--slate);margin:0}
+input[type=email],input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:9px 11px;width:100%}
+input:focus-visible,button:focus-visible,.btn:focus-within{outline:3px solid color-mix(in srgb,var(--slate) 55%,transparent);outline-offset:2px}
+.note{margin:0;font-size:14px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+button,.btn{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:hover,.btn:hover{background:var(--panel)}
+button.primary{background:var(--ink);color:var(--bg)}
+button.primary:hover{background:color-mix(in srgb,var(--ink) 85%,var(--bg))}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+#status{margin:0;font-size:14px;min-height:1.4em}
+#status.err{color:var(--red);font-weight:600}
+.res .wrap{border-top:2px solid var(--ink);padding-top:18px}
+.banner{margin:0 0 10px;font-size:14px;color:var(--slate);font-weight:600}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.08;margin:0;text-wrap:balance;max-width:36ch}
+.sub{margin:6px 0 18px;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.fig{padding:12px 14px;border-right:1px solid var(--rule)}
+.fig:first-child{padding-left:0}
+.fig:last-child{border-right:0}
+.fig b{display:block;font-size:clamp(30px,4vw,42px);line-height:1;white-space:nowrap}
+.fig span{display:block;font-size:14px;color:var(--mute);margin-top:4px}
+.fig.e b{color:var(--red)}
+.fig.w b{color:var(--amb)}
+.fig.z b{color:var(--mute)}
+.idxhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin:22px 0 10px}
+.idxhead h3{margin:0;font-size:17px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:1px solid var(--rule)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.card{display:grid;grid-template-columns:1fr auto;gap:0 6px;align-items:baseline;text-align:left;min-height:72px;padding:8px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--okbg);color:var(--ink);font-weight:400}
+.card:hover{background:var(--panel)}
+.card .n{font-size:13px;color:var(--mute)}
+.card .c{font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
+.card b{grid-column:1/-1;font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .y{grid-column:1/-1;font-size:14px;font-variant-numeric:tabular-nums}
+.card.e{background:var(--redbg);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.card.e .c{color:var(--red);font-weight:600}
+.card.w{background:var(--ambbg);border-color:color-mix(in srgb,var(--amb) 40%,transparent)}
+.det .wrap{border-top:1px solid var(--rule);padding-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:0 4px;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:0 12px;font-weight:500;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red);font-weight:600}
+.tabs button .k{font-variant-numeric:tabular-nums;margin-left:4px;font-size:13px}
+.tools{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.tools input{max-width:360px}
+.tools span{font-size:14px;color:var(--mute);white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px;vertical-align:bottom;white-space:nowrap}
+td{border-bottom:1px solid var(--rule);padding:8px;vertical-align:top;overflow-wrap:anywhere}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.nw{white-space:nowrap}
+tr.e td{background:var(--redbg)}
+tr.w td{background:var(--ambbg)}
+:root{--graybg:light-dark(#eceff1,#1f2b33)}
+tr.g td{background:var(--graybg);color:var(--mute)}
+.lnk{overflow-wrap:anywhere}
+.st{font-weight:700;white-space:nowrap}
+tr.flash td{outline:2px solid var(--slate);outline-offset:-2px}
+td ul{margin:0;padding-left:18px}
+mark{background:none;color:var(--red);font-weight:700}
+.ctx{max-width:60ch}
+.empty{padding:24px 0;color:var(--mute)}
+footer.band{color:var(--mute);font-size:14px;padding-top:8px}
+footer p{margin:0 0 6px;max-width:90ch}
+.sh{font-size:clamp(26px,3.4vw,36px)}
+.fix .wrap{border-top:2px solid var(--ink);padding-top:18px}
+.lead2{margin:6px 0 14px;color:var(--mute);max-width:84ch}
+.ffilter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.ffilter button{min-height:40px;font-weight:500;font-size:14px;padding:0 12px}
+.ffilter button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ffilter .k{font-variant-numeric:tabular-nums;font-size:13px;opacity:.8}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;flex:none}
+.sw-missing{background:#e3120b}.sw-review{background:#d97706}.sw-ref{border:2px dashed #e3120b}.sw-link{border:2px dashed #1d4ed8}
+.fixgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+.fixlist{display:grid;gap:14px}
+.fx{border:1px solid var(--rule);border-radius:6px;padding:12px 14px;background:var(--bg);scroll-margin:16px}
+.fx.flash{outline:3px solid var(--slate);outline-offset:2px}
+.fxh{display:flex;gap:10px;align-items:flex-start}
+.fxh b{display:block;font-size:15px;line-height:1.3}
+.fxh span{font-size:13px;color:var(--mute)}
+.fxn{flex:none;min-width:30px;height:30px;border-radius:15px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;padding:0 6px;font-variant-numeric:tabular-nums}
+.k-missing .fxn{background:#e3120b}
+.k-review .fxn{background:#d97706}
+.k-ref .fxn{background:var(--bg);color:var(--red);border:2px dashed #e3120b}
+.k-ref.w .fxn{color:var(--amb);border-color:#d97706}
+.k-link .fxn{background:var(--bg);color:#1d4ed8;border:2px dashed #1d4ed8}
+.fxd b{color:var(--ink)}
+#tabNote{margin:0 0 10px;font-size:14px;color:var(--mute);max-width:100ch}
+#tabNote b{color:var(--ink)}
+.fxw{margin:8px 0 2px;font-weight:600;overflow-wrap:anywhere}
+.fxd{margin:2px 0;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.shot{margin-top:10px;border:1px solid var(--rule);border-radius:4px;background:#fff;min-height:96px;display:grid;place-items:center;overflow:hidden}
+.shot canvas{display:block;width:100%;height:auto}
+.shot .ph{font-size:13px;color:#56616b;padding:18px}
+.fxa{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fxa button{min-height:40px;font-size:14px;padding:0 12px}
+.viewer{position:sticky;top:12px;border:1px solid var(--rule);border-radius:6px;padding:10px;background:var(--panel);display:flex;flex-direction:column;gap:8px;max-height:calc(100vh - 24px)}
+.vbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vbar select{font:inherit;font-size:15px;min-height:40px;flex:1 1 11em;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);padding:0 8px}
+.vbar button{min-height:40px;padding:0 10px;font-size:14px}
+.vbox{overflow:auto;background:#fff;border:1px solid var(--rule);border-radius:4px;min-height:160px;flex:1 1 auto}
+.vbox canvas{display:block;width:100%;height:auto;cursor:pointer}
+.vmsg{margin:0;font-size:13px;color:var(--mute)}
+@media(max-width:900px){.fixgrid{grid-template-columns:minmax(0,1fr)}.viewer{position:static;max-height:none;order:-1}.vbox{max-height:72vh}}
+@media(max-width:760px){.ctl .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.drop svg{width:40px;height:50px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;text-align:right}.stack td::before{content:attr(data-l);font-weight:600;text-align:left;flex:none;max-width:40%}.stack td .v{text-align:right}.stack td.wide{display:block;text-align:left}.stack td.wide .v{text-align:left}.stack td.wide::before{display:block}.stack td:empty{display:none}td.num{white-space:normal}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap head">
+  <div class="tab">APA 7</div>
+  <div>
+    <h1>Kiểm tra trích dẫn</h1>
+    <p class="lede">Kéo thả khóa luận .docx hoặc .pdf vào đây để đối chiếu trích dẫn trong bài với danh mục tài liệu tham khảo. File được đọc ngay trên trình duyệt, không gửi lên máy chủ nào.</p>
+  </div>
+</div></header>
+
+<section class="band ctl" style="padding-top:0"><div class="wrap">
+  <div class="drop" id="drop">
+    <svg viewBox="0 0 52 64" aria-hidden="true"><path d="M4 2h32l14 14v44a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><path d="M36 2v14h14" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M10 26h26M10 33h30M10 40h22M10 47h28" stroke="var(--mute)" stroke-width="2"/><path d="M28 44l6 7 12-16" fill="none" stroke="var(--red)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>
+      <b id="fname">Kéo thả file .docx hoặc .pdf vào đây</b>
+      <p class="meta" id="fmeta">hoặc chọn file từ máy (Word 2007 trở lên, hoặc PDF xuất từ Word)</p>
+      <label class="btn" for="file">Chọn file .docx / .pdf<input type="file" id="file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
+    </div>
+  </div>
+  <div class="opts">
+    <label class="chk"><input type="checkbox" id="online"> Kiểm tra online qua Crossref</label>
+    <p class="note" id="onlineNote">Kiểm tra DOI có tồn tại, tiêu đề và năm có khớp; tài liệu chưa có DOI thì tìm DOI gợi ý. Chỉ nội dung từng mục tài liệu tham khảo được gửi tới api.crossref.org.</p>
+    <input type="email" id="mail" placeholder="Email của bạn (tuỳ chọn, Crossref ưu tiên phục vụ)" autocomplete="email">
+    <div class="acts">
+      <button id="rerun" type="button">Kiểm tra lại</button>
+      <button id="xlsx" type="button" class="primary">Tải báo cáo Excel</button>
+      <button id="savepage" type="button" hidden>Tải trang này về máy</button>
+    </div>
+    <div class="acts">
+      <button id="linksJson" type="button">Tải danh sách link (.json)</button>
+      <label class="btn" for="linkFile">Nạp kết quả kiểm tra link (.json)<input type="file" id="linkFile" accept=".json,application/json"></label>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band res" style="padding-top:8px"><div class="wrap">
+  <p class="banner" id="banner">Đang hiển thị ví dụ: một khóa luận mẫu có cài sẵn lỗi. Kéo file của bạn vào để kiểm tra.</p>
+  <h2 id="finding">Đang đọc file mẫu…</h2>
+  <p class="sub" id="sub"></p>
+  <div class="figs" id="figs"></div>
+  <div class="idxhead">
+    <h3>Danh mục tài liệu tham khảo – mỗi thẻ là một tài liệu</h3>
+    <div class="legend"><span><i style="background:var(--redbg)"></i>Lỗi nặng: không được trích, DOI không tồn tại</span><span><i style="background:var(--ambbg)"></i>Cần xem lại</span><span><i style="background:var(--okbg)"></i>Ổn</span></div>
+  </div>
+  <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band det" style="padding-top:8px"><div class="wrap">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <p id="tabNote" hidden></p>
+  <div class="tools"><input type="search" id="filter" placeholder="Lọc trong bảng (tên tác giả, năm, lỗi…)"><span id="count"></span></div>
+  <div class="scroll"><table id="tbl" class="stack"></table></div>
+</div></section>
+
+<section class="band fix" id="fixes" style="padding-top:8px" hidden><div class="wrap">
+  <h2 class="sh">Chỗ cần sửa trong bài</h2>
+  <p class="lead2" id="fixLead"></p>
+  <div class="ffilter" id="fixFilter" role="group" aria-label="Lọc theo loại"></div>
+  <div class="fixgrid">
+    <div class="fixlist" id="fixList"></div>
+    <aside class="viewer" id="viewer" aria-label="Khung xem trang">
+      <div class="vbar"><button type="button" id="vPrev">‹ Trang trước</button><select id="vSel" aria-label="Chọn trang"></select><button type="button" id="vNext">Trang sau ›</button><button type="button" id="vPng">Tải ảnh trang</button></div>
+      <div class="vbox"><canvas id="vCanvas" width="10" height="10"></canvas></div>
+      <p class="vmsg" id="vMsg"></p>
+    </aside>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p>Cách đối chiếu: họ tác giả đầu tiên + năm, bỏ dấu tiếng Việt khi so sánh. Nhận cả trích dẫn trong ngoặc (Author, 2020) và dạng kể Author (2020); bỏ qua (Table 2.1), (Figure 3), (2015–2020), January 2020, (FDI). Danh mục được lấy từ tiêu đề “References / Reference list / Bibliography / Tài liệu tham khảo” cuối cùng, dừng ở “Appendix / Phụ lục”.</p>
+  <p>Với PDF, chữ được đọc kèm toạ độ bằng pdf.js nên mỗi chỗ cần sửa có ảnh chụp khoanh đúng vị trí; vị trí ghi “Trang N (số in M)”: N là trang thứ mấy trong file, M là số in ở chân trang. PDF dạng ảnh scan không có lớp chữ nên không đọc được.</p>
+  <p>Đỏ = lỗi nặng, cam = cần xem lại. Crossref trả 404 cũng có thể là DOI của DataCite/Zenodo: kiểm tra tay tại doi.org. Bản dòng lệnh cùng logic: check_citations.py.</p>
+</div></footer>
+
+<script>
+'use strict';
+{
+const SAMPLE_B64 = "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";
+const PAGE_SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+class CheckError extends Error {}
+const CURRENT_YEAR = new Date().getFullYear();
+const TITLE_MATCH = 0.85, PAUSE_MS = 300;
+const PAREN = 'Trong ngoặc', NARR = 'Dạng kể';
+
+/* ---------- chuỗi ---------- */
+const stripAccents = s => (s || '').replace(/đ/g, 'd').replace(/Đ/g, 'D').normalize('NFD').replace(/\p{Mn}/gu, '');
+const norm = s => stripAccents(s).toLowerCase().replace(/['’`´]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^the /, '');
+const trimChars = (s, ch) => { let a = 0, b = s.length; while (a < b && ch.includes(s[a])) a++; while (b > a && ch.includes(s[b - 1])) b--; return s.slice(a, b); };
+const rtrimChars = (s, ch) => { let b = s.length; while (b > 0 && ch.includes(s[b - 1])) b--; return s.slice(0, b); };
+const isUpperStart = t => /^\p{Lu}/u.test(t || '');
+const isLowerStart = t => /^\p{Ll}/u.test(t || '');
+const isLowerTok = t => t === t.toLowerCase() && t !== t.toUpperCase();
+const shorten = (s, n = 90) => { s = (s || '').replace(/\s+/g, ' ').trim(); return s.length <= n ? s : s.slice(0, n - 1).trimEnd() + '…'; };
+const uniq = a => [...new Set(a)];
+function longestMatch(a, b, alo, ahi, blo, bhi) {
+  let best = 0, bi = alo, bj = blo, prev = new Array(bhi - blo + 1).fill(0);
+  for (let i = alo; i < ahi; i++) {
+    const cur = new Array(bhi - blo + 1).fill(0);
+    for (let j = blo; j < bhi; j++) if (a[i] === b[j]) { const v = prev[j - blo] + 1; cur[j - blo + 1] = v; if (v > best) { best = v; bi = i - v + 1; bj = j - v + 1; } }
+    prev = cur;
+  }
+  return [bi, bj, best];
+}
+function ratio(a, b) {  // như difflib.SequenceMatcher.ratio()
+  if (!a || !b) return 0;
+  let total = 0; const st = [[0, a.length, 0, b.length]];
+  while (st.length) {
+    const [alo, ahi, blo, bhi] = st.pop(); const [i, j, k] = longestMatch(a, b, alo, ahi, blo, bhi);
+    if (k) { total += k; if (alo < i && blo < j) st.push([alo, i, blo, j]); if (i + k < ahi && j + k < bhi) st.push([i + k, ahi, j + k, bhi]); }
+  }
+  return 2 * total / (a.length + b.length);
+}
+const similarName = (a, b) => { if (!a || !b || a === b) return false; const r = ratio(a, b); return r >= 0.9 || (a[0] === b[0] && r >= 0.8); };
+
+/* ---------- biểu thức chính quy ---------- */
+const WC = '\\p{L}\\p{N}_', UP = '\\p{Lu}';
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const YEAR_NUM = '(?:1[5-9]\\d\\d|20\\d\\d)';
+const YEAR_TOKEN = `(?:${YEAR_NUM}[a-rt-z]?(?![${WC}])|n\\.\\s?d\\.(?:-[a-z])?|[Ii]n\\s+[Pp]ress(?:-[a-z])?|[Ff]orthcoming)`;
+const SUFFIX_ONLY = `[a-z](?![${WC}.])`;
+const YEARS_LIST = `${YEAR_TOKEN}(?:\\s*,\\s*(?:${YEAR_TOKEN}|${SUFFIX_ONLY}))*`;
+const LOC = '(?:(?:[Pp]p?|[Pp]aras?|[Cc]haps?|[Cc]h|[Ss]ecs?|[Tt]r|[Vv]ol|[Nn]o|[Ff]igs?|nn?|[Ll]ines?|[Ss]lides?|[Ss]ections?|[Cc]hapters?|[Tt]ables?|[Ff]igures?|[Aa]ppendix|[Pp]art|[Mm]in|[Tt]ập|[Tt]rang)\\.?\\s*\\S.*?|\\d.*?)';
+const AS_CITED = '(?:[Aa]s\\s+cited\\s+in|[Cc]ited\\s+in|[Qq]uoted\\s+in)';
+const PAREN_CIT_RE = new RegExp(`^(?<auth>.+?)\\s*,\\s*(?<years>${YEARS_LIST})(?:\\s*[,:]\\s*(?<loc>${LOC}))?\\s*\\.?$`, 'u');
+const NARR_YEARS_RE = new RegExp(`^(?<years>${YEARS_LIST})(?:\\s*[,:]\\s*(?<loc>${LOC}))??(?:\\s*,?\\s*${AS_CITED}\\s+(?<rest>.+))?\\s*\\.?$`, 'u');
+const YEAR_PAREN_RE = new RegExp(`\\(\\s*(?<y>${YEAR_NUM}[a-z]?|n\\.\\s?d\\.(?:-[a-z])?|[Ii]n\\s+[Pp]ress(?:-[a-z])?|[Ff]orthcoming)\\s*(?:[,;]\\s*(?<extra>[^()]*))?\\)`, 'u');
+const YEAR_SCAN_RE = new RegExp(`${YEAR_TOKEN}|${SUFFIX_ONLY}`, 'gu');
+const AS_CITED_SPLIT = new RegExp(`,?\\s*${AS_CITED}\\s+`, 'u');
+const words = s => s.split(' ');
+const PARTICLES = new Set(words('van von der den de del della di da du dos das la le ten ter bin al el'));
+const CONNECTORS = new Set(words('of for on the and & de du des la le van von der den da di dos das del y và'));
+const CONN = '(?:' + [...CONNECTORS].sort((a, b) => b.length - a.length).map(reEsc).join('|') + ')';
+const LEADP = '(?:(?:van|von|de|der|den|du|da|di|le|la|dos|das|del|ten|ter)\\s+)*';
+const TOKEN = `(?:${UP}\\.(?:${UP}\\.)+|${UP}[${WC}'’\\-]*)`;
+const PHRASE = `${LEADP}${TOKEN}(?:\\s+(?:${CONN}\\s+)*${TOKEN})*`;
+const NARR_AUTH_RE = new RegExp(`(?<![${WC}'’\\-])(?<auth>${PHRASE}(?:\\s*,\\s*(?:(?:and|&)\\s+)?${PHRASE})*(?:,?\\s+et\\s+al\\.?)?)(?<poss>['’]s?)?(?<alias>\\s*\\[[^\\]]{1,15}\\])?\\s*$`, 'u');
+const ALIAS_RE = new RegExp(`(?<full>${TOKEN}(?:\\s+(?:${CONN}\\s+)*${TOKEN}){1,12})\\s*[(\\[](?<abbr>${UP}[${WC}&\\-]{1,11})[)\\],;]`, 'gu');
+const TOKEN_OK_RE = new RegExp(`^(?:${UP}[${WC}'’\\-.]*|\\[[^\\]]+\\]|&|et|al\\.?)$`, 'u');
+const INITIALS_RE = new RegExp(`^(?:${UP}[a-z]?\\.\\s*(?:-\\s*)?)*(?:${UP}[a-z]?\\.|${UP})$`, 'u');
+const PERSON_GUESS_RE = new RegExp(`^((?:[^,.]+,\\s*(?:${UP}[a-z]?\\.\\s*(?:-\\s*)?)+,?\\s*(?:&\\s*)?)+)`, 'u');
+const BARE_YEAR_RE = new RegExp(`^(?<auth>.{2,250}?)[\\s,.]+(?<y>${YEAR_NUM}[a-z]?)\\s*[.,]\\s`, 'u');
+const PAREN_PREFIX_RE = /^\s*(?:(?:e\.\s?g\.|i\.\s?e\.|cf\.|see\s+also|see|also|for\s+example|for\s+instance|for\s+a\s+review|for\s+reviews?|for\s+details|for\s+more\s+details|reviewed\s+in|adapted\s+from|modified\s+from|derived\s+from|data\s+sources?|sources?|nguồn|data\s+from|based\s+on|following|according\s+to|in|from|by|and)(?!\p{L})\s*[,:]?\s*)+/iu;
+const LEADING_NUM_RE = /^\s*(?:\[\d{1,3}\]|\d{1,3}[.)])\s+/;
+const APPENDIX_RE = /^(?:appendix|appendices|annex|annexes|phu luc)\b/;
+const REF_HEADINGS = new Set(['references', 'reference list', 'list of references', 'bibliography', 'tai lieu tham khao', 'danh muc tai lieu tham khao', 'references cited', 'works cited', 'danh muc tham khao']);
+const NOT_AUTHOR_FIRST = new Set(words('table tables figure figures fig figs chart graph equation eq eqs model models appendix appendices section chapter part step phase stage panel column row hypothesis source sources note notes hinh bang bieu phu nguon box map annex exhibit scenario period quarter wave round sample case group version vol volume no number item items variable variables jan january feb february apr april jun june jul july aug august sep sept september oct october nov november dec december spring summer autumn winter monday tuesday wednesday thursday friday saturday sunday fy q n p r t f h et al ibid id'));
+const NOT_AUTHOR_WHOLE = new Set(['usd', 'vnd', 'eur', 'jpy', 'cny', 'gdp', 'gnp', 'gni', 'fdi', 'oda', 'cpi', 'ppp', 'hdi', 'tfp', 'roa', 'roe', 'sme', 'smes', 'soe', 'soes', 'covid', 'us', 'usd million', 'usd billion', 'vnd billion']);
+const LEADING_STOP = new Set(words('however similarly moreover furthermore additionally also thus therefore hence accordingly consequently nevertheless nonetheless meanwhile likewise conversely notably interestingly importantly recently previously earlier later finally first firstly second secondly third thirdly lastly overall indeed specifically particularly especially in on at by for from with as according following unlike like while whereas although though since because when after before the this these those that and but or yet so then both all some many most several further besides instead here there it we our their his her its they he she recent similar other another such applying using based building drawing adopting citing extending contrary notwithstanding if even only still despite regarding concerning within per via among between whether what which who how where why each every previous prior early seminal classic classical traditional empirical theoretical studies study research work works scholars researchers authors author data evidence source sources nguon theo'));
+const NOUNLIKE = new Set(words('studies study research work works scholars researchers authors author data evidence source sources recent similar other another such previous prior early seminal classic classical traditional empirical theoretical applying using based building drawing adopting citing extending contrary notwithstanding both all some many most several each every still even young'));
+const FUNCTION_STOP = new Set([...LEADING_STOP].filter(w => !NOUNLIKE.has(w)));
+const CUE_WORDS = new Set(words('see with by in from to of also cf eg ie including like as and following after per unlike than reviewed summarized summarised discussed documented reported noted shown argued found suggested proposed developed defined described used employed adopted applied adapted notably especially'));
+const STOP_KEY = new Set(words('of for and the on de du des y va'));
+const EVENT_WORDS = new Set(words('crisis war law laws decree act revolution agreement plan strategy program programme survey census election summit reform reforms pandemic treaty partnership resolution constitution code circular decision vision index report yearbook olympics games covid doi moi renovation cptpp evfta rcep wto asean apec'));
+
+/* ---------- năm ---------- */
+function yearParts(y) {
+  y = (y || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!y) return ['', ''];
+  let m = /^(\d{4})([a-z]?)$/.exec(y); if (m) return [m[1], m[2]];
+  m = /^n\. ?d\.(?:-([a-z]))?$/.exec(y); if (m) return ['n.d.', m[1] || ''];
+  m = /^in press(?:-([a-z]))?$/.exec(y); if (m) return ['in press', m[1] || ''];
+  return y === 'forthcoming' ? ['forthcoming', ''] : [y, ''];
+}
+const normalizeYear = y => { const [b, s] = yearParts(y); return (b === 'n.d.' || b === 'in press') && s ? `${b}-${s}` : b + s; };
+const yb = x => yearParts(x.year)[0], ys = x => yearParts(x.year)[1];
+function parseYears(str) {
+  const out = []; let last = null;
+  for (const m of str.matchAll(YEAR_SCAN_RE)) {
+    const tok = m[0].trim();
+    if (/^[a-z]$/.test(tok)) { if (last && /^\d+$/.test(last)) out.push(last + tok); continue; }
+    const y = normalizeYear(tok); out.push(y); last = yearParts(y)[0];
+  }
+  return out;
+}
+
+/* ---------- tác giả trong bài ---------- */
+function splitNames(auth) {
+  let a = (auth || '').replace(/\s*\[[^\]]*\]/g, '');
+  a = trimChars(a.replace(/,?\s+et\s+al\.?/g, ''), ' ,');
+  return a.split(/\s*,\s*(?:(?:and|&)\s+)?|\s+(?:and|&|và)\s+|\s*&\s*/u).map(p => p.trim()).filter(Boolean);
+}
+function looksLikeAuthor(a) {
+  a = (a || '').trim();
+  if (!a || a.length > 160) return false;
+  if (/\d/.test(a.replace(/\[[^\]]*\]/g, ''))) return false;
+  if (/[=<>%+±×\/\\|@#$*§]/.test(a)) return false;
+  const toks = a.split(/\s+/).map(t => trimChars(t, ',;')).filter(Boolean);
+  if (!toks.length || toks.length > 16) return false;
+  const first = toks[0];
+  if (!isUpperStart(first) && !PARTICLES.has(first.toLowerCase())) return false;
+  if (NOT_AUTHOR_FIRST.has(norm(first))) return false;
+  let caps = 0;
+  for (const t of toks) {
+    const tl = t.toLowerCase();
+    if (TOKEN_OK_RE.test(t)) { if (isUpperStart(t) || t.startsWith('[')) caps++; continue; }
+    if (CONNECTORS.has(tl) || PARTICLES.has(tl) || ['and', 'et', 'al.', 'al', 'và'].includes(tl)) continue;
+    return false;
+  }
+  if (!caps) return false;
+  return !NOT_AUTHOR_WHOLE.has(norm(trimChars(a.replace(/\[[^\]]*\]|\bet al\.?/g, '').trim(), ' ,')));
+}
+function splitAuthorExtras(auth) {
+  let a = (auth || '').trim(), alias = '', etal = false;
+  let m = /\s*\[([^\]]+)\]/.exec(a);
+  if (m) { alias = m[1].trim(); a = (a.slice(0, m.index) + a.slice(m.index + m[0].length)).trim(); }
+  m = /,?\s+et\s+al\.?(?:['’]s?)?$/.exec(a);
+  if (m) { etal = true; a = a.slice(0, m.index); }
+  return [trimChars(a.trim().replace(/['’]s?$/, '').trim(), ' ,'), etal, alias];
+}
+function cleanNarrativeAuthor(raw) {
+  const [a, etal] = splitAuthorExtras(raw);
+  let parts = a.split(',').map(p => p.trim()).filter(Boolean);
+  if (parts.length > 1 && (etal || !/^(?:and|&)\s/.test(parts[parts.length - 1]))) parts = parts.slice(-1);
+  while (parts.length) {
+    const toks = parts[0].split(/\s+/).filter(Boolean);
+    while (toks.length > 1 && (LEADING_STOP.has(norm(toks[0])) || (isLowerTok(toks[0]) && !PARTICLES.has(toks[0])))) toks.shift();
+    if (toks.length && !(toks.length === 1 && FUNCTION_STOP.has(norm(toks[0])))) { parts[0] = toks.join(' '); break; }
+    parts.shift();
+    if (parts.length) parts[0] = parts[0].replace(/^(?:and|&)\s+/, '');
+  }
+  if (!parts.length) return null;
+  const author = parts.join(', ');
+  return looksLikeAuthor(author) ? [author, etal] : null;
+}
+function findNarrativeAuthor(text, parenStart) {
+  const ws = Math.max(0, parenStart - 160), m = NARR_AUTH_RE.exec(text.slice(ws, parenStart));
+  if (!m) return null;
+  const c = cleanNarrativeAuthor(m.groups.auth + (m.groups.poss || ''));
+  if (!c) return null;
+  const alias = trimChars((m.groups.alias || '').trim(), '[]').trim();
+  let aStart = ws + m.index;
+  const first = c[0].split(/\s+/)[0], pos = text.indexOf(first, aStart);
+  if (pos >= 0 && pos + first.length <= parenStart) aStart = pos;
+  return [c[0], c[1], alias, aStart];
+}
+function parseParenPiece(piece) {
+  let s = piece.trim();
+  if (s.endsWith('.') && !/n\.\s?d\.$/.test(s)) s = s.slice(0, -1).trim();
+  s = s.replace(PAREN_PREFIX_RE, '');
+  const m = PAREN_CIT_RE.exec(s);
+  if (!m) return null;
+  let auth = m.groups.auth.trim();
+  const toks = auth.split(/\s+/).filter(Boolean);
+  if (toks.length && !isUpperStart(toks[0]) && !PARTICLES.has(toks[0].toLowerCase())) {
+    const idx = toks.findIndex(t => isUpperStart(t));
+    if (idx < 0 || idx > 8) return null;
+    if (!CUE_WORDS.has(toks[idx - 1].toLowerCase().replace(/[^a-z]/g, ''))) return null;
+    auth = toks.slice(idx).join(' ');
+  }
+  const [core, etal, alias] = splitAuthorExtras(auth);
+  if (!looksLikeAuthor(core)) return null;
+  const years = parseYears(m.groups.years);
+  if (!years.length) return null;
+  const f = auth.split(/\s+/)[0];
+  return { core, etal, alias, years, raw: f && s.includes(f) ? s.slice(s.indexOf(f)) : s };
+}
+function parenSegment(s, span) {
+  const res = [], pieces = s.split(AS_CITED_SPLIT);
+  pieces.forEach((piece, j) => {
+    const p = parseParenPiece(piece); if (!p) return;
+    for (const y of p.years) res.push({ authors: p.core, year: y, kind: PAREN, span, raw: `(${p.raw})`, etal: p.etal, secondary: j < pieces.length - 1, alias: p.alias });
+  });
+  return res;
+}
+function extractCitations(text) {
+  const out = [];
+  if (!text.includes('(')) return out;
+  for (const g of text.matchAll(/\(([^()]*)\)/g)) {
+    const content = g[1];
+    if (!/\d|n\.\s?d\.|[Ii]n\s+[Pp]ress|[Ff]orthcoming/.test(content)) continue;
+    const base = g.index + 1, gEnd = g.index + g[0].length;
+    const segs = [...content.matchAll(/[^;]+/g)].map(m => [m[0], base + m.index]);
+    for (let si = 0; si < segs.length; si++) {
+      const seg = segs[si][0], s = seg.trim();
+      if (!s) continue;
+      const off = segs[si][1] + seg.length - seg.trimStart().length, span = [off, off + s.length];
+      if (si === 0) {
+        const nm = NARR_YEARS_RE.exec(s);
+        if (nm) {
+          const na = findNarrativeAuthor(text, g.index);
+          if (na) for (const y of parseYears(nm.groups.years)) out.push({ authors: na[0], year: y, kind: NARR, span: [na[3], gEnd], raw: text.slice(na[3], gEnd), etal: na[1], secondary: !!nm.groups.rest, alias: na[2] });
+          if (nm.groups.rest) out.push(...parenSegment(nm.groups.rest, span));
+          continue;
+        }
+      }
+      out.push(...parenSegment(s, span));
+    }
+  }
+  return out;
+}
+
+/* ---------- đọc .docx (zip + XML) ---------- */
+const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const RNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const MCNS = 'http://schemas.openxmlformats.org/markup-compatibility/2006';
+function zipDir(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new CheckError('File không phải .docx hợp lệ (không đọc được cấu trúc zip). Hãy mở bằng Word và “Save As” sang .docx.');
+  const n = dv.getUint16(eocd + 10, true), entries = {}; let p = dv.getUint32(eocd + 16, true);
+  const td = new TextDecoder();
+  for (let k = 0; k < n && dv.getUint32(p, true) === 0x02014b50; k++) {
+    const fl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    entries[td.decode(u8.subarray(p + 46, p + 46 + fl))] = { method: dv.getUint16(p + 10, true), csize: dv.getUint32(p + 20, true), lho: dv.getUint32(p + 42, true) };
+    p += 46 + fl + el + cl;
+  }
+  return { u8, dv, entries };
+}
+async function zipText(z, name) {
+  const e = z.entries[name]; if (!e) return null;
+  const start = e.lho + 30 + z.dv.getUint16(e.lho + 26, true) + z.dv.getUint16(e.lho + 28, true);
+  const data = z.u8.subarray(start, start + e.csize);
+  let out;
+  if (e.method === 0) out = data;
+  else if (e.method === 8) {
+    if (typeof DecompressionStream === 'undefined') throw new CheckError('Trình duyệt quá cũ, không giải nén được .docx. Hãy dùng Chrome, Edge, Firefox hoặc Safari bản mới.');
+    out = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  } else throw new CheckError('Kiểu nén trong file .docx không được hỗ trợ.');
+  return new TextDecoder('utf-8').decode(out);
+}
+const kids = (el, ln) => [...el.children].filter(c => c.namespaceURI === W && c.localName === ln);
+const kid = (el, ln) => kids(el, ln)[0];
+function styleInfo(sdoc) {
+  const names = {}, outline = {}, based = {}, heading = new Set(), toc = new Set();
+  if (sdoc) for (const st of sdoc.getElementsByTagNameNS(W, 'style')) {
+    const sid = st.getAttributeNS(W, 'styleId'); if (!sid) continue;
+    const nm = kid(st, 'name'); names[sid] = nm ? nm.getAttributeNS(W, 'val') : sid;
+    const ppr = kid(st, 'pPr'), ol = ppr && kid(ppr, 'outlineLvl');
+    if (ol && /^\d+$/.test(ol.getAttributeNS(W, 'val') || '')) outline[sid] = +ol.getAttributeNS(W, 'val');
+    const b = kid(st, 'basedOn'); if (b) based[sid] = b.getAttributeNS(W, 'val');
+  }
+  for (const [sid, name] of Object.entries(names)) {
+    const low = (name || '').toLowerCase();
+    if (/^(toc|table of contents|mục lục)/.test(low)) { toc.add(sid); continue; }
+    let cur = sid; const seen = new Set();
+    while (cur && !seen.has(cur)) {
+      seen.add(cur);
+      if (/^(heading|title|tiêu đề|tieu de)(?!\p{L})/u.test((names[cur] || '').toLowerCase()) || (outline[cur] ?? 9) < 9) { heading.add(sid); break; }
+      cur = based[cur];
+    }
+  }
+  return { heading, toc };
+}
+const SKIP = new Set(['delText', 'delInstrText', 'instrText', 'rPr', 'pPr', 'footnoteReference', 'endnoteReference', 'commentReference']);
+function paraText(p) {
+  const out = [];
+  const rec = el => { for (const ch of el.children) {
+    if (ch.namespaceURI === MCNS && ch.localName === 'Fallback') continue;
+    if (ch.namespaceURI === W) {
+      const ln = ch.localName;
+      if (ln === 't') { out.push(ch.textContent); continue; }
+      if (ln === 'tab' || ln === 'ptab') { out.push('\t'); continue; }
+      if (ln === 'br' || ln === 'cr') { out.push('\n'); continue; }
+      if (ln === 'noBreakHyphen') { out.push('-'); continue; }
+      if (SKIP.has(ln)) continue;
+    }
+    rec(ch);
+  } };
+  rec(p);
+  return out.join('').normalize('NFC');
+}
+function relsMap(xml) {
+  const map = {}; if (!xml) return map;
+  const d = new DOMParser().parseFromString(xml, 'application/xml');
+  for (const r of d.getElementsByTagName('Relationship')) map[r.getAttribute('Id')] = { target: r.getAttribute('Target'), type: r.getAttribute('Type') || '' };
+  return map;
+}
+async function readBlocks(u8) {
+  const z = zipDir(u8);
+  const root = relsMap(await zipText(z, '_rels/.rels'));
+  const main = (Object.values(root).find(r => /\/officeDocument$/.test(r.type))?.target || 'word/document.xml').replace(/^\//, '');
+  const dir = main.includes('/') ? main.slice(0, main.lastIndexOf('/') + 1) : '';
+  const docXml = await zipText(z, main);
+  if (!docXml) throw new CheckError('Không tìm thấy nội dung văn bản trong file .docx.');
+  const rels = relsMap(await zipText(z, dir + '_rels/' + main.slice(dir.length) + '.rels'));
+  const stRel = Object.values(rels).find(r => /\/styles$/.test(r.type));
+  const stXml = await zipText(z, stRel ? (stRel.target.startsWith('/') ? stRel.target.slice(1) : dir + stRel.target) : dir + 'styles.xml');
+  const parser = new DOMParser(), doc = parser.parseFromString(docXml, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new CheckError('Nội dung file .docx bị hỏng, không đọc được.');
+  const { heading, toc } = styleInfo(stXml ? parser.parseFromString(stXml, 'application/xml') : null);
+  const blocks = [], st = { p: 0, tbl: 0, section: '' };
+  const linksOf = p => {
+    const out = [];
+    for (const h of p.getElementsByTagNameNS(W, 'hyperlink')) { const rid = h.getAttributeNS(RNS, 'id'); if (rid && rels[rid]) out.push(rels[rid].target); }
+    for (const ins of p.getElementsByTagNameNS(W, 'instrText')) { const m = /HYPERLINK\s+"([^"]+)"/.exec(ins.textContent || ''); if (m) out.push(m[1]); }
+    return out;
+  };
+  const para = (p, tloc) => {
+    const text = paraText(p), ppr = kid(p, 'pPr');
+    let sid = null, direct = false;
+    if (ppr) { const ps = kid(ppr, 'pStyle'); sid = ps ? ps.getAttributeNS(W, 'val') : null; const ol = kid(ppr, 'outlineLvl'); direct = !!ol && /^\d+$/.test(ol.getAttributeNS(W, 'val') || '') && +ol.getAttributeNS(W, 'val') < 9; }
+    const isToc = toc.has(sid), isHeading = (heading.has(sid) || direct) && !isToc;
+    let loc = tloc;
+    if (!tloc) { if (text.trim()) st.p++; loc = `Đoạn ${st.p}`; if (isHeading && text.trim()) st.section = text.replace(/\s+/g, ' ').trim(); }
+    blocks.push({ idx: blocks.length, text, location: loc, section: st.section, isHeading, isToc, inTable: !!tloc, links: linksOf(p) });
+  };
+  const table = t => { const tno = ++st.tbl; kids(t, 'tr').forEach((tr, r) => kids(tr, 'tc').forEach((tc, c) => walk(tc, `Bảng ${tno} (hàng ${r + 1}, cột ${c + 1})`))); };
+  const walk = (parent, tloc) => { for (const ch of parent.children) {
+    if (ch.namespaceURI !== W) continue;
+    const ln = ch.localName;
+    if (ln === 'p') para(ch, tloc);
+    else if (ln === 'tbl') table(ch);
+    else if (ln === 'sdt') { const c = kid(ch, 'sdtContent'); if (c) walk(c, tloc); }
+    else if (ln === 'customXml' || ln === 'smartTag') walk(ch, tloc);
+  } };
+  const body = doc.getElementsByTagNameNS(W, 'body')[0];
+  if (body) walk(body, null);
+  return blocks;
+}
+
+/* ---------- danh mục tài liệu tham khảo ---------- */
+const headingKey = t => norm(t).replace(/^(?:(?:chapter|chuong|part|phan|muc|section)\s+)?(?:[0-9]+(?:\s[0-9]+)*|[ivxlcdm]+|[a-z])\s+(?=\S)/, '');
+const findRefHeadings = blocks => blocks.flatMap((b, i) => !b.isToc && b.text.trim() && b.text.trim().length <= 60 && REF_HEADINGS.has(headingKey(b.text)) ? [i] : []);
+function findSectionEnd(blocks, start) {
+  for (let i = start + 1; i < blocks.length; i++) { const t = blocks[i].text.trim(); if (t && t.split(/\s+/).length <= 15 && APPENDIX_RE.test(headingKey(t))) return i; }
+  return blocks.length;
+}
+function isSubheading(line, b) {
+  if (YEAR_PAREN_RE.test(line) || /^(?:https?:\/\/|www\.|doi:)/i.test(line)) return false;   // dòng chỉ có URL thuộc tài liệu phía trên
+  if (b.isHeading) return true;
+  return line.split(/\s+/).length <= 6 && !line.endsWith('.') && !/\d/.test(line);
+}
+function isContinuation(line) {
+  if (/^(?:https?:\/\/|doi:|www\.|retrieved\b|available\b|\(?accessed\b|truy cập)/i.test(line)) return true;
+  if (isLowerStart(line[0]) && !/^(?:van|von|de|der|den|du|da|di|le|la|dos|das|del|ten|ter)\s/.test(line)) return !YEAR_PAREN_RE.test(line.slice(0, 250));
+  return false;
+}
+function collectEntries(blocks) {
+  const out = []; let group = 0;
+  for (const b of blocks) for (let line of b.text.replace(/\t/g, ' ').split('\n')) {
+    line = line.replace(/\s+/g, ' ').trim();
+    if (!line) continue;
+    if (isSubheading(line, b)) { group++; continue; }
+    if (out.length && isContinuation(line)) { const e = out[out.length - 1]; e.text += ' ' + line; e.links.push(...b.links); if (!e.blocks.includes(b)) e.blocks.push(b); continue; }
+    out.push({ text: line, block: b, group, links: [...b.links], blocks: [b] });
+  }
+  return out;
+}
+function parseAuthorPart(ref, authorPart) {
+  let a = authorPart.trim();
+  ref.aliases = [...a.matchAll(/\[([^\]]+)\]/g)].map(m => m[1].trim());
+  a = a.replace(/\s*\[[^\]]*\]/g, '').replace(/\s*\((?:eds?|ed|comps?|trans|dirs?|producers?|hosts?|coords?|chủ biên|cb)\.?\)/giu, '');
+  a = rtrimChars(rtrimChars(a.trim(), '.').trim(), ',').trim();
+  const aNo = a.replace(/,?\s*et\s+al\.?/g, '').replace(/…/g, '').replace(/\.\.\./g, '');
+  ref.authorClean = trimChars(aNo, ' ,');
+  const toks = aNo.split(',').map(t => t.trim()).filter(Boolean), clean = t => t.replace(/^(?:&|and)\s+/, '').trim();
+  ref.isPerson = toks.length >= 2 && INITIALS_RE.test(clean(toks[1]));
+  if (ref.isPerson) {
+    const sur = []; let i = 0;
+    while (i < toks.length) { const t = clean(toks[i]); if (!t || INITIALS_RE.test(t)) { i++; continue; } sur.push(t); i += i + 1 < toks.length && INITIALS_RE.test(clean(toks[i + 1])) ? 2 : 1; }
+    ref.surnames = sur.length ? sur : [toks[0]];
+  } else {
+    const parts = aNo.split(/\s*,\s*(?:&\s*)?|\s+&\s+/).map(p => p.trim()).filter(Boolean);
+    ref.surnames = parts.length ? parts : [aNo];
+  }
+  ref.firstAuthor = ref.surnames[0] || '';
+  ref.strong = new Set([norm(ref.firstAuthor), norm(ref.authorClean), ...ref.aliases.map(norm)].filter(Boolean));
+  const w = norm(ref.firstAuthor).split(' ').filter(Boolean);
+  ref.weak = new Set();
+  if (!ref.isPerson && w.length >= 2) for (const x of [w[0], w[w.length - 1]]) if (!STOP_KEY.has(x) && !ref.strong.has(x)) ref.weak.add(x);
+}
+function parseReference(no, e) {
+  const ref = { no, text: e.text, block: e.block, blocks: e.blocks || [e.block], group: e.group, links: e.links, authorPart: '', authorClean: '', firstAuthor: '', surnames: [], aliases: [], isPerson: false, year: '', afterYear: '', title: '', doi: '', errors: [], notes: [], abcError: '', abIssue: '', citeCount: 0, suggestions: [], online: '', onlineLevel: '', strong: new Set(), weak: new Set() };
+  let body = e.text, authorPart;
+  const mn = LEADING_NUM_RE.exec(body);
+  if (mn) { ref.errors.push('APA không đánh số thứ tự trong danh mục (bỏ số ở đầu)'); body = body.slice(mn[0].length); }
+  const m = YEAR_PAREN_RE.exec(body);
+  if (m && m.index <= 600) {
+    authorPart = body.slice(0, m.index);
+    ref.year = normalizeYear(m.groups.y);
+    const after = body.slice(m.index + m[0].length);
+    ref.afterYear = after.replace(/^[ .]+/, '');
+    if (!authorPart.trim()) ref.errors.push('Thiếu tác giả trước (Năm)');
+    else {
+      if (!authorPart.trimEnd().endsWith('.')) ref.errors.push('Thiếu dấu chấm sau tên tác giả – APA: Tác giả. (Năm).');
+      if (!/\s$/.test(authorPart)) ref.errors.push('Thiếu khoảng trắng trước (Năm)');
+    }
+    if (!after.trimStart().startsWith('.')) ref.errors.push('Thiếu dấu chấm sau (Năm) – APA: (Năm). Tiêu đề');
+  } else {
+    const bare = BARE_YEAR_RE.exec(body);
+    if (bare) {
+      authorPart = bare.groups.auth + '.'; ref.year = normalizeYear(bare.groups.y);
+      ref.afterYear = body.slice(bare[0].length).replace(/^[ .]+/, '');
+      ref.errors.push(`Năm chưa đặt trong ngoặc đơn – APA: Tác giả. (${ref.year}).`);
+    } else {
+      const g = PERSON_GUESS_RE.exec(body), i = body.indexOf('. ');
+      authorPart = g ? g[1] : i > 0 ? body.slice(0, i + 1) : body;
+      ref.afterYear = body.slice(authorPart.length).replace(/^[ .]+/, '');
+      ref.errors.push('Thiếu (Năm) – APA: Tác giả. (Năm). Không có năm thì ghi (n.d.)');
+    }
+  }
+  parseAuthorPart(ref, authorPart);
+  const tm = /^(.+?[.?!])(?=\s+[\p{L}\p{N}_\[(“"]|\s*$)/u.exec(ref.afterYear);
+  ref.title = (tm ? tm[1] : ref.afterYear).trim().replace(/\.+$/, '');
+  for (const src of [e.text, ...e.links]) {
+    let s = src || ''; try { s = decodeURIComponent(s); } catch (_) { /* giữ nguyên */ }
+    const dm = /\b(10\.\d{4,9}\/[^\s"<>]+)/i.exec(s);
+    if (dm) {
+      let doi = dm[1].replace(/[.,;]+$/, ''); const cnt = c => doi.split(c).length - 1;
+      while (doi.endsWith(')') && cnt('(') < cnt(')')) doi = doi.slice(0, -1);
+      ref.doi = doi; break;
+    }
+  }
+  if (ref.isPerson && ref.surnames.length >= 2) {
+    if (/\band\b/.test(authorPart)) ref.errors.push("Dùng '&' thay cho 'and' giữa các tác giả");
+    else if (!authorPart.includes('&') && !authorPart.includes('…') && !authorPart.includes('...')) ref.errors.push("Thiếu '&' trước tên tác giả cuối");
+  }
+  if (/\bdoi:\s*10\.|dx\.doi\.org/i.test(e.text)) ref.errors.push('DOI nên ghi dạng https://doi.org/10.xxxx');
+  if (!/(?:https?:\/\/\S+|doi:\s*\S+|[.?!])\s*$/i.test(e.text.trim())) ref.errors.push('Thiếu dấu chấm ở cuối tài liệu');
+  if (/\bRetrieved from\b/.test(e.text) && !/Retrieved\s+\w+\s+\d/.test(e.text)) ref.notes.push("APA 7 bỏ 'Retrieved from' (chỉ dùng khi có ngày truy cập)");
+  if (/^\d+$/.test(yb(ref)) && +yb(ref) > CURRENT_YEAR + 1) ref.errors.push(`Năm ${yb(ref)} không hợp lệ`);
+  ref.authorPart = authorPart.trim();
+  return ref;
+}
+const shortRef = r => `${r.firstAuthor || shorten(r.text, 30)} (${r.year || 'không có năm'}) [#${r.no}]`;
+function refKey(r) {
+  const [b, s] = yearParts(r.year);
+  const yr = b === 'n.d.' ? [0, '', s] : /^\d+$/.test(b) ? [1, b, s] : b ? [2, b, s] : [3, '', ''];
+  return [norm(r.authorClean || r.text.slice(0, 80)), ...yr];
+}
+const cmpKey = (x, y) => { for (let i = 0; i < x.length; i++) { if (x[i] < y[i]) return -1; if (x[i] > y[i]) return 1; } return 0; };
+function checkAlphabetical(refs) {
+  const groups = new Map();
+  for (const r of refs) { if (!groups.has(r.group)) groups.set(r.group, []); groups.get(r.group).push(r); }
+  for (const items of groups.values()) {
+    const n = items.length; if (n < 2) continue;
+    const keys = items.map(refKey), best = new Array(n).fill(1), prev = new Array(n).fill(-1);
+    for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) if (cmpKey(keys[j], keys[i]) <= 0 && best[j] + 1 > best[i]) { best[i] = best[j] + 1; prev[i] = j; }
+    let end = 0; for (let i = 1; i < n; i++) if (best[i] > best[end]) end = i;
+    const keep = new Set(); for (let i = end; i !== -1; i = prev[i]) keep.add(i);
+    const kept = [...keep].sort((a, b) => a - b);
+    for (let i = 0; i < n; i++) {
+      if (keep.has(i)) continue;
+      const after = kept.find(k => cmpKey(keys[k], keys[i]) > 0);
+      const where = after !== undefined ? `nên đặt ngay trước «${shortRef(items[after])}»` : kept.length ? `nên đặt sau «${shortRef(items[kept[kept.length - 1]])}»` : 'nên đặt cuối danh mục';
+      items[i].abcError = `Sai thứ tự ABC – ${where}`;
+    }
+  }
+}
+
+/* ---------- so khớp ---------- */
+const citKey = c => { const n = splitNames(c.authors); return norm(n[0] || c.authors) + '|' + c.year; };
+const citLabel = c => `${c.authors}${c.etal ? ' et al.' : ''} (${c.year})`;
+function buildAliasMap(bodyBlocks, refs, cits) {
+  const aliases = new Map();
+  const add = (abbr, full) => {
+    if ([...abbr].filter(c => /\p{Lu}/u.test(c)).length < 2) return;
+    const ws = full.split(/\s+/).filter(Boolean), key = norm(abbr);
+    ws.forEach((w, i) => {
+      if (stripAccents(w.slice(0, 1)).toUpperCase() !== stripAccents(abbr.slice(0, 1)).toUpperCase()) return;
+      const k = norm(ws.slice(i).join(' '));
+      if (k && k !== key) { if (!aliases.has(key)) aliases.set(key, new Set()); aliases.get(key).add(k); }
+    });
+  };
+  for (const b of bodyBlocks) for (const m of b.text.matchAll(ALIAS_RE)) add(m.groups.abbr, m.groups.full);
+  for (const c of cits) if (c.alias) add(c.alias, c.authors);
+  for (const r of refs) for (const a of r.aliases) add(a, r.authorClean);
+  return aliases;
+}
+function citationKeys(c, aliases) {
+  const full = c.authors, amp = full.split(/\s*,\s*(?:&\s*)?|\s*&\s*/).filter(p => p.trim()), all = splitNames(full), strong = [];
+  for (const s of [full, amp[0] || '', all[0] || '', c.alias]) { const k = norm(s); if (k && !strong.includes(k)) strong.push(k); }
+  for (const k of [...strong]) for (const x of [...(aliases.get(k) || [])].sort()) if (!strong.includes(x)) strong.push(x);
+  const weak = [], toks = norm(all[0] || full).split(' ').filter(Boolean);
+  if (toks.length >= 2) for (const t of [toks[0], toks[toks.length - 1]]) if (!strong.includes(t) && !weak.includes(t) && !STOP_KEY.has(t)) weak.push(t);
+  return [strong, weak];
+}
+function disambiguate(c, cands) {
+  const names = splitNames(c.authors), n = names.length;
+  const ok = r => { const rn = r.surnames.length || 1; if (c.etal) return rn >= 3; if (n <= 1) return rn === 1; if (rn !== n) return false; return norm(names[1]) === norm(r.surnames[1]); };
+  const f = cands.filter(ok); return f.length ? f : cands;
+}
+function matchCitations(cits, refs, aliases) {
+  const sIdx = new Map(), wIdx = new Map();
+  const put = (m, k, r) => { if (!m.has(k)) m.set(k, []); m.get(k).push(r); };
+  for (const r of refs) { for (const k of r.strong) put(sIdx, k, r); for (const k of r.weak) put(wIdx, k, r); }
+  for (const c of cits) {
+    const [strong, weak] = citationKeys(c, aliases);
+    let same = [];
+    for (const [keys, idx] of [[strong, sIdx], [strong, wIdx], [weak, sIdx]]) {
+      const cands = [];
+      for (const k of keys) for (const r of idx.get(k) || []) if (!cands.includes(r)) cands.push(r);
+      same = cands.filter(r => yb(r) && yb(r) === yb(c));
+      if (same.length) break;
+    }
+    const miss = () => { c.status = c.secondary ? 'secondary' : 'missing'; c.level = c.secondary ? '' : 'error'; };
+    if (!same.length) {
+      miss();
+      if (!c.secondary && norm(c.authors).split(' ').some(w => EVENT_WORDS.has(w))) { c.level = 'warn'; c.note = 'Có thể là tên sự kiện/văn bản chứ không phải trích dẫn – kiểm tra lại'; }
+      continue;
+    }
+    if (ys(c)) {
+      const exact = same.filter(r => ys(r) === ys(c));
+      if (exact.length) same = exact;
+      else if (same.every(r => !ys(r))) { c.note = `Trích dẫn ghi ${c.year} nhưng danh mục ghi ${same[0].year} (không có a/b)`; c.level = 'warn'; }
+      else { miss(); c.note = 'Danh mục chỉ có: ' + same.map(shortRef).join('; '); continue; }
+    }
+    if (same.length > 1) same = disambiguate(c, same);
+    c.matches = [...same];
+    if (same.length === 1) {
+      c.status = 'ok';
+      if (!ys(c) && ys(same[0])) { c.note = `Trích dẫn thiếu hậu tố: danh mục ghi ${same[0].year}`; c.level = 'warn'; }
+    } else { c.status = 'ambiguous'; c.level = 'warn'; c.note = 'Không rõ trích tài liệu nào – cùng tác giả, cùng năm: ' + same.map(shortRef).join('; '); }
+    for (const r of same) r.citeCount++;
+  }
+}
+function addSuggestions(refs, cits, aliases) {
+  const missing = cits.filter(c => c.status === 'missing');
+  for (const c of missing) {
+    const [strong] = citationKeys(c, aliases), ks = new Set(strong), out = [];
+    for (const r of refs) if ([...r.strong, ...r.weak].some(k => ks.has(k))) {
+      if (!r.year) out.push(`Danh mục có ${shortRef(r)} nhưng tài liệu đó thiếu năm`);
+      else if (yb(r) !== yb(c)) out.push(`Danh mục có ${shortRef(r)} – có thể ghi nhầm năm`);
+    }
+    if (!out.length && strong.length) for (const r of refs) if (yb(r) === yb(c) && [...r.strong].some(k => similarName(strong[0], k))) out.push(`Có thể sai chính tả tên: danh mục có ${shortRef(r)}`);
+    if (c.note) out.unshift(c.note);
+    c.suggestion = uniq(out.slice(0, 4)).join('; ');
+  }
+  for (const r of refs) {
+    if (r.citeCount) continue;
+    const found = [];
+    for (const c of missing) {
+      const [strong] = citationKeys(c, aliases);
+      if ([...r.strong, ...r.weak].some(k => strong.includes(k))) found.push(`Trong bài có «${citLabel(c)}» (không khớp năm) – có thể ghi nhầm năm`);
+      else if (yb(r) === yb(c) && strong.length && [...r.strong].some(k => similarName(strong[0], k))) found.push(`Trong bài có «${citLabel(c)}» – có thể sai chính tả tên`);
+    }
+    if (!r.year) found.push('Tài liệu thiếu năm nên không thể khớp với trích dẫn nào');
+    r.suggestions = uniq(found).slice(0, 3);
+  }
+}
+function analyzeAb(refs, cits) {
+  const rows = [], groups = new Map();
+  for (const r of refs) if (yb(r)) { const k = norm(r.firstAuthor) + '\u0000' + yb(r); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+  for (const k of [...groups.keys()].sort()) {
+    const rs = groups.get(k), y = yb(rs[0]), items = rs.map(r => `#${r.no}: ${shorten(r.text, 140)}`).join('\n'), loc = rs.map(r => `Danh mục #${r.no}`).join(', ');
+    if (rs.length === 1) {
+      const r = rs[0];
+      if (ys(r)) { const msg = `Có hậu tố '${ys(r)}' nhưng không có tài liệu nào khác cùng tác giả, cùng năm`; r.abIssue = msg; rows.push({ kind: 'Hậu tố thừa', author: r.firstAuthor, year: r.year, items: shortRef(r), location: `Danh mục #${r.no}`, suggestion: `${msg} – bỏ hậu tố, ghi (${y}).`, level: 'warn' }); }
+      continue;
+    }
+    const sameAuthors = new Set(rs.map(r => r.surnames.map(norm).join('|'))).size === 1, sufs = rs.map(ys);
+    if (sameAuthors) {
+      if (sufs.some(s => !s) || new Set(sufs).size < sufs.length) {
+        const ordered = [...rs].sort((a, b) => norm(a.title) < norm(b.title) ? -1 : norm(a.title) > norm(b.title) ? 1 : 0);
+        const sugg = ordered.map((x, i) => `${y}${String.fromCharCode(97 + i)} – «${shorten(x.title, 60)}»`).join('; ');
+        for (const r of rs) r.abIssue = `Cùng tác giả, cùng năm ${y} với tài liệu khác nhưng chưa đánh a/b`;
+        rows.push({ kind: 'Chưa đánh a/b', author: rs[0].firstAuthor, year: y, items, location: loc, suggestion: `Đánh hậu tố theo ABC tiêu đề: ${sugg}. Sửa cả trích dẫn trong bài tương ứng.`, level: 'warn' });
+      } else {
+        const bySuf = [...rs].sort((a, b) => ys(a) < ys(b) ? -1 : ys(a) > ys(b) ? 1 : 0).map(x => norm(x.title));
+        if (bySuf.join('\u0000') !== [...bySuf].sort().join('\u0000')) rows.push({ kind: 'Thứ tự a/b', author: rs[0].firstAuthor, year: y, items, location: loc, suggestion: 'APA: hậu tố a, b, c gán theo thứ tự ABC của tiêu đề.', level: 'warn' });
+      }
+    } else {
+      const etal = rs.filter(r => r.surnames.length >= 3);
+      if (etal.length >= 2) rows.push({ kind: 'Trùng dạng et al.', author: rs[0].firstAuthor, year: y, items, location: etal.map(r => `Danh mục #${r.no}`).join(', '), suggestion: `Các tài liệu khác đồng tác giả nhưng đều trích là '${rs[0].firstAuthor} et al. (${y})' – APA 7: ghi thêm tên tác giả cho đến khi phân biệt được (không dùng a/b).`, level: 'warn' });
+    }
+  }
+  for (const c of cits) if (c.status === 'ambiguous' || (c.status === 'ok' && c.level === 'warn' && c.note))
+    rows.push({ kind: c.status === 'ambiguous' ? 'Trích dẫn không rõ ràng' : 'Trích dẫn lệch hậu tố', author: c.authors, year: c.year, items: c.matches.map(shortRef).join('\n'), location: `${c.block.location} – ${c.raw}`, suggestion: c.note, level: 'warn' });
+  return rows;
+}
+function analyzeBlocks(blocks, fileName, src) {
+  if (!blocks.some(b => b.text.trim())) throw new CheckError('File không có nội dung văn bản.');
+  const heads = findRefHeadings(blocks);
+  if (!heads.length) throw new CheckError('Không tìm thấy tiêu đề danh mục tài liệu tham khảo (“References”, “Reference list”, “Bibliography”, “Tài liệu tham khảo”).');
+  let refI = heads[heads.length - 1], endI = blocks.length, entries = [];
+  for (const hi of [...heads].reverse()) { endI = findSectionEnd(blocks, hi); entries = collectEntries(blocks.slice(hi + 1, endI)); refI = hi; if (entries.length) break; }
+  const refs = entries.map((e, i) => parseReference(i + 1, e));
+  const bodyBlocks = [...blocks.slice(0, refI), ...blocks.slice(endI)].filter(b => !b.isToc && b.text.trim());
+  const cits = [];
+  for (const b of bodyBlocks) for (const d of extractCitations(b.text)) cits.push({ ...d, block: b, status: '', level: '', matches: [], note: '', suggestion: '' });
+  const aliases = buildAliasMap(bodyBlocks, refs, cits);
+  matchCitations(cits, refs, aliases);
+  checkAlphabetical(refs);
+  addSuggestions(refs, cits, aliases);
+  const abRows = analyzeAb(refs, cits);
+  return { fileName, blocks, bodyBlocks, refHeading: blocks[refI], refEnd: endI < blocks.length ? blocks[endI] : null, refs, cits, abRows, onlineDone: false, onlineStats: {}, src, runId: ++RUN, issues: null };
+}
+
+/* ---------- Crossref ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let crossrefCalls = 0;
+async function crossrefGet(path, params, mailto, quick) {
+  const q = new URLSearchParams(params || {}); if (mailto) q.set('mailto', mailto);
+  const url = 'https://api.crossref.org' + path + (q.toString() ? '?' + q : '');
+  const backoff = quick ? [] : [3000, 8000, 15000]; let status = null;
+  for (let attempt = 0; attempt <= backoff.length; attempt++) {
+    if (crossrefCalls++) await sleep(PAUSE_MS);  // nghỉ 0,3 giây giữa các lần gọi
+    const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 20000);
+    try {
+      const res = await fetch(url, { signal: ac.signal, headers: { Accept: 'application/json' } });
+      status = res.status;
+      if (res.ok) return [200, await res.json()];
+      if (res.status === 404) return [404, null];
+      if ([429, 500, 502, 503, 504].includes(res.status) && attempt < backoff.length) { await sleep(backoff[attempt]); continue; }
+      return [res.status, null];
+    } catch (_) {
+      // trình duyệt báo lỗi mạng cả khi Crossref trả 429 không kèm CORS: chờ rồi thử lại
+      status = null;
+      if (attempt < backoff.length) { await sleep(backoff[attempt]); continue; }
+      return [null, null];
+    } finally { clearTimeout(timer); }
+  }
+  return [status, null];
+}
+const cleanCr = t => { const d = document.createElement('textarea'); d.innerHTML = (t || '').replace(/<[^>]+>/g, ''); return d.value.replace(/\s+/g, ' ').trim(); };
+function titleSimilarity(ref, crTitle, crSub) {
+  crTitle = cleanCr(crTitle); const variants = [crTitle]; if (crSub) variants.push(`${crTitle}: ${cleanCr(crSub)}`);
+  const ws = norm(ref.afterYear || ref.text).split(' ').filter(Boolean); let best = 0;
+  for (const v of variants) {
+    const a = norm(v); if (!a) continue;
+    const n = a.split(' ').length, cands = new Set([norm(ref.title)]);
+    for (const k of [n - 1, n, n + 1]) if (k > 0) cands.add(ws.slice(0, k).join(' '));
+    for (const c of cands) best = Math.max(best, ratio(a, c));
+  }
+  return best;
+}
+function crYears(it) { const s = new Set(); for (const k of ['issued', 'published-print', 'published-online', 'published']) { const dp = it?.[k]?.['date-parts']; if (dp && dp[0] && dp[0][0]) s.add(String(dp[0][0])); } return s; }
+function yearNote(ref, years) {
+  if (!/^\d+$/.test(yb(ref)) || !years.size) return ['', true];
+  if (years.has(yb(ref))) return ['năm khớp', true];
+  return [`năm KHÔNG khớp: danh mục ${yb(ref)}, Crossref ${[...years].sort().join(', ')}`, false];
+}
+function isAcronymOf(abbr, name) {
+  const letters = norm(abbr).replace(/ /g, ''), init = norm(name).split(' ').filter(Boolean).map(w => w[0]);
+  if (letters.length < 2 || init.length < 2 || letters[0] !== init[0]) return false;
+  let i = 0; for (const ch of init) if (i < letters.length && ch === letters[i]) i++;
+  return i === letters.length;
+}
+function authorMatch(ref, it) {
+  const raws = (it.author || []).map(a => (a.family || a.name || '').trim()).filter(x => norm(x));
+  if (!raws.length) return null;
+  const mine = norm(ref.firstAuthor); if (!mine) return null;
+  const mw = new Set(mine.split(' ')), acr = ref.firstAuthor.replace(/ /g, '');
+  for (const raw of raws) {
+    const n = norm(raw);
+    if (n === mine || similarName(n, mine) || n.split(' ').some(w => mw.has(w))) return true;
+    if ((acr === acr.toUpperCase() && acr !== acr.toLowerCase() && isAcronymOf(ref.firstAuthor, raw)) || (raw.replace(/ /g, '') === raw.replace(/ /g, '').toUpperCase() && isAcronymOf(raw, ref.firstAuthor))) return true;
+  }
+  return false;
+}
+async function checkOnline(rep, mailto, progress) {
+  const [pre] = await crossrefGet('/works', { rows: 0 }, mailto, true);
+  if (pre !== 200) throw new CheckError('Không gọi được Crossref từ trang này. Trang mở trên claude.ai bị chặn kết nối ra ngoài; hãy bấm “Tải trang này về máy”, mở file bằng trình duyệt rồi kiểm tra online. Nếu đang mở trên máy, kiểm tra kết nối mạng.');
+  const stats = {}; const inc = k => { stats[k] = (stats[k] || 0) + 1; };
+  for (let i = 0; i < rep.refs.length; i++) {
+    const ref = rep.refs[i]; progress(i + 1, rep.refs.length);
+    if (ref.doi) {
+      const [st, data] = await crossrefGet('/works/' + encodeURIComponent(ref.doi).replace(/%2F/gi, '/'), null, mailto);
+      if (st === 404) { ref.online = `DOI không tồn tại (Crossref trả về 404). Lưu ý: DOI của DataCite/Zenodo cũng không có trên Crossref – kiểm tra tay tại https://doi.org/${ref.doi}`; ref.onlineLevel = 'error'; inc('doi_404'); continue; }
+      if (st !== 200 || !data) { ref.online = 'Lỗi kết nối' + (st ? ` (HTTP ${st})` : ''); ref.onlineLevel = 'warn'; inc('conn_error'); continue; }
+      const it = data.message || {}, crT = (it.title || [''])[0], sim = titleSimilarity(ref, crT, (it.subtitle || [''])[0]);
+      const [yn, yok] = yearNote(ref, crYears(it));
+      const parts = [sim >= TITLE_MATCH ? `DOI tồn tại, tiêu đề khớp (${Math.round(sim * 100)}%)` : `DOI tồn tại nhưng tiêu đề KHÔNG khớp (${Math.round(sim * 100)}%) – Crossref: «${shorten(cleanCr(crT), 150)}»`];
+      if (yn) parts.push(yn);
+      ref.online = parts.join('; ');
+      if (sim >= TITLE_MATCH && yok) { ref.onlineLevel = 'ok'; inc('doi_ok'); } else { ref.onlineLevel = 'warn'; inc('doi_mismatch'); }
+    } else {
+      const q = ref.text.replace(/https?:\/\/\S+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+      const [st, data] = await crossrefGet('/works', { 'query.bibliographic': q, rows: 5, select: 'DOI,title,subtitle,issued,published-print,published-online,published,author,type' }, mailto);
+      if (st !== 200 || !data) { ref.online = 'Lỗi kết nối' + (st ? ` (HTTP ${st})` : ''); ref.onlineLevel = 'warn'; inc('conn_error'); continue; }
+      let best = null, bestSim = 0, bestScore = -1;
+      for (const it of data.message?.items || []) {
+        const sim = titleSimilarity(ref, (it.title || [''])[0], (it.subtitle || [''])[0]), score = sim + (authorMatch(ref, it) ? 0.1 : 0) + (yearNote(ref, crYears(it))[1] ? 0.05 : 0);
+        if (score > bestScore) { best = it; bestSim = sim; bestScore = score; }
+      }
+      if (best && bestSim >= TITLE_MATCH) {
+        const [yn, yok] = yearNote(ref, crYears(best)), aok = authorMatch(ref, best);
+        let t = `Tìm thấy (tiêu đề khớp ${Math.round(bestSim * 100)}%) – DOI gợi ý: https://doi.org/${best.DOI} (APA 7: nên bổ sung DOI)`;
+        if (yn) t += `; ${yn}`;
+        if (aok === false) t += `; tác giả KHÔNG khớp (Crossref: ${(best.author || []).slice(0, 3).map(a => a.family || a.name || '').join(', ')})`;
+        if (aok === false || !yok) t += ' – có thể là tài liệu/ấn bản khác, kiểm tra trước khi dùng DOI này';
+        ref.online = t; ref.onlineLevel = yok && aok !== false ? 'ok' : 'warn'; inc('found');
+      } else {
+        ref.online = 'Không tìm thấy – kiểm tra tay' + (best && bestSim > 0 ? ` (gần nhất ${Math.round(bestSim * 100)}%: «${shorten(cleanCr((best.title || [''])[0]), 90)}»)` : '');
+        ref.onlineLevel = 'warn'; inc('not_found');
+      }
+    }
+  }
+  rep.onlineDone = true; rep.onlineStats = stats;
+}
+
+/* ---------- báo cáo (dùng chung cho web và Excel) ---------- */
+const refLevel = r => r.citeCount === 0 || r.onlineLevel === 'error' ? 'error' : (r.errors.length || r.abcError || r.abIssue || r.onlineLevel === 'warn') ? 'warn' : '';
+const refFmt = r => [...r.errors, ...(r.abcError ? [r.abcError] : [])];
+const refNotes = r => [...(r.citeCount === 0 ? ['Không được trích lần nào trong bài'] : []), ...r.notes, ...(r.abIssue ? [r.abIssue] : []), ...r.suggestions];
+const missingOf = rep => rep.cits.filter(c => c.status === 'missing');
+const unusedOf = rep => rep.refs.filter(r => r.citeCount === 0);
+function numbers(rep) {
+  const c = rep.cits, miss = missingOf(rep);
+  return { nCit: c.length, nParen: c.filter(x => x.kind === PAREN).length, nNarr: c.filter(x => x.kind === NARR).length, nSources: new Set(c.filter(x => x.status !== 'secondary').map(citKey)).size, nMissing: miss.length, nMissingSrc: new Set(miss.map(citKey)).size, nUnused: unusedOf(rep).length, nFmt: rep.refs.filter(r => r.errors.length).length, nAbc: rep.refs.filter(r => r.abcError).length, nSecondary: c.filter(x => x.status === 'secondary').length };
+}
+function contextParts(c, limit = 1500) {
+  const text = c.block.text.replace(/[\t\n]/g, ' ');
+  const s = Math.max(0, Math.min(c.span[0], text.length)), e = Math.max(0, Math.min(c.span[1], text.length));
+  let pre = text.slice(0, s), mid = text.slice(s, e), post = text.slice(e);
+  if (text.length > limit) { const h = limit >> 1; if (pre.length > h) pre = '…' + pre.slice(-h); if (post.length > h) post = post.slice(0, h) + '…'; }
+  return [pre, mid, post];
+}
+const missingSorted = rep => missingOf(rep).sort((a, b) => citKey(a) < citKey(b) ? -1 : citKey(a) > citKey(b) ? 1 : a.block.idx - b.block.idx);
+function overviewRows(rep) {
+  const n = numbers(rep), rows = [], st = rep.onlineStats, now = new Date(), p2 = x => String(x).padStart(2, '0');
+  const add = (label, value, note = '', level = '') => rows.push({ cells: [label, value, note], level });
+  add('File kiểm tra', rep.fileName);
+  add('Thời điểm kiểm tra', `${p2(now.getDate())}/${p2(now.getMonth() + 1)}/${now.getFullYear()} ${p2(now.getHours())}:${p2(now.getMinutes())}`);
+  add('Tiêu đề danh mục TLTK', rep.refHeading.text.trim(), `${rep.refHeading.location}; kết thúc trước: ${rep.refEnd ? shorten(rep.refEnd.text, 50) : 'cuối văn bản'}`);
+  add('Số đoạn văn/ô bảng đã quét tìm trích dẫn', rep.bodyBlocks.length);
+  add('Số lượt trích dẫn tìm thấy', n.nCit, `Trong ngoặc: ${n.nParen}; dạng kể: ${n.nNarr}`);
+  add('Số nguồn khác nhau được trích', n.nSources);
+  add('Số tài liệu trong danh mục', rep.refs.length);
+  add('Trích dẫn KHÔNG có trong danh mục', `${n.nMissing} lượt / ${n.nMissingSrc} nguồn`, "Xem sheet 'Trích dẫn thiếu'", n.nMissing ? 'error' : '');
+  add('Tài liệu trong danh mục KHÔNG được trích', n.nUnused, "Xem sheet 'TLTK không dùng'", n.nUnused ? 'error' : '');
+  add('Cùng tác giả-năm chưa đánh a/b / trích dẫn không rõ ràng', rep.abRows.length, "Xem sheet 'Trùng năm a-b'", rep.abRows.length ? 'warn' : '');
+  add('Tài liệu có lỗi định dạng APA', n.nFmt, "Xem cột 'Lỗi định dạng' sheet 'Toàn bộ TLTK'", n.nFmt ? 'warn' : '');
+  add('Tài liệu sai thứ tự ABC', n.nAbc, '', n.nAbc ? 'warn' : '');
+  add('Trích dẫn thứ cấp (as cited in) không có trong danh mục', n.nSecondary, "APA: nguồn gốc trích qua 'as cited in' không bắt buộc có trong danh mục");
+  if (rep.onlineDone) {
+    add('Online – DOI hợp lệ, tiêu đề & năm khớp', st.doi_ok || 0);
+    add('Online – DOI KHÔNG tồn tại', st.doi_404 || 0, '', st.doi_404 ? 'error' : '');
+    add('Online – DOI tồn tại nhưng lệch tiêu đề/năm', st.doi_mismatch || 0, '', st.doi_mismatch ? 'warn' : '');
+    add('Online – Không có DOI, tìm thấy trên Crossref', st.found || 0, 'Có DOI gợi ý');
+    add('Online – Không có DOI, không tìm thấy', st.not_found || 0, 'Kiểm tra tay', st.not_found ? 'warn' : '');
+    add('Online – Lỗi kết nối', st.conn_error || 0, 'Chạy lại sau', st.conn_error ? 'warn' : '');
+  } else add('Kiểm tra online (Crossref)', 'Chưa chạy', 'Bật “Kiểm tra online qua Crossref” rồi kiểm tra lại');
+  const iss = buildIssues(rep), ic = k => iss.filter(x => x.type === k).length;
+  add('Chỗ cần sửa trong bài (đánh số theo thứ tự trong bài)', `${iss.length} chỗ`, `Đỏ – trích dẫn thiếu trong danh mục: ${ic('missing')}; cam – trích dẫn cần xem lại: ${ic('review')}; khung đứt nét – tài liệu tham khảo không được trích hoặc sai định dạng: ${ic('ref')}; khung xanh dương – link hỏng hoặc cần xem lại: ${ic('link')}. Xem sheet 'Chỗ cần sửa'`, ic('missing') || iss.some(x => x.type === 'ref' && x.sev === 'error') ? 'error' : iss.length ? 'warn' : '');
+  const lc = linkCounts(rep);
+  add('Link trong danh mục tài liệu tham khảo', `${lc.total} link`, rep.linkReport ? `Đã nạp kết quả check_links.py${rep.linkReport.generated ? ` (${rep.linkReport.generated})` : ''}. Xem sheet 'Link'` : "Chưa kiểm tra: tải danh sách link (.json), chạy check_links.py rồi nạp link_report.json");
+  add('Link – sống', lc['Sống']);
+  add('Link – hỏng', lc['Hỏng'], '', lc['Hỏng'] ? 'error' : '');
+  add('Link – cần xem lại', lc['Cần xem lại'], '', lc['Cần xem lại'] ? 'warn' : '');
+  add('Link – không kiểm tra được', lc['Không kiểm tra được'], 'Mạng nơi chạy script chặn request: chạy lại check_links.py trên máy có mạng thông thường', lc['Không kiểm tra được'] ? 'gray' : '');
+  if (lc['Chưa kiểm tra']) add('Link – chưa kiểm tra', lc['Chưa kiểm tra'], 'Chưa nạp kết quả cho các link này', 'gray');
+  add('Chú thích màu', 'Đỏ = lỗi nặng; Cam = cần xem lại; Xám = chưa/không kiểm tra được', '');
+  return rows;
+}
+function sheetsOf(rep) {
+  const miss = missingSorted(rep), counts = {};
+  for (const c of miss) counts[citKey(c)] = (counts[citKey(c)] || 0) + 1;
+  const online = r => rep.onlineDone ? r.online : '(chưa kiểm tra – bật kiểm tra online)';
+  return [
+    { name: 'Tổng quan', headers: ['Hạng mục', 'Kết quả', 'Ghi chú'], widths: [52, 38, 70], rows: overviewRows(rep) },
+    { name: 'Trích dẫn thiếu', headers: ['STT', 'Trích dẫn', 'Tác giả', 'Năm', 'Dạng', 'Vị trí', 'Mục (tiêu đề gần nhất)', 'Đoạn văn chứa trích dẫn', 'Số lần xuất hiện', 'Gợi ý'], widths: [6, 30, 22, 9, 12, 18, 28, 80, 10, 45],
+      rows: miss.map((c, i) => ({ cells: [i + 1, c.raw, c.authors + (c.etal ? ' et al.' : ''), c.year, c.kind, c.block.location, c.block.section, { rich: contextParts(c) }, counts[citKey(c)], c.suggestion], level: c.level || 'error' })) },
+    { name: 'TLTK không dùng', headers: ['STT trong danh mục', 'Tài liệu', 'Năm', 'Gợi ý'], widths: [10, 90, 10, 55],
+      rows: unusedOf(rep).map(r => ({ cells: [r.no, r.text, r.year || '(thiếu)', r.suggestions.join('\n')], level: 'error' })) },
+    { name: 'Trùng năm a-b', headers: ['STT', 'Loại', 'Tác giả', 'Năm', 'Tài liệu liên quan', 'Vị trí', 'Gợi ý sửa'], widths: [6, 22, 22, 9, 70, 35, 60],
+      rows: rep.abRows.map((d, i) => ({ cells: [i + 1, d.kind, d.author, d.year, d.items, d.location, d.suggestion], level: d.level })) },
+    { name: 'Toàn bộ TLTK', headers: ['STT', 'Tài liệu', 'Năm', 'Số lần được trích', 'DOI', 'Lỗi định dạng', 'Kết quả online', 'Ghi chú'], widths: [6, 80, 10, 10, 32, 45, 50, 45],
+      rows: rep.refs.map(r => ({ cells: [r.no, r.text, r.year || '(thiếu)', r.citeCount, r.doi ? `https://doi.org/${r.doi}` : '', refFmt(r).map(x => `• ${x}`).join('\n'), online(r), refNotes(r).map(x => `• ${x}`).join('\n')], level: refLevel(r) })) },
+    { name: 'Chỗ cần sửa', headers: ['STT', 'Loại', 'Mức', 'Vị trí', 'Mục (tiêu đề gần nhất)', 'Nội dung', 'Chi tiết', 'Gợi ý'], widths: [6, 30, 13, 22, 30, 55, 60, 45],
+      rows: buildIssues(rep).map(x => ({ cells: [x.no, issueLabel(x), x.sev === 'error' ? 'Lỗi nặng' : 'Cần xem lại', x.block.location, x.block.section, x.what, x.detail || '', [x.hint, ...(x.extra || []).map(([k, v]) => `${k}: ${v}`)].filter(Boolean).join('\n')], level: x.sev })) },
+    { name: 'Link', headers: ['STT', 'Tài liệu', 'Link', 'Trạng thái', 'Mã HTTP / lý do', 'Nguồn thay thế', 'Mục APA mới', 'Chỗ trong bài trích tài liệu này'], widths: [6, 60, 45, 16, 45, 50, 60, 30],
+      rows: linkRows(rep).map(x => ({ cells: [x.r.no, x.r.text, x.url + (x.from === 'hyperlink' ? ' (link ẩn sau chữ)' : ''), x.status, reasonText(x.res), replText(x.res) || (x.res && x.res.search_hint ? 'Chưa tìm được – từ khoá: ' + x.res.search_hint : ''), x.res && x.res.replacement ? x.res.replacement.apa : '', [...new Set(citedAt(rep, x.r).map(c => c.location))].join('; ')], level: linkLevel(x.status) })) },
+  ];
+}
+
+/* ---------- ghi file Excel (.xlsx) ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u8 => { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+function zipStore(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  const d = new Date(), dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), tm = (d.getHours() << 11) | (d.getMinutes() << 5);
+  for (const [name, text] of files) {
+    const nb = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, tm, 2], [12, dt, 2], [14, crc, 4], [18, data.length, 4], [22, data.length, 4], [26, nb.length, 2], [28, 0, 2]].forEach(([o, v, s]) => s === 4 ? lh.setUint32(o, v, true) : lh.setUint16(o, v, true));
+    const ch = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, tm, 2], [14, dt, 2], [16, crc, 4], [20, data.length, 4], [24, data.length, 4], [28, nb.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0, 4], [42, off, 4]].forEach(([o, v, s]) => s === 4 ? ch.setUint32(o, v, true) : ch.setUint16(o, v, true));
+    parts.push(new Uint8Array(lh.buffer), nb, data); central.push(new Uint8Array(ch.buffer), nb);
+    off += 30 + nb.length + data.length;
+  }
+  const cdSize = central.reduce((s, a) => s + a.length, 0), eo = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [4, 0, 2], [6, 0, 2], [8, files.length, 2], [10, files.length, 2], [12, cdSize, 4], [16, off, 4], [20, 0, 2]].forEach(([o, v, s]) => s === 4 ? eo.setUint32(o, v, true) : eo.setUint16(o, v, true));
+  const all = [...parts, ...central, new Uint8Array(eo.buffer)], out = new Uint8Array(all.reduce((s, a) => s + a.length, 0)); let p = 0;
+  for (const a of all) { out.set(a, p); p += a.length; }
+  return out;
+}
+const xesc = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clip = s => { s = String(s ?? ''); return s.length > 32000 ? s.slice(0, 32000) + '…' : s; };
+const colName = n => { let s = ''; for (n++; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
+function sheetXml(sh, first) {
+  const nc = sh.headers.length, last = sh.rows.length + 1, ref = `A1:${colName(nc - 1)}${last}`;
+  const cell = (r, c, v, s) => {
+    const a = `${colName(c)}${r}`;
+    if (typeof v === 'number') return `<c r="${a}" s="${s}"><v>${v}</v></c>`;
+    if (v && v.rich) {
+      const [pre, mid, post] = v.rich.map(clip), run = (t, red) => t ? `<r>${red ? '<rPr><b/><color rgb="FFC00000"/></rPr>' : ''}<t xml:space="preserve">${xesc(t)}</t></r>` : '';
+      return `<c r="${a}" s="${s}" t="inlineStr"><is>${run(pre)}${run(mid, true)}${run(post)}</is></c>`;
+    }
+    return `<c r="${a}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xesc(clip(v))}</t></is></c>`;
+  };
+  const rows = [`<row r="1">${sh.headers.map((h, c) => cell(1, c, h, 1)).join('')}</row>`];
+  sh.rows.forEach((row, i) => { const s = row.level === 'error' ? 3 : row.level === 'warn' ? 4 : row.level === 'gray' ? 5 : 2; rows.push(`<row r="${i + 2}">${row.cells.map((v, c) => cell(i + 2, c, v, s)).join('')}</row>`); });
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="${ref}"/><sheetViews><sheetView workbookViewId="0"${first ? ' tabSelected="1"' : ''}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${sh.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData>${sh.rows.length ? `<autoFilter ref="${ref}"/>` : ''}</worksheet>`;
+}
+function buildXlsx(rep) {
+  const sheets = sheetsOf(rep), M = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const fill = rgb => `<fill><patternFill patternType="solid"><fgColor rgb="FF${rgb}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const xf = (font, fl, v) => `<xf numFmtId="0" fontId="${font}" fillId="${fl}" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="${v}" wrapText="1"/></xf>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill('D9E1F2')}${fill('FFC7CE')}${fill('FFD8A8')}${fill('E5E7EB')}</fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>${xf(1, 2, 'center')}${xf(0, 0, 'top')}${xf(0, 3, 'top')}${xf(0, 4, 'top')}${xf(0, 5, 'top')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const defs = sheets.map((s, i) => s.rows.length ? `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">${xesc(`'${s.name}'!$A$1:$${colName(s.headers.length - 1)}$${s.rows.length + 1}`)}</definedName>` : '').join('');
+  const files = [
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="${M}" xmlns:r="${R}"><sheets>${sheets.map((s, i) => `<sheet name="${xesc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets>${defs ? `<definedNames>${defs}</definedNames>` : ''}</workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', styles],
+    ...sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s, i === 0)]),
+  ];
+  return zipStore(files);
+}
+
+/* ---------- PDF: đọc chữ kèm toạ độ bằng pdf.js 3.11.174 ---------- */
+const PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+let pdfjsPromise = null, RUN = 0;
+const isPdfBytes = u8 => u8.length > 4 && u8[0] === 0x25 && u8[1] === 0x50 && u8[2] === 0x44 && u8[3] === 0x46;
+const loadScript = src => new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(new Error(src)); document.head.appendChild(s); });
+function loadPdfjs() {
+  if (window.pdfjsLib && window.pdfjsWorker) return Promise.resolve(window.pdfjsLib);
+  if (!pdfjsPromise) pdfjsPromise = (async () => {
+    // Worker nạp bằng thẻ <script>: pdf.js thấy globalThis.pdfjsWorker nên chạy trên luồng chính, không tạo Worker từ máy chủ khác
+    if (!window.pdfjsWorker) await loadScript(PDFJS_BASE + 'pdf.worker.min.js');
+    if (!window.pdfjsLib) await loadScript(PDFJS_BASE + 'pdf.min.js');
+    if (!window.pdfjsLib || !window.pdfjsWorker) throw new Error('pdf.js');
+    return window.pdfjsLib;
+  })().catch(() => { pdfjsPromise = null; throw new CheckError('Không tải được thư viện đọc PDF (pdf.js 3.11.174 từ cdnjs). Kiểm tra kết nối mạng rồi thử lại; file .docx vẫn kiểm tra được khi không có mạng.'); });
+  return pdfjsPromise;
+}
+const measureCtx = document.createElement('canvas').getContext('2d');
+measureCtx.font = '100px "Times New Roman", Times, "Liberation Serif", serif';
+const charWidths = new Map();
+const charW = ch => { let w = charWidths.get(ch); if (w === undefined) { w = measureCtx.measureText(ch).width || 50; charWidths.set(ch, w); } return w; };
+// Gom các mẩu chữ (item) của một trang thành dòng; mỗi ký tự giữ toạ độ x của nó
+function pageLines(items, pageNo) {
+  const its = [];
+  for (const it of items) {
+    if (typeof it.str !== 'string' || !it.str.trim()) continue;   // bỏ mẩu chỉ có dấu cách: khoảng trống được đo lại từ toạ độ
+    const [a, b, c, d, e, f] = it.transform;
+    if (Math.abs(b) > 0.2 * Math.abs(a) || Math.abs(c) > 0.2 * Math.abs(d)) continue;  // chữ xoay dọc
+    its.push({ s: it.str.normalize('NFC'), x: e, y: f, w: Math.abs(it.width), fs: Math.hypot(c, d) || it.height || 10 });
+  }
+  its.sort((p, q) => q.y - p.y || p.x - q.x);
+  const groups = [];
+  for (const it of its) {
+    const g = groups[groups.length - 1];
+    if (g && Math.abs(g.y - it.y) <= 0.5 * Math.min(g.fs, it.fs)) { g.items.push(it); g.fs = Math.max(g.fs, it.fs); }
+    else groups.push({ y: it.y, fs: it.fs, items: [it] });
+  }
+  const lines = [];
+  for (const g of groups) {
+    g.items.sort((p, q) => p.x - q.x);
+    const wsum = new Map();
+    for (const it of g.items) { const k = Math.round(it.fs * 2) / 2; wsum.set(k, (wsum.get(k) || 0) + it.s.trim().length + 0.01); }
+    let fs = 0, best = -1; for (const [k, v] of wsum) if (v > best) { best = v; fs = k; }
+    const dom = g.items.find(it => Math.round(it.fs * 2) / 2 === fs) || g.items[0];
+    const ln = { p: pageNo, y: dom.y, fs, text: '', xs: [], x0: Infinity, x1: -Infinity, bigGap: false, gaps: [] };
+    const push = (ch, x0, x1) => { ln.text += ch; ln.xs.push(x0 === undefined ? null : [x0, x1]); };
+    let prevEnd = null;
+    for (const it of g.items) {
+      if (prevEnd !== null) {
+        const gap = it.x - prevEnd;
+        // khoảng trống lớn (ô bảng, mục lục): chèn dấu ngắt vô hình để tên tác giả không dính sang ô bên cạnh
+        if (gap > 0.15 * fs) ln.gaps.push(gap);
+        if (gap > 1.2 * fs) { if (!ln.text.endsWith(' ')) push(' '); push('​'); push(' '); ln.bigGap = true; }
+        else if (gap > 0.15 * fs && !ln.text.endsWith(' ') && !it.s.startsWith(' ')) push(' ');
+      }
+      const ws = []; let tot = 0;
+      for (let k = 0; k < it.s.length; k++) { const w = charW(it.s[k]); ws.push(w); tot += w; }
+      const scale = tot > 0 ? it.w / tot : 0; let x = it.x;
+      for (let k = 0; k < it.s.length; k++) {
+        const ch = it.s[k], cw = ws[k] * scale;
+        if (/\s/.test(ch) && (ln.text.endsWith(' ') || !ln.text)) { x += cw; continue; }
+        push(/\s/.test(ch) ? ' ' : ch, x, x + cw);
+        if (!/\s/.test(ch)) { ln.x0 = Math.min(ln.x0, x); ln.x1 = Math.max(ln.x1, x + cw); }
+        x += cw;
+      }
+      prevEnd = Math.max(prevEnd ?? -Infinity, it.x + it.w);
+    }
+    let a = 0, z = ln.text.length;
+    while (a < z && /[\s​]/.test(ln.text[a])) a++;
+    while (z > a && /[\s​]/.test(ln.text[z - 1])) z--;
+    ln.text = ln.text.slice(a, z); ln.xs = ln.xs.slice(a, z);
+    if (!ln.text) continue;
+    ln.top = ln.y + 0.88 * fs; ln.bot = ln.y - 0.26 * fs;
+    lines.push(ln);
+  }
+  return lines;
+}
+// Bỏ số trang và dòng đầu/cuối trang lặp lại; ghi lại số trang in trên giấy
+const PAGE_NO_RE = /^(?:(?:page|trang)\s+)?[-–—]?\s*(\d{1,4}|[ivxlcdm]{1,7})\s*[-–—]?$|^(\d{1,4})\s*(?:\/|of|trên)\s*\d{1,4}$/i;
+function stripFurniture(pages) {
+  const zone = (pg, ln) => ln.y > pg.y0 + pg.h * 0.88 || ln.y < pg.y0 + pg.h * 0.1;
+  for (const pg of pages) {
+    if (!pg.lines.length) continue;
+    const top = pg.lines.reduce((m, l) => l.y > m.y ? l : m), bot = pg.lines.reduce((m, l) => l.y < m.y ? l : m);
+    for (const ln of [bot, top]) {
+      const m = PAGE_NO_RE.exec(ln.text.trim());
+      if (m && zone(pg, ln) && !pg.printed) { pg.printed = m[1] || m[2]; ln.drop = true; }
+    }
+  }
+  const key = t => norm(t).replace(/\d+/g, '#');
+  const seen = new Map();
+  for (const pg of pages) {
+    const ks = new Set(pg.lines.filter(l => !l.drop && zone(pg, l)).map(l => key(l.text)));
+    for (const k of ks) if (k) seen.set(k, (seen.get(k) || 0) + 1);
+  }
+  const min = Math.max(3, Math.ceil(pages.length * 0.3));
+  for (const pg of pages) {
+    for (const ln of pg.lines) if (!ln.drop && zone(pg, ln) && (seen.get(key(ln.text)) || 0) >= min) ln.drop = true;
+    pg.lines = pg.lines.filter(l => !l.drop);
+  }
+}
+const SENT_END_RE = /[.?!:…]["”’)\]]*$/;
+const TOC_LINE_RE = /(?:\.\s?){4,}\s*[\divxlcdm]{1,5}$|…{2,}\s*[\divxlcdm]{1,5}$/i;
+const CAPTION_RE = /^(?:table|figure|fig\.|chart|graph|source|sources|note|notes|bảng|hình|biểu đồ|sơ đồ|nguồn|ghi chú)(?=[\s\d.:–-])/i;
+const AUTHOR_YEAR_START = new RegExp(`^${LEADP}\\p{Lu}[^()]{0,250}?\\(\\s*(?:${YEAR_NUM}[a-z]?|n\\.\\s?d\\.)\\s*[,)]`, 'u');
+const isAllCaps = t => { const L = t.replace(/[^\p{L}]/gu, ''); return L.length >= 4 && L === L.toUpperCase() && L !== L.toLowerCase(); };
+const headingLike = ln => ln.text.length <= 120 && !ln.toc && (/^(?:chapter|chương|part|phần|appendix|appendices|phụ lục)\b/.test(ln.text.toLowerCase()) || /^(?:\d+(?:\.\d+)*\.?|[IVX]+\.)\s+\p{Lu}/u.test(ln.text) || isAllCaps(ln.text));
+function unBigGap(ln) {
+  let t = ''; const xs = [];
+  for (let i = 0; i < ln.text.length; i++) { if (ln.text[i] === '\u200B') { if (ln.text[i + 1] === ' ') i++; continue; } t += ln.text[i]; xs.push(ln.xs[i]); }
+  ln.text = t; ln.xs = xs; ln.bigGap = false;
+}
+// URL trong danh mục bị xuống dòng: nối lại không có dấu cách
+function urlContinues(prev, next) {
+  const last = (prev.match(/(\S+)$/) || [])[1] || '', first = (next.match(/^(\S+)/) || [])[1] || '';
+  if (!first || !(/^(?:https?:\/\/|www\.)/i.test(last) || /doi\.org\//i.test(last) || /^(?:doi:)?10\.\d{4,9}\//i.test(last))) return false;
+  if (/[\/._=?&%#~-]$/.test(last)) return true;
+  return /[\/._=?&%#~\d]/.test(first) && !/^\p{Lu}\p{Ll}+[.,]?$/u.test(first);
+}
+// Ghép dòng thành đoạn (thân bài) hoặc thành từng tài liệu (danh mục References)
+function pdfBlocks(pages) {
+  const all = pages.flatMap(pg => pg.lines);
+  if (!all.length) return { blocks: [], geo: new Map() };
+  for (const ln of all) ln.toc = TOC_LINE_RE.test(ln.text);
+  const fsCount = new Map();
+  for (const ln of all) fsCount.set(ln.fs, (fsCount.get(ln.fs) || 0) + ln.text.length);
+  const bodyFs = [...fsCount].sort((a, b) => b[1] - a[1])[0][0];
+  const isBodyFs = ln => Math.abs(ln.fs - bodyFs) <= Math.max(0.6, bodyFs * 0.05);
+  const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
+  // lề trái (vị trí x hay gặp nhất ở mức nhỏ nhất) và mép phải (phân vị 90) của dòng thân bài
+  const colOf = lines => {
+    const cnt = new Map(); for (const l of lines) { const k = Math.round(l.x0); cnt.set(k, (cnt.get(k) || 0) + 1); }
+    const twice = [...cnt].filter(([, v]) => v >= 2).map(([k]) => k), rights = lines.map(l => l.x1).sort((x, y) => x - y);
+    return { margin: twice.length ? Math.min(...twice) : Math.min(...lines.map(l => l.x0)), right: rights[Math.floor((rights.length - 1) * 0.9)] };
+  };
+  const bodyLines = pg => pg.lines.filter(l => isBodyFs(l) && !l.bigGap && !l.toc);
+  const allBody = pages.flatMap(bodyLines), glob = allBody.length ? colOf(allBody) : colOf(all);
+  const geo = new Map();
+  for (const pg of pages) {
+    const b = bodyLines(pg), g = b.length >= 6 ? colOf(b) : glob;   // trang ít dòng (mục lục, bảng): dùng lề chung
+    geo.set(pg.n, { margin: g.margin, right: Math.max(g.right, g.margin + 100) });
+  }
+  // dòng căn đều hai bên bị giãn chữ (khoảng trống đều nhau, chạm lề phải) không phải hàng bảng
+  for (const pg of pages) for (const ln of pg.lines) {
+    if (!ln.bigGap || ln.gaps.length < 3) continue;
+    const s = [...ln.gaps].sort((a, b) => a - b), words = ln.text.replace(/\u200B/g, '').split(/\s+/).filter(Boolean).length;
+    if (s[s.length - 1] / s[s.length >> 1] < 1.8 && ln.x1 >= geo.get(pg.n).right - 0.6 * ln.fs && ln.gaps.length >= 0.6 * (words - 1)) unBigGap(ln);
+  }
+  const gaps = [];
+  for (const pg of pages) for (let i = 1; i < pg.lines.length; i++) {
+    const a = pg.lines[i - 1], b = pg.lines[i];
+    if (isBodyFs(a) && isBodyFs(b) && !a.bigGap && !b.bigGap) { const g = a.y - b.y; if (g > 0.5 * bodyFs && g < 3 * bodyFs) gaps.push(g); }
+  }
+  const G = gaps.length ? median(gaps) : bodyFs * 1.3;
+  const isShort = ln => { const g = geo.get(ln.p); return ln.x1 < g.right - Math.max(2.5 * ln.fs, 0.1 * (g.right - g.margin)); };
+  const isCentered = ln => { const g = geo.get(ln.p), l = ln.x0 - g.margin, r = g.right - ln.x1; return l > 2 * ln.fs && r > 2 * ln.fs && Math.abs(l - r) < Math.max(2 * ln.fs, 0.08 * (g.right - g.margin)); };
+  // tiêu đề danh mục (lấy cái cuối cùng) và Phụ lục ngay sau nó
+  let refIdx = -1, appIdx = all.length;
+  all.forEach((ln, i) => { if (!ln.toc && ln.text.length <= 60 && REF_HEADINGS.has(headingKey(ln.text))) refIdx = i; });
+  if (refIdx >= 0) for (let i = refIdx + 1; i < all.length; i++) if (all[i].text.split(/\s+/).length <= 15 && APPENDIX_RE.test(headingKey(all[i].text))) { appIdx = i; break; }
+  const brk = (prev, ln, mode, same) => {
+    if (prev.toc || ln.toc || prev.bigGap || ln.bigGap) return true;
+    if (Math.abs(ln.fs - prev.fs) > Math.max(0.8, 0.08 * bodyFs)) return true;   // cỡ chữ đổi (tiêu đề)
+    if (same && (ln.y > prev.y || prev.y - ln.y > 1.3 * G * Math.max(prev.fs, ln.fs) / bodyFs)) return true;  // cách dòng lớn
+    const em = 0.6 * ln.fs, pInd = prev.x0 - geo.get(prev.p).margin, cInd = ln.x0 - geo.get(ln.p).margin;
+    if (mode === 'ref') {
+      if (/^(?:https?:\/\/|doi:|www\.)/i.test(ln.text)) return false;
+      if (pInd - cInd > em) return true;   // thụt treo: dòng đầu tài liệu mới lùi ra lề
+      if (/(?:\.|https?:\/\/\S+|doi\.org\/\S+)\s*$/i.test(prev.text) && AUTHOR_YEAR_START.test(ln.text)) return true;
+    } else if (cInd > em && cInd - pInd > em) return true;   // dòng đầu đoạn thụt vào
+    if (isCentered(prev)) return true;
+    const short = isShort(prev);
+    if (!same && short) return true;   // sang trang: chỉ nối khi dòng cuối trang trước đầy dòng
+    if (SENT_END_RE.test(prev.text) && headingLike(ln) && isShort(ln)) return true;   // tiêu đề đánh số ngay sau câu đã kết thúc
+    if (short && SENT_END_RE.test(prev.text)) return true;   // dòng trước ngắn và đã hết câu
+    if (short && headingLike(prev)) return true;
+    return false;
+  };
+  const paras = []; let cur = null;
+  all.forEach((ln, i) => {
+    const mode = refIdx >= 0 && i > refIdx && i < appIdx ? 'ref' : 'body';
+    const forced = i === refIdx || i === refIdx + 1 || i === appIdx;
+    let target = null;
+    if (cur && !forced) {
+      const prev = cur.lines[cur.lines.length - 1];
+      if (prev.p === ln.p) { if (!brk(prev, ln, mode, true)) target = cur; }
+      else {
+        // sang trang: nối vào đoạn cùng cỡ chữ cuối cùng, bỏ qua chú thích cuối trang cỡ nhỏ hơn
+        let k = paras.length - 1;
+        while (k >= 0 && paras[k].lines[0].fs < bodyFs - Math.max(0.6, 0.05 * bodyFs)) k--;
+        const P = paras[k];
+        if (P && P.mode === mode && P.lines[P.lines.length - 1].p < ln.p && !brk(P.lines[P.lines.length - 1], ln, mode, false)) target = P;
+      }
+    }
+    if (!target) { target = { lines: [], mode }; paras.push(target); }
+    target.lines.push(ln); cur = target;
+  });
+  const blocks = []; let section = '';
+  for (const P of paras) {
+    let text = '';
+    const map = [];
+    P.lines.forEach((ln, j) => {
+      if (j && !(/\p{L}-$/u.test(text) && /^\p{Ll}/u.test(ln.text)) && !(P.mode === 'ref' && urlContinues(text, ln.text))) { text += ' '; map.push(null); }
+      for (let k = 0; k < ln.text.length; k++) { text += ln.text[k]; const xs = ln.xs[k]; map.push(xs ? [ln, xs[0], xs[1]] : null); }
+    });
+    const l0 = P.lines[0], pg = pages[l0.p - 1];
+    const isToc = P.lines.some(l => l.toc), inTable = P.lines.some(l => l.bigGap), isCaption = CAPTION_RE.test(text);
+    const big = l0.fs > bodyFs * 1.08 + 0.3;
+    const isHeading = !isToc && !inTable && !isCaption && ((big && P.lines.length <= 3) || (P.lines.length === 1 && (headingLike(l0) || (isCentered(l0) && !SENT_END_RE.test(l0.text)))));
+    if (isHeading) section = text.replace(/\s+/g, ' ').trim();
+    const links = [...new Set(P.lines.flatMap(ln => (pages[ln.p - 1].links || []).filter(a => Math.min(a.rect[2], ln.x1) - Math.max(a.rect[0], ln.x0) > 1 && Math.min(a.rect[3], ln.top) - Math.max(a.rect[1], ln.bot) > 0.3 * (ln.top - ln.bot)).map(a => a.url)))];
+    blocks.push({ idx: blocks.length, text, location: `Trang ${l0.p}${pg.printed ? ` (số in ${pg.printed})` : ''}`, section, isHeading, isToc, inTable, isCaption, links, map, lines: P.lines, page: l0.p });
+  }
+  return { blocks, geo };
+}
+async function readPdf(u8, progress) {
+  const lib = await loadPdfjs();
+  let pdf;
+  try { pdf = await lib.getDocument({ data: u8.slice(), isEvalSupported: false }).promise; }
+  catch (e) { throw new CheckError(e && e.name === 'PasswordException' ? 'File PDF có mật khẩu. Hãy bỏ mật khẩu rồi thử lại.' : 'Không đọc được file PDF (file hỏng hoặc không phải PDF).'); }
+  const pages = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
+    if (progress) progress(n, pdf.numPages);
+    const page = await pdf.getPage(n), tc = await page.getTextContent(), [vx0, vy0, vx1, vy1] = page.view;
+    const anns = await page.getAnnotations().catch(() => []);   // link ẩn sau chữ (chú thích Link)
+    const links = anns.filter(a => a && a.subtype === 'Link' && (a.url || a.unsafeUrl) && Array.isArray(a.rect)).map(a => ({ url: String(a.url || a.unsafeUrl), rect: [Math.min(a.rect[0], a.rect[2]), Math.min(a.rect[1], a.rect[3]), Math.max(a.rect[0], a.rect[2]), Math.max(a.rect[1], a.rect[3])] }));
+    pages.push({ n, x0: vx0, y0: vy0, w: vx1 - vx0, h: vy1 - vy0, lines: pageLines(tc.items, n), printed: '', links });
+    page.cleanup();
+  }
+  if (pages.reduce((s, p) => s + p.lines.reduce((t, l) => t + l.text.length, 0), 0) < 200) throw new CheckError('PDF gần như không có lớp chữ (có thể là bản scan ảnh). Hãy dùng bản PDF xuất trực tiếp từ Word, hoặc gửi file .docx.');
+  stripFurniture(pages);
+  const { blocks, geo } = pdfBlocks(pages);
+  return { pdf, pages, blocks, geo };
+}
+async function analyzeBytes(u8, fileName, progress) {
+  if (isPdfBytes(u8)) { const P = await readPdf(u8, progress); return analyzeBlocks(P.blocks, fileName, { kind: 'pdf', pdf: P.pdf, pages: P.pages, geo: P.geo }); }
+  return analyzeBlocks(await readBlocks(u8), fileName, { kind: 'docx' });
+}
+
+/* ---------- link trong danh mục tài liệu tham khảo ---------- */
+const LINK_STATUSES = ['Sống', 'Hỏng', 'Cần xem lại', 'Không kiểm tra được'];
+const linkLevel = st => st === 'Hỏng' ? 'error' : st === 'Cần xem lại' ? 'warn' : st === 'Sống' ? '' : 'gray';
+function cleanUrl(u) {
+  u = String(u || '').trim().replace(/[.,;:'"”’>]+$/, '');
+  const cnt = c => u.split(c).length - 1;
+  while (/[)\]]$/.test(u) && cnt(u.endsWith(')') ? '(' : '[') < cnt(u.slice(-1))) u = u.slice(0, -1).replace(/[.,;:]+$/, '');
+  return u;
+}
+function doiOf(u) {
+  let s = String(u || ''); try { s = decodeURIComponent(s); } catch (_) { /* giữ nguyên */ }
+  const m = /(?:^|\/\/|\b)(?:dx\.)?doi\.org\/(10\.\d{4,9}\/\S+)/i.exec(s) || /^\s*(?:doi:\s*)?(10\.\d{4,9}\/\S+)\s*$/i.exec(s);
+  return m ? cleanUrl(m[1]) : '';
+}
+const linkKey = l => l.kind === 'doi' ? 'doi:' + l.doi.toLowerCase() : l.url.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/#.*$/, '').replace(/\/+$/, '').toLowerCase();
+// Mọi link của một tài liệu: URL trong chữ, DOI, link ẩn (hyperlink .docx / chú thích Link của PDF); bỏ trùng
+function refLinkList(r) {
+  const out = [], seen = new Set();
+  const add = (raw, from) => {
+    let url = cleanUrl(raw); if (!url) return;
+    if (/^www\./i.test(url)) url = 'https://' + url;
+    if (!/^https?:\/\//i.test(url) && !doiOf(url)) return;
+    const doi = doiOf(url), item = doi ? { url: 'https://doi.org/' + doi, kind: 'doi', doi, from } : { url, kind: 'url', doi: '', from };
+    const k = linkKey(item); if (seen.has(k)) return; seen.add(k); item.key = k; out.push(item);
+  };
+  for (const m of r.text.matchAll(/\bhttps?:\/\/[^\s<>"]+|\bwww\.[^\s<>"]+/gi)) add(m[0], 'text');
+  for (const m of r.text.matchAll(/\bdoi:\s*(10\.\d{4,9}\/[^\s"<>]+)/gi)) add(m[1], 'text');
+  for (const l of r.links || []) add(l, 'hyperlink');
+  if (r.doi) add(r.doi, 'text');
+  // URL trong chữ bị cắt cụt (xuống dòng) mà đã có bản đầy đủ thì bỏ
+  return out.filter(a => !(a.from === 'text' && out.some(b => b !== a && b.key.length > a.key.length && b.key.startsWith(a.key))));
+}
+function sentenceAround(text, s, e) {
+  const t = text.replace(/[\t\n​]/g, ' ');
+  let a = s; while (a > 0 && !(/[.!?]/.test(t[a - 1]) && t[a] === ' ' && /[\p{Lu}\d“"(]/u.test(t[a + 1] || ''))) a--;
+  let z = e; while (z < t.length && !(/[.!?]/.test(t[z]) && (z + 1 >= t.length || t[z + 1] === ' '))) z++;
+  return shorten(t.slice(a, Math.min(t.length, z + 1)).trim(), 600);
+}
+function citedAt(rep, r) {
+  const out = [], seen = new Set();
+  for (const c of rep.cits) if (c.matches.includes(r)) {
+    const sentence = sentenceAround(c.block.text, c.span[0], c.span[1]), k = c.block.location + '|' + sentence;
+    if (!seen.has(k)) { seen.add(k); out.push({ location: c.block.location, section: c.block.section, citation: c.raw, sentence }); }
+  }
+  return out;
+}
+function linksJson(rep) {
+  return {
+    tool: 'kiem_tra_trich_dan_v3', format: 1, file: rep.fileName, kind: rep.src.kind, exported: new Date().toISOString(),
+    references: rep.refs.map(r => ({ no: r.no, apa: r.text, authors: r.authorClean, first_author: r.firstAuthor, year: r.year, title: r.title, location: r.block.location,
+      links: refLinkList(r).map(l => ({ url: l.url, kind: l.kind, doi: l.doi, from: l.from })), cited_at: citedAt(rep, r) })),
+  };
+}
+// Nạp link_report.json (kết quả của check_links.py); mọi giá trị trong file chỉ là chữ
+const str = v => v === null || v === undefined ? '' : String(v);
+function cleanResult(x) {
+  const rp = x && typeof x.replacement === 'object' && x.replacement ? x.replacement : null;
+  return {
+    url: str(x && x.url), status: LINK_STATUSES.includes(x && x.status) ? x.status : 'Không kiểm tra được', code: str(x && x.code), reason: str(x && x.reason),
+    final_url: str(x && x.final_url), suggest_update: str(x && x.suggest_update), search_hint: str(x && x.search_hint),
+    replacement: rp ? { kind: str(rp.kind), url: str(rp.url), title: str(rp.title), note: str(rp.note), apa: str(rp.apa) } : null,
+  };
+}
+let lastLinkData = null;
+function applyLinkReport(r, data) {
+  if (!data || !Array.isArray(data.references)) throw new CheckError('File này không phải link_report.json của check_links.py.');
+  const results = new Map(); let matched = 0;
+  for (const it of data.references) {
+    const apa = norm(str(it && it.apa));
+    const ref = r.refs.find(x => x.no === Number(it.no) && norm(x.text) === apa) || r.refs.find(x => norm(x.text) === apa);
+    if (!ref || !Array.isArray(it.links)) continue;
+    matched++; results.set(ref, it.links.map(cleanResult));
+  }
+  if (!matched) throw new CheckError('Kết quả kiểm tra link không khớp tài liệu nào trong file đang mở (có thể là của khóa luận khác, hoặc danh mục đã sửa).');
+  r.linkReport = { results, generated: str(data.generated), envNote: str(data.environment && data.environment.note), matched, total: data.references.length };
+  return r.linkReport;
+}
+function linkRows(r) {
+  const rows = [];
+  for (const ref of r.refs) {
+    const links = refLinkList(ref), res = r.linkReport ? r.linkReport.results.get(ref) || [] : [];
+    const used = new Set();
+    for (const l of links) {
+      const hit = res.find(x => linkKey({ url: x.url, kind: doiOf(x.url) ? 'doi' : 'url', doi: doiOf(x.url) }) === l.key);
+      if (hit) used.add(hit);
+      rows.push({ r: ref, url: l.url, from: l.from, res: hit || null, status: hit ? hit.status : 'Chưa kiểm tra' });
+    }
+    for (const x of res) if (!used.has(x) && x.url) rows.push({ r: ref, url: x.url, from: 'script', res: x, status: x.status });
+  }
+  return rows;
+}
+function linkCounts(r) {
+  const c = { total: 0, 'Sống': 0, 'Hỏng': 0, 'Cần xem lại': 0, 'Không kiểm tra được': 0, 'Chưa kiểm tra': 0 };
+  for (const L of linkRows(r)) { c.total++; c[L.status]++; }
+  return c;
+}
+const replText = x => !x || !x.replacement ? '' : x.replacement.url ? `${x.replacement.url}${x.replacement.note ? ' – ' + x.replacement.note : ''}` : x.replacement.note;
+const reasonText = x => !x ? 'Chưa kiểm tra – tải danh sách link, chạy check_links.py rồi nạp kết quả' : [x.code, x.reason].filter(Boolean).join(' – ') + (x.suggest_update ? ` · Nên cập nhật sang: ${x.suggest_update}` : '');
+
+/* ---------- chỗ cần sửa trong bài ---------- */
+const KIND = {
+  missing: { label: 'Trích dẫn thiếu trong danh mục', short: 'Trích dẫn thiếu', color: '#e3120b', fill: 'rgba(227,18,11,0.14)' },
+  review: { label: 'Trích dẫn cần xem lại', short: 'Cần xem lại', color: '#d97706', fill: 'rgba(217,119,6,0.16)' },
+  ref: { label: 'Tài liệu tham khảo', short: 'Tài liệu tham khảo', color: '#e3120b' },
+  link: { label: 'Link hỏng', short: 'Link hỏng', color: '#1d4ed8' },
+};
+const issueColor = x => x.type === 'ref' ? (x.sev === 'error' ? '#e3120b' : '#d97706') : KIND[x.type].color;
+const issueLabelLink = x => x.status === 'Hỏng' ? 'Link hỏng' : 'Link cần xem lại';
+const issueLabel = x => x.type === 'link' ? issueLabelLink(x) : x.type !== 'ref' ? KIND[x.type].label : x.r.citeCount === 0 ? 'Tài liệu không được trích' : x.r.onlineLevel === 'error' ? 'DOI không tồn tại' : 'Tài liệu sai định dạng / cần xem lại';
+function buildIssues(rep) {
+  const out = [];
+  for (const c of rep.cits) {
+    if (c.status === 'secondary') continue;
+    if (c.status === 'missing') out.push({ type: c.level === 'warn' ? 'review' : 'missing', block: c.block, s: c.span[0], e: c.span[1], what: c.raw, detail: c.level === 'warn' ? c.note : 'Không có trong danh mục tài liệu tham khảo.', hint: c.level === 'warn' ? '' : c.suggestion, c });
+    else if (c.level === 'warn') out.push({ type: 'review', block: c.block, s: c.span[0], e: c.span[1], what: c.raw, detail: c.note, hint: '', c });
+  }
+  for (const r of rep.refs) {
+    const sev = refLevel(r); if (!sev) continue;
+    const probs = [...(r.citeCount === 0 ? ['Không được trích lần nào trong bài'] : []), ...(r.onlineLevel === 'error' ? [r.online] : []), ...refFmt(r), ...(r.abIssue ? [r.abIssue] : []), ...(r.onlineLevel === 'warn' ? [r.online] : [])];
+    out.push({ type: 'ref', sev, block: r.block, s: 0, e: r.block.text.length, what: shorten(r.text, 180), detail: probs.join(' · '), hint: r.suggestions.join('; '), r });
+  }
+  for (const L of linkRows(rep)) {
+    if (L.status !== 'Hỏng' && L.status !== 'Cần xem lại') continue;
+    const x = L.res, pages = [...new Set(citedAt(rep, L.r).map(c => c.location))];
+    const extra = [['Nguồn thay thế', replText(x) || 'Chưa tìm được – cần tìm tay' + (x.search_hint ? ` (từ khoá: ${x.search_hint})` : '')]];
+    if (x.replacement && x.replacement.apa) extra.push(['Mục APA mới', x.replacement.apa]);
+    extra.push(['Chỗ trong bài cần sửa theo', pages.length ? pages.join('; ') : 'không có trích dẫn nào khớp']);
+    out.push({ type: 'link', sev: L.status === 'Hỏng' ? 'error' : 'warn', status: L.status, block: L.r.block, s: 0, e: L.r.block.text.length, r: L.r, what: `${L.url} – tài liệu #${L.r.no} ${shortRef(L.r)}`, detail: `Trạng thái: ${L.status} – ${reasonText(x)}`, hint: '', extra });
+  }
+  const rank = { missing: 0, review: 1, ref: 2, link: 3 };
+  out.sort((a, b) => a.block.idx - b.block.idx || a.s - b.s || rank[a.type] - rank[b.type]);
+  out.forEach((x, i) => { x.no = i + 1; if (!x.sev) x.sev = x.type === 'missing' ? 'error' : 'warn'; });
+  return out;
+}
+function spanBoxes(b, s, e) {
+  if (!b || !b.map) return [];
+  const byLine = new Map();
+  for (let i = Math.max(0, s); i < Math.min(e, b.map.length); i++) {
+    const m = b.map[i]; if (!m) continue;
+    const [ln, x0, x1] = m; const r = byLine.get(ln);
+    if (!r) byLine.set(ln, { p: ln.p, x0, x1, y0: ln.bot, y1: ln.top });
+    else { r.x0 = Math.min(r.x0, x0); r.x1 = Math.max(r.x1, x1); }
+  }
+  return [...byLine.values()];
+}
+const issueBoxes = x => x.type === 'missing' || x.type === 'review' ? spanBoxes(x.block, x.s, x.e) : (x.r ? x.r.blocks : [x.block]).flatMap(b => spanBoxes(b, 0, b.text.length));
+const toVp = (vp, b) => { const [a, c, d, e] = vp.convertToViewportRectangle([b.x0, b.y0, b.x1, b.y1]); return { x: Math.min(a, d), y: Math.min(c, e), w: Math.abs(d - a), h: Math.abs(e - c) }; };
+const unionRect = rs => { const x0 = Math.min(...rs.map(r => r.x)), y0 = Math.min(...rs.map(r => r.y)), x1 = Math.max(...rs.map(r => r.x + r.w)), y1 = Math.max(...rs.map(r => r.y + r.h)); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; };
+// Vẽ khung + số thứ tự của một chỗ cần sửa lên canvas (toạ độ canvas)
+function paintIssue(ctx, x, rects, focus) {
+  if (!rects.length) return null;
+  const col = issueColor(x), pad = 9; let frame, corner;
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = focus ? 5 : 3.5;
+  if (x.type === 'missing' || x.type === 'review') {
+    ctx.fillStyle = KIND[x.type].fill;
+    for (const r of rects) { ctx.fillRect(r.x - 3, r.y - 2, r.w + 6, r.h + 4); ctx.strokeRect(r.x - 5, r.y - 4, r.w + 10, r.h + 8); }
+    frame = unionRect(rects); corner = [rects[0].x - 5, rects[0].y - 4];
+  } else {
+    frame = unionRect(rects);
+    const pd = x.type === 'link' ? 17 : pad;   // khung link rộng hơn để không trùng khung tài liệu
+    ctx.setLineDash(x.type === 'link' ? [7, 6] : x.type === 'ref' ? [14, 8] : []);
+    ctx.strokeRect(frame.x - pd, frame.y - pd, frame.w + 2 * pd, frame.h + 2 * pd);
+    ctx.setLineDash([]);
+    corner = x.type === 'link' ? [frame.x + frame.w + pd, frame.y - pd] : [frame.x - pad, frame.y - pad];
+  }
+  const label = String(x.no), rad = label.length > 2 ? 19 : 16;
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(corner[0], corner[1], rad, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 17px Inter, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, corner[0], corner[1] + 1);
+  ctx.restore();
+  const x0 = Math.min(frame.x - pad, corner[0] - rad) - 6, y0 = Math.min(frame.y - pad, corner[1] - rad) - 6, x1 = Math.max(frame.x + frame.w + pad, corner[0] + rad) + 6, y1 = frame.y + frame.h + 20;
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+const pageCache = new Map();
+function renderPdfPage(r, n) {
+  const key = `${r.runId}:${n}`;
+  if (pageCache.has(key)) { const v = pageCache.get(key); pageCache.delete(key); pageCache.set(key, v); return v; }
+  const pr = (async () => {
+    const page = await r.src.pdf.getPage(n), vp = page.getViewport({ scale: 2 }), cv = document.createElement('canvas');
+    cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+    const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    return { cv, vp };
+  })();
+  pageCache.set(key, pr);
+  while (pageCache.size > 6) pageCache.delete(pageCache.keys().next().value);   // giữ tối đa 6 trang
+  pr.catch(() => pageCache.delete(key));
+  return pr;
+}
+async function pdfShot(r, x) {
+  const bx = issueBoxes(x); if (!bx.length) return null;
+  const n = bx[0].p, { cv: pc, vp } = await renderPdfPage(r, n), g = r.src.geo.get(n);
+  const rects = bx.filter(b => b.p === n).map(b => toVp(vp, b)), u = unionRect(rects);
+  const col = toVp(vp, { x0: g.margin, x1: g.right, y0: 0, y1: 1 });
+  const x0 = Math.max(0, Math.min(col.x, u.x) - 44), x1 = Math.min(pc.width, Math.max(col.x + col.w, u.x + u.w) + 56);
+  const y0 = Math.max(0, u.y - 80), y1 = Math.min(pc.height, Math.min(u.y + u.h + 80, y0 + 1700));
+  const out = document.createElement('canvas'); out.width = Math.round(x1 - x0); out.height = Math.round(y1 - y0);
+  const ctx = out.getContext('2d'); ctx.drawImage(pc, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+  ctx.translate(-x0, -y0); paintIssue(ctx, x, rects, true);
+  return out;
+}
+// .docx không có trang: vẽ đoạn văn bằng font Times rồi tô chỗ lỗi
+const DOCX_FONT = 26, DOCX_LH = 38;
+function wrapText(ctx, t, maxW) {
+  const lines = [], W = (a, b) => ctx.measureText(t.slice(a, b).trimEnd()).width; let s = 0;
+  while (s < t.length) {
+    const re = /\S+\s*/g; re.lastIndex = s; let best = s, m;
+    while ((m = re.exec(t))) { const cand = m.index + m[0].length; if (W(s, cand) > maxW) break; best = cand; }
+    if (best === s) { let lo = s + 1, hi = t.length; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (W(s, mid) <= maxW) lo = mid; else hi = mid - 1; } best = Math.max(s + 1, lo); }
+    lines.push({ s, e: best }); s = best;
+  }
+  return lines;
+}
+function docxCanvas(blocks, issuesOf, focusNo, width = 1100) {
+  const pad = 52, maxW = width - 2 * pad, font = `${DOCX_FONT}px "Times New Roman", Times, "Liberation Serif", serif`;
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d'); ctx.font = font;
+  const lay = blocks.map(b => { const t = b.text.replace(/[\t\n]/g, ' '); return { b, t, lines: wrapText(ctx, t, maxW) }; });
+  cv.width = width; cv.height = Math.max(140, pad * 2 + lay.reduce((h, L) => h + 44 + L.lines.length * DOCX_LH + 22, 0));
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  let y = pad; const hits = [];
+  for (const L of lay) {
+    ctx.font = '600 17px Inter, Arial, sans-serif'; ctx.fillStyle = '#6b7280'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    ctx.fillText(`${L.b.location}${L.b.section ? ' · ' + shorten(L.b.section, 60) : ''}`, pad, y + 16);
+    y += 44; const top = y;
+    ctx.font = font; ctx.fillStyle = '#111';
+    L.lines.forEach((ln, i) => ctx.fillText(L.t.slice(ln.s, ln.e), pad, top + i * DOCX_LH + DOCX_FONT));
+    const rectsFor = (s, e) => L.lines.flatMap((ln, i) => {
+      const a = Math.max(s, ln.s), z = Math.min(e, ln.e); if (a >= z) return [];
+      ctx.font = font; const xa = pad + ctx.measureText(L.t.slice(ln.s, a)).width, xz = pad + ctx.measureText(L.t.slice(ln.s, z).trimEnd()).width;
+      return xz > xa ? [{ x: xa, y: top + i * DOCX_LH + 3, w: xz - xa, h: DOCX_LH - 6 }] : [];
+    });
+    for (const x of issuesOf(L.b)) {
+      const rects = x.type === 'missing' || x.type === 'review' ? rectsFor(x.s, x.e) : rectsFor(0, L.t.length);
+      const hr = paintIssue(ctx, x, rects, x.no === focusNo);
+      if (hr) hits.push({ no: x.no, ...hr });
+    }
+    y = top + L.lines.length * DOCX_LH + 22;
+  }
+  return { cv, hits };
+}
+const issuesOfBlock = r => { const m = new Map(); for (const x of r.issues) { const bs = x.r ? x.r.blocks : [x.block]; for (const b of bs) { if (!m.has(b)) m.set(b, []); m.get(b).push(x); } } return b => m.get(b) || []; };
+async function issueImage(r, x) {
+  if (r.src.kind === 'pdf') return pdfShot(r, x);
+  const bs = x.r ? x.r.blocks : [x.block];
+  return docxCanvas(bs, b => (x.r ? x.r.blocks.includes(b) : b === x.block) ? [x] : [], x.no, 1000).cv;
+}
+async function withHeader(img, title) {
+  const head = 64, c = document.createElement('canvas'); c.width = Math.max(img.width, 900); c.height = img.height + head;
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = '#121212'; ctx.font = 'bold 26px Inter, Arial, sans-serif'; ctx.textBaseline = 'middle';
+  let t = title; while (ctx.measureText(t).width > c.width - 40 && t.length > 10) t = t.slice(0, -2);
+  ctx.fillText(t === title ? t : t + '…', 20, head / 2); ctx.fillStyle = '#d3dbe0'; ctx.fillRect(0, head - 2, c.width, 2);
+  ctx.drawImage(img, 0, head);
+  return new Promise(ok => c.toBlob(ok, 'image/png'));
+}
+
+/* ---------- giao diện ---------- */
+let rep = null, curBytes = null, curName = '', dl = null, tab = 'missing', busy = false;
+const TABS = [['missing', 'Trích dẫn thiếu'], ['unused', 'TLTK không dùng'], ['ab', 'Trùng năm a-b'], ['all', 'Toàn bộ TLTK'], ['links', 'Link'], ['overview', 'Tổng quan']];
+const status = (msg, err) => { const s = $('#status'); s.textContent = msg || ''; s.className = err ? 'err' : ''; };
+const lvlClass = l => l === 'error' ? 'e' : l === 'warn' ? 'w' : l === 'gray' ? 'g' : '';
+const list = arr => arr.length ? `<ul>${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+const nl = s => esc(s).replace(/\n/g, '<br>');
+function renderSummary() {
+  const n = numbers(rep), st = rep.onlineStats;
+  const bad = [n.nMissingSrc ? `${n.nMissingSrc} nguồn được trích nhưng không có trong danh mục` : '', n.nUnused ? `${n.nUnused} tài liệu chưa được trích lần nào` : ''].filter(Boolean);
+  $('#finding').textContent = bad.length ? bad.join(', ') : 'Trích dẫn trong bài và danh mục khớp nhau';
+  $('#sub').textContent = `${rep.fileName} · danh mục “${rep.refHeading.text.trim()}” (${rep.refHeading.location}) · ${rep.refs.length} tài liệu · ${n.nCit} lượt trích dẫn (${n.nParen} trong ngoặc, ${n.nNarr} dạng kể) từ ${n.nSources} nguồn`;
+  const figs = [[`${n.nMissing}`, `trích dẫn thiếu (${n.nMissingSrc} nguồn)`, n.nMissing ? 'e' : 'z'], [n.nUnused, 'tài liệu không dùng', n.nUnused ? 'e' : 'z'], [rep.abRows.length, 'trùng tác giả-năm / a-b', rep.abRows.length ? 'w' : 'z'], [n.nFmt, 'tài liệu lỗi định dạng', n.nFmt ? 'w' : 'z'], [n.nAbc, 'sai thứ tự ABC', n.nAbc ? 'w' : 'z']];
+  if (rep.onlineDone) figs.push([st.doi_404 || 0, 'DOI không tồn tại', st.doi_404 ? 'e' : 'z'], [(st.doi_mismatch || 0) + (st.not_found || 0), 'DOI lệch / không tìm thấy', (st.doi_mismatch || st.not_found) ? 'w' : 'z']);
+  $('#figs').innerHTML = figs.map(([v, l, c]) => `<div class="fig ${c}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  $('#cards').innerHTML = rep.refs.map(r => `<button type="button" class="card ${lvlClass(refLevel(r))}" data-no="${r.no}" title="${esc(shorten(r.text, 200))}"><span class="n">#${r.no}</span><span class="c">${r.citeCount ? r.citeCount + ' lần' : 'chưa trích'}</span><b>${esc(r.firstAuthor || shorten(r.text, 24))}</b><span class="y">${esc(r.year || 'thiếu năm')}</span></button>`).join('');
+}
+function renderTabs() {
+  const n = numbers(rep), cnt = { missing: n.nMissing, unused: n.nUnused, ab: rep.abRows.length, all: rep.refs.length, links: linkRows(rep).length, overview: '' };
+  $('#tabs').innerHTML = TABS.map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${l}${cnt[k] !== '' ? `<span class="k">${cnt[k]}</span>` : ''}</button>`).join('');
+}
+function renderTable() {
+  renderTabs();
+  const t = $('#tbl'); let head = [], body = '';
+  const row = (cls, cells, attrs = '') => `<tr class="${cls}"${attrs}>${cells.map(([h, v, extra]) => `<td data-l="${esc(h)}"${extra ? ` class="${extra}"` : ''}><div class="v">${v}</div></td>`).join('')}</tr>`;
+  if (tab === 'missing') {
+    const miss = missingSorted(rep); head = ['#', 'Trích dẫn', 'Vị trí', 'Đoạn văn chứa trích dẫn', 'Gợi ý'];
+    body = miss.map((c, i) => { const [pre, mid, post] = contextParts(c, 700); return row(lvlClass(c.level || 'error'), [[head[0], i + 1, 'num'], [head[1], `<b>${esc(c.raw)}</b><br><small>${esc(c.kind)}</small>`], [head[2], `${esc(c.block.location)}<br><small>${esc(shorten(c.block.section, 60))}</small>`], [head[3], `<div class="ctx">${esc(pre)}<mark>${esc(mid)}</mark>${esc(post)}</div>`, 'wide'], [head[4], esc(c.suggestion), 'wide']]); }).join('');
+    if (!miss.length) body = '<tr><td class="empty">Không có trích dẫn nào thiếu trong danh mục.</td></tr>';
+  } else if (tab === 'unused') {
+    const un = unusedOf(rep); head = ['#', 'Tài liệu', 'Năm', 'Gợi ý'];
+    body = un.map(r => row('e', [[head[0], r.no, 'num'], [head[1], esc(r.text), 'wide'], [head[2], esc(r.year || '(thiếu)'), 'nw'], [head[3], list(r.suggestions), 'wide']], ` data-no="${r.no}"`)).join('');
+    if (!un.length) body = '<tr><td class="empty">Mọi tài liệu trong danh mục đều được trích.</td></tr>';
+  } else if (tab === 'ab') {
+    head = ['Loại', 'Tác giả', 'Năm', 'Tài liệu liên quan', 'Vị trí', 'Gợi ý sửa'];
+    body = rep.abRows.map(d => row(lvlClass(d.level), [[head[0], `<b>${esc(d.kind)}</b>`], [head[1], esc(d.author)], [head[2], esc(d.year), 'nw'], [head[3], nl(d.items), 'wide'], [head[4], esc(d.location)], [head[5], esc(d.suggestion), 'wide']])).join('');
+    if (!rep.abRows.length) body = '<tr><td class="empty">Không có tài liệu nào cùng tác giả, cùng năm cần đánh a/b.</td></tr>';
+  } else if (tab === 'all') {
+    head = ['#', 'Tài liệu', 'Năm', 'Số lần trích', 'Lỗi định dạng', 'Kết quả online', 'Ghi chú'];
+    body = rep.refs.map(r => row(lvlClass(refLevel(r)), [[head[0], r.no, 'num'], [head[1], esc(r.text) + (r.doi ? `<br><small>DOI: ${esc(r.doi)}</small>` : ''), 'wide'], [head[2], esc(r.year || '(thiếu)'), 'nw'], [head[3], r.citeCount, 'num'], [head[4], list(refFmt(r)), 'wide'], [head[5], esc(rep.onlineDone ? r.online : 'Chưa kiểm tra'), 'wide'], [head[6], list(refNotes(r)), 'wide']], ` data-no="${r.no}"`)).join('');
+  } else if (tab === 'links') {
+    const L = linkRows(rep), a = u => /^https?:\/\//i.test(u) ? `<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>` : `<span class="lnk">${esc(u)}</span>`;
+    head = ['#', 'Tài liệu', 'Link', 'Trạng thái', 'Mã HTTP / lý do', 'Nguồn thay thế', 'Mục APA mới'];
+    body = L.map(x => { const rp = x.res && x.res.replacement; return row(lvlClass(linkLevel(x.status)), [[head[0], x.r.no, 'num'], [head[1], esc(shorten(x.r.text, 220)), 'wide'], [head[2], a(x.url) + (x.from === 'hyperlink' ? '<br><small>link ẩn sau chữ</small>' : ''), 'wide'], [head[3], `<span class="st">${esc(x.status)}</span>`], [head[4], esc(reasonText(x.res)), 'wide'], [head[5], rp && rp.url ? a(rp.url) + (rp.note ? `<br><small>${esc(rp.note)}</small>` : '') : esc(rp ? rp.note : (x.res && x.res.search_hint ? 'Chưa tìm được – từ khoá: ' + x.res.search_hint : '')), 'wide'], [head[6], esc(rp ? rp.apa : ''), 'wide']], ` data-no="${x.r.no}"`); }).join('');
+    if (!L.length) body = '<tr><td class="empty">Danh mục không có link hay DOI nào.</td></tr>';
+  } else {
+    head = ['Hạng mục', 'Kết quả', 'Ghi chú'];
+    body = overviewRows(rep).map(o => row(lvlClass(o.level), [[head[0], esc(o.cells[0])], [head[1], `<b>${esc(o.cells[1])}</b>`], [head[2], esc(o.cells[2])]])).join('');
+  }
+  t.innerHTML = `<thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody>`;
+  const note = $('#tabNote'); note.hidden = tab !== 'links';
+  if (tab === 'links') {
+    const c = linkCounts(rep), lr = rep.linkReport;
+    note.innerHTML = lr ? `<b>Đã nạp kết quả kiểm tra link</b>${lr.generated ? ` (chạy lúc ${esc(lr.generated)})` : ''}: sống ${c['Sống']}, hỏng ${c['Hỏng']}, cần xem lại ${c['Cần xem lại']}, không kiểm tra được ${c['Không kiểm tra được']}${c['Chưa kiểm tra'] ? `, chưa kiểm tra ${c['Chưa kiểm tra']}` : ''}.${lr.envNote ? ' ' + esc(lr.envNote) : ''}`
+      : `<b>Chưa kiểm tra link.</b> Trình duyệt không đọc được mã lỗi (404…) của trang web khác, nên việc kiểm tra chạy bằng script: 1) bấm “Tải danh sách link (.json)”; 2) chạy <code>python check_links.py links.json</code> trên máy có mạng; 3) bấm “Nạp kết quả kiểm tra link (.json)” và chọn link_report.json.`;
+  }
+  applyFilter();
+}
+function applyFilter() {
+  const q = norm($('#filter').value), rows = [...$('#tbl').tBodies[0]?.rows || []]; let shown = 0;
+  for (const r of rows) { const ok = !q || norm(r.textContent).includes(q); r.hidden = !ok; if (ok) shown++; }
+  $('#count').textContent = q ? `${shown}/${rows.length} dòng` : '';
+}
+function renderAll() { renderSummary(); renderTable(); renderFixes(); $('#xlsx').disabled = false; $('#rerun').disabled = !curBytes; }
+async function run(bytes, name, isSample) {
+  if (busy) return; busy = true; $('#rerun').disabled = true; $('#xlsx').disabled = true;
+  try {
+    status(isPdfBytes(bytes) ? 'Đang tải thư viện đọc PDF (pdf.js)…' : `Đang đọc ${name}…`);
+    pageCache.clear();
+    rep = await analyzeBytes(bytes, name, (i, n) => status(`Đang đọc ${name}: trang ${i}/${n}…`));
+    if (lastLinkData && !isSample) { try { applyLinkReport(rep, lastLinkData); } catch (_) { /* kết quả của file khác: bỏ qua */ } }
+    $('#banner').hidden = !isSample;
+    renderAll();
+    if ($('#online').checked && !isSample) {
+      renderAll();
+      await checkOnline(rep, $('#mail').value.trim(), (i, n) => status(`Đang kiểm tra Crossref ${i}/${n} (nghỉ 0,3 giây giữa các lần gọi)…`));
+      renderAll();
+    }
+    status(isSample ? '' : `Đã kiểm tra xong ${name}.`);
+  } catch (e) {
+    status(e instanceof CheckError ? e.message : `Lỗi khi đọc file: ${e.message || e}`, true);
+    if (rep) renderAll();
+  } finally { busy = false; $('#rerun').disabled = !curBytes; $('#xlsx').disabled = !rep; }
+}
+async function takeFile(f) {
+  if (!f) return;
+  if (!/\.(docx|pdf)$/i.test(f.name)) { status('Chỉ nhận file .docx (Word 2007 trở lên) hoặc .pdf. Với file .doc, hãy mở bằng Word và “Save As” sang .docx.', true); return; }
+  curBytes = new Uint8Array(await f.arrayBuffer()); curName = f.name;
+  $('#fname').textContent = f.name; $('#fmeta').textContent = `${(f.size / 1024).toFixed(0)} KB · đọc ngay trên máy bạn`;
+  run(curBytes, curName, false);
+}
+async function save(name, data) {
+  if (dl) {
+    try { await dl.save({ filename: name, data: new Blob([data]) }); status(`Đã lưu ${name}.`); }
+    catch (e) { status(e && e.code === 'declined' ? 'Đã huỷ lưu file.' : `Không lưu được file (${(e && (e.code || e.message)) || e}).`, e && e.code !== 'declined'); }
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([data])), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+  status(`Đã tạo ${name}.`);
+}
+
+/* ---------- giao diện: chỗ cần sửa trong bài ---------- */
+let fixFilter = 'all', shotObserver = null, shotChain = Promise.resolve(), viewer = { page: 1, focus: 0 }, viewerHits = [], viewerToken = 0;
+const FIX_FILTERS = [['all', 'Tất cả'], ['missing', 'Trích dẫn thiếu'], ['review', 'Cần xem lại'], ['ref', 'Tài liệu tham khảo'], ['link', 'Link hỏng']];
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pageTitle = n => { const pg = rep.src.pages[n - 1]; return `Trang ${n}${pg && pg.printed ? ` (số in ${pg.printed})` : ''}`; };
+const fixCard = (x, isPdf) => `<article class="fx k-${x.type}${(x.type === 'ref' || x.type === 'link') && x.sev !== 'error' ? ' w' : ''}" id="fx-${x.no}" data-no="${x.no}" data-type="${x.type}">
+<div class="fxh"><span class="fxn">${x.no}</span><div><b>${esc(issueLabel(x))}</b><span>${esc(x.block.location)}${x.block.section ? ' · ' + esc(shorten(x.block.section, 70)) : ''}</span></div></div>
+<p class="fxw">${esc(x.what)}</p>${x.detail ? `<p class="fxd">${esc(x.detail)}</p>` : ''}${x.hint ? `<p class="fxd">Gợi ý: ${esc(x.hint)}</p>` : ''}${(x.extra || []).map(([k, v]) => `<p class="fxd"><b>${esc(k)}:</b> ${esc(v)}</p>`).join('')}
+<div class="shot" data-no="${x.no}"><span class="ph">Đang tạo ảnh…</span></div>
+<div class="fxa"><button type="button" data-act="view">${isPdf ? 'Xem cả trang' : 'Xem đoạn văn'}</button><button type="button" data-act="png">Tải ảnh</button></div></article>`;
+function applyFixFilter() {
+  for (const b of document.querySelectorAll('#fixFilter [data-f]')) b.setAttribute('aria-pressed', String(b.dataset.f === fixFilter));
+  for (const c of document.querySelectorAll('#fixList .fx')) c.hidden = fixFilter !== 'all' && c.dataset.type !== fixFilter;
+}
+function renderFixes() {
+  rep.issues = buildIssues(rep);
+  const iss = rep.issues, isPdf = rep.src.kind === 'pdf', cnt = k => k === 'all' ? iss.length : iss.filter(x => x.type === k).length;
+  if (fixFilter !== 'all' && !cnt(fixFilter)) fixFilter = 'all';
+  $('#fixes').hidden = false;
+  $('#fixFilter').innerHTML = FIX_FILTERS.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="false">${k === 'all' ? '' : `<i class="sw sw-${k}"></i>`}${l}<span class="k">${cnt(k)}</span></button>`).join('');
+  $('#fixLead').textContent = isPdf
+    ? `${iss.length} chỗ, đánh số theo thứ tự trong bài. Mỗi thẻ có ảnh chụp đúng chỗ đó trên trang PDF, khoanh màu và ghi số; khung xem trang hiện cả trang với mọi chỗ khoanh, bấm vào chỗ khoanh để tới thẻ.`
+    : `${iss.length} chỗ, đánh số theo thứ tự trong bài. File .docx không có trang nên ảnh là đoạn văn được vẽ lại bằng font Times, tô đúng chỗ cần sửa; khung xem hiện đoạn đó cùng 2 đoạn trước và sau.`;
+  $('#fixList').innerHTML = iss.length ? iss.map(x => fixCard(x, isPdf)).join('') : '<p class="empty">Không có chỗ nào cần sửa.</p>';
+  applyFixFilter();
+  observeShots();
+  fillViewerSelect();
+  drawViewer();
+}
+function observeShots() {
+  if (shotObserver) shotObserver.disconnect();
+  shotObserver = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { shotObserver.unobserve(e.target); queueShot(e.target); } }, { rootMargin: '500px 0px' }) : null;
+  for (const el of document.querySelectorAll('#fixList .shot')) shotObserver ? shotObserver.observe(el) : queueShot(el);
+}
+function queueShot(el) {
+  const r = rep, runId = r.runId;
+  shotChain = shotChain.then(async () => {   // tạo từng ảnh một để bộ đệm 6 trang không bị đẩy ra liên tục
+    if (rep !== r || rep.runId !== runId || el.dataset.done) return;
+    const x = r.issues[+el.dataset.no - 1];
+    try {
+      const c = await issueImage(r, x);
+      if (rep !== r) return;
+      el.dataset.done = '1'; el.textContent = '';
+      if (c) { c.setAttribute('role', 'img'); c.setAttribute('aria-label', `Ảnh chụp chỗ cần sửa số ${x.no}, ${x.block.location}`); el.appendChild(c); }
+      else el.innerHTML = '<span class="ph">Không xác định được vị trí của chỗ này trên trang.</span>';
+    } catch (e) { el.innerHTML = '<span class="ph">Không tạo được ảnh.</span>'; }
+  });
+}
+function fillViewerSelect() {
+  const sel = $('#vSel'), r = rep;
+  if (r.src.kind === 'pdf') {
+    const per = new Map();
+    for (const x of r.issues) { const b = issueBoxes(x)[0]; if (b) per.set(b.p, (per.get(b.p) || 0) + 1); }
+    sel.setAttribute('aria-label', 'Chọn trang');
+    sel.innerHTML = r.src.pages.map(pg => `<option value="${pg.n}">${esc(pageTitle(pg.n))}${per.get(pg.n) ? ` – ${per.get(pg.n)} chỗ` : ''}</option>`).join('');
+    const first = r.issues.map(x => issueBoxes(x)[0]).find(Boolean);
+    viewer = { page: first ? first.p : 1, focus: 0 };
+  } else {
+    sel.setAttribute('aria-label', 'Chọn chỗ cần sửa');
+    sel.innerHTML = r.issues.length ? r.issues.map(x => `<option value="${x.no}">#${x.no} · ${esc(x.block.location)} · ${esc(KIND[x.type].short)}</option>`).join('') : '<option value="0">Không có chỗ nào</option>';
+    viewer = { page: r.issues.length ? 1 : 0, focus: r.issues.length ? 1 : 0 };
+  }
+  sel.value = String(viewer.page);
+  $('#vPrev').textContent = r.src.kind === 'pdf' ? '‹ Trang trước' : '‹ Chỗ trước';
+  $('#vNext').textContent = r.src.kind === 'pdf' ? 'Trang sau ›' : 'Chỗ sau ›';
+}
+async function drawViewer() {
+  const token = ++viewerToken, cv = $('#vCanvas'), r = rep;
+  if (!r || !r.issues) return;
+  if (r.src.kind === 'pdf') {
+    const n = viewer.page, { cv: pc, vp } = await renderPdfPage(r, n);
+    if (token !== viewerToken || rep !== r) return;
+    cv.width = pc.width; cv.height = pc.height;
+    const ctx = cv.getContext('2d'); ctx.drawImage(pc, 0, 0);
+    const hits = [];
+    for (const x of r.issues) {
+      const bx = issueBoxes(x).filter(b => b.p === n); if (!bx.length) continue;
+      const h = paintIssue(ctx, x, bx.map(b => toVp(vp, b)), x.no === viewer.focus);
+      if (h) hits.push({ no: x.no, ...h });
+    }
+    viewerHits = hits;
+    $('#vMsg').textContent = hits.length ? `${pageTitle(n)}: ${hits.length} chỗ khoanh. Bấm vào chỗ khoanh để cuộn tới thẻ tương ứng.` : `${pageTitle(n)}: không có chỗ nào cần sửa.`;
+  } else {
+    const x = r.issues[viewer.page - 1];
+    if (!x) { cv.width = 10; cv.height = 10; viewerHits = []; $('#vMsg').textContent = 'Không có chỗ nào cần sửa.'; return; }
+    const list = r.blocks.filter(b => b.text.trim() && !b.isToc), i = list.indexOf(x.block);
+    const win = i < 0 ? [x.block] : list.slice(Math.max(0, i - 2), i + 3);
+    const res = docxCanvas(win, issuesOfBlock(r), viewer.focus || x.no, 1100);
+    cv.width = res.cv.width; cv.height = res.cv.height; cv.getContext('2d').drawImage(res.cv, 0, 0);
+    viewerHits = res.hits;
+    $('#vMsg').textContent = `Chỗ #${x.no} (${x.block.location}) cùng 2 đoạn trước và sau. Bấm vào chỗ khoanh để cuộn tới thẻ tương ứng.`;
+  }
+}
+function gotoFix(no) {
+  const card = $(`#fx-${no}`); if (!card) return;
+  if (card.hidden) { fixFilter = 'all'; applyFixFilter(); }
+  card.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  card.classList.add('flash'); setTimeout(() => card.classList.remove('flash'), 2400);
+}
+function setViewer(page, focus) {
+  viewer = { page, focus }; $('#vSel').value = String(page); drawViewer();
+}
+
+$('#fixFilter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { fixFilter = b.dataset.f; applyFixFilter(); } });
+$('#fixList').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-act]'); if (!btn || !rep) return;
+  const no = +btn.closest('.fx').dataset.no, x = rep.issues[no - 1]; if (!x) return;
+  if (btn.dataset.act === 'view') {
+    if (rep.src.kind === 'pdf') { const b = issueBoxes(x)[0]; setViewer(b ? b.p : viewer.page, no); } else setViewer(no, no);
+    if (matchMedia('(max-width: 900px)').matches) $('#viewer').scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    return;
+  }
+  const img = await issueImage(rep, x);
+  if (!img) { status('Không xác định được vị trí của chỗ này trên trang.', true); return; }
+  const p = rep.src.kind === 'pdf' ? issueBoxes(x)[0].p : 0;
+  save(`cho_can_sua_${no}${p ? '_trang_' + p : ''}.png`, await withHeader(img, `#${no} · ${x.block.location} · ${issueLabel(x)}`));
+});
+$('#vCanvas').addEventListener('click', e => {
+  const cv = e.currentTarget, rc = cv.getBoundingClientRect(); if (!rc.width) return;
+  const k = cv.width / rc.width, px = (e.clientX - rc.left) * k, py = (e.clientY - rc.top) * k;
+  const hit = viewerHits.filter(h => px >= h.x && px <= h.x + h.w && py >= h.y && py <= h.y + h.h).sort((a, b) => a.w * a.h - b.w * b.h)[0];
+  if (hit) gotoFix(hit.no);
+});
+const vMax = () => rep ? (rep.src.kind === 'pdf' ? rep.src.pages.length : rep.issues.length) : 0;
+$('#vPrev').addEventListener('click', () => { if (rep && viewer.page > 1) setViewer(viewer.page - 1, rep.src.kind === 'pdf' ? 0 : viewer.page - 1); });
+$('#vNext').addEventListener('click', () => { if (rep && viewer.page < vMax()) setViewer(viewer.page + 1, rep.src.kind === 'pdf' ? 0 : viewer.page + 1); });
+$('#vSel').addEventListener('change', e => { const v = +e.target.value; if (v) setViewer(v, rep.src.kind === 'pdf' ? 0 : v); });
+$('#vPng').addEventListener('click', async () => {
+  const cv = $('#vCanvas'); if (!rep || cv.width < 20) return;
+  const copy = document.createElement('canvas'); copy.width = cv.width; copy.height = cv.height; copy.getContext('2d').drawImage(cv, 0, 0);
+  const isPdf = rep.src.kind === 'pdf';
+  save(isPdf ? `trang_${viewer.page}_cho_can_sua.png` : `doan_van_cho_${viewer.page}.png`, await withHeader(copy, isPdf ? `${pageTitle(viewer.page)} – ${viewerHits.length} chỗ cần sửa` : `Chỗ #${viewer.page} và các đoạn xung quanh`));
+});
+
+$('#file').addEventListener('change', e => { takeFile(e.target.files[0]); e.target.value = ''; });
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'dragend'].forEach(ev => document.addEventListener(ev, e => { if (!e.relatedTarget) drop.classList.remove('over'); }));
+document.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); takeFile(e.dataTransfer?.files?.[0]); });
+$('#rerun').addEventListener('click', () => curBytes && run(curBytes, curName, false));
+$('#linksJson').addEventListener('click', () => { if (!rep) return; save('links.json', JSON.stringify(linksJson(rep), null, 1)); });
+$('#linkFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !rep) return;
+  try {
+    const data = JSON.parse(await f.text()), lr = applyLinkReport(rep, data);
+    lastLinkData = data; tab = 'links'; renderAll();
+    const c = linkCounts(rep);
+    status(`Đã nạp ${f.name}: khớp ${lr.matched}/${lr.total} tài liệu · sống ${c['Sống']}, hỏng ${c['Hỏng']}, cần xem lại ${c['Cần xem lại']}, không kiểm tra được ${c['Không kiểm tra được']}.`);
+  } catch (err) { status(err instanceof CheckError ? err.message : `Không đọc được ${f.name}: ${err.message || err}`, true); }
+});
+$('#xlsx').addEventListener('click', () => { if (!rep) return; const stem = rep.fileName.replace(/\.(docx|pdf)$/i, ''); save(`${stem}_kiem_tra_trich_dan.xlsx`, buildXlsx(rep)); });
+$('#savepage').addEventListener('click', () => save('kiem_tra_trich_dan_v3.html', PAGE_SRC));
+$('#online').addEventListener('change', () => { if ($('#online').checked && curBytes) status('Bấm “Kiểm tra lại” để chạy kiểm tra online.'); });
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; renderTable(); } });
+$('#tabs').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const i = TABS.findIndex(([k]) => k === tab), j = (i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length;
+  tab = TABS[j][0]; renderTable(); $(`[data-tab="${tab}"]`).focus();
+});
+$('#filter').addEventListener('input', applyFilter);
+$('#cards').addEventListener('click', e => {
+  const c = e.target.closest('[data-no]'); if (!c) return;
+  tab = 'all'; $('#filter').value = ''; renderTable();
+  const tr = $(`#tbl tr[data-no="${c.dataset.no}"]`);
+  if (tr) { tr.classList.add('flash'); tr.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); setTimeout(() => tr.classList.remove('flash'), 2400); }
+});
+try { const m = localStorage.getItem('cc-mail'); if (m) $('#mail').value = m; } catch (_) { /* không có localStorage */ }
+$('#mail').addEventListener('change', () => { try { localStorage.setItem('cc-mail', $('#mail').value.trim()); } catch (_) { /* bỏ qua */ } });
+
+if (window.claude && typeof window.claude.use === 'function') {
+  $('#online').disabled = true;
+  $('#onlineNote').textContent = 'Trang mở trên claude.ai không được kết nối tới Crossref. Muốn kiểm tra online: bấm “Tải trang này về máy”, mở file vừa tải bằng Chrome/Edge/Firefox rồi kéo khóa luận vào.';
+  window.claude.use('downloads').then(ns => { dl = ns; $('#savepage').hidden = !ns; if (!ns) $('#xlsx').title = 'Trang này không được phép tải file.'; }).catch(() => {});
+}
+window.CheckCitations = { extractCitations, analyzeBytes, buildXlsx, checkOnline, sheetsOf, buildIssues, issueBoxes, issueImage, linksJson, applyLinkReport, linkRows, refLinkList, get rep() { return rep; } };
+const sample = Uint8Array.from(atob(SAMPLE_B64), ch => ch.charCodeAt(0));
+$('#fmeta').textContent = 'hoặc chọn file từ máy (Word 2007 trở lên, hoặc PDF xuất từ Word)';
+run(sample, 'khoa_luan_mau.docx', true);
+}
+</script>
+</body>
+</html>
